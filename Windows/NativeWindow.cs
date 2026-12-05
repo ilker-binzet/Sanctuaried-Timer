@@ -78,13 +78,13 @@ internal static class NativeWindow
 
     internal static void Unwatch(nint hook) => UnhookWinEvent(hook);
 
-    internal static Rect ClientBounds(nint hwnd)
+    internal static OverlayRect ClientBounds(nint hwnd)
     {
         if (GetClientRect(hwnd, out var client))
         {
             var point = new Point();
             if (ClientToScreen(hwnd, ref point))
-                return new Rect(point.X, point.Y, point.X + client.Right, point.Y + client.Bottom);
+                return new OverlayRect(point.X, point.Y, point.X + client.Right, point.Y + client.Bottom);
         }
         GetWindowRect(hwnd, out var rect);
         return rect;
@@ -94,9 +94,6 @@ internal static class NativeWindow
         SetWindowPos(hwnd, 0, x, y, 0, 0, 0x0015);
 
     [StructLayout(LayoutKind.Sequential)]
-    internal record struct Rect(int Left, int Top, int Right, int Bottom);
-
-    [StructLayout(LayoutKind.Sequential)]
     private struct Point { public int X, Y; }
 
     [DllImport("user32.dll")]
@@ -104,9 +101,9 @@ internal static class NativeWindow
     [DllImport("user32.dll")]
     internal static extern bool SetForegroundWindow(nint hwnd);
     [DllImport("user32.dll")]
-    internal static extern bool GetWindowRect(nint hwnd, out Rect rect);
+    internal static extern bool GetWindowRect(nint hwnd, out OverlayRect rect);
     [DllImport("user32.dll")]
-    private static extern bool GetClientRect(nint hwnd, out Rect rect);
+    private static extern bool GetClientRect(nint hwnd, out OverlayRect rect);
     [DllImport("user32.dll")]
     private static extern bool ClientToScreen(nint hwnd, ref Point point);
     [DllImport("user32.dll")]

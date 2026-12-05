@@ -3,7 +3,7 @@ using SanctuaryTimers;
 
 var now = DateTimeOffset.Parse("2026-12-05T13:32:39Z");
 var boss = HelltidesFeed.ParseRecurring("""
-{"startTime":"2026-12-05T14:30:00.000Z","nextTime":"2026-12-05T18:00:00.000Z","boss":"Wandering Death"}
+{"startTime":"2026-12-05T14:30:00.000Z","nextTime":"2026-12-05T18:00:00.000Z","boss":"Wandering Death","zone":[{"boss":"Azmodan","name":"Skovos"},{"boss":"Wandering Death","name":"Scosglen"}]}
 """);
 var legion = HelltidesFeed.ParseRecurring("""
 {"startTime":"2026-12-05T16:35:00+03:00","nextTime":"2026-12-05T14:00:00.000Z"}
@@ -13,11 +13,12 @@ var region = HelltidesFeed.ParseHelltide("""
 """);
 Check(legion.Start.Offset == TimeSpan.Zero && legion.Start.Minute == 35, "Normalize explicitly offset timestamps");
 var liveBoss = EventClock.NextRecurring(RecurringActivity.WorldBoss, boss, now);
-Check(!liveBoss.Calculated && liveBoss.Name == "Wandering Death" && liveBoss.Start == boss.Start,
-    "Use the boss from its matching live start");
+Check(!liveBoss.Calculated && liveBoss.Name == "Wandering Death" && liveBoss.Region == "Scosglen" && liveBoss.Start == boss.Start,
+    "Use the location of the matching boss and start, even when other zones appear first in the feed");
 var nextBoss = EventClock.NextRecurring(RecurringActivity.WorldBoss, boss, boss.Start);
-Check(!nextBoss.Calculated && nextBoss.Name is null && nextBoss.Start == boss.NextStart,
-    "Do not carry the boss name to a different spawn");
+Check(!nextBoss.Calculated && nextBoss.Name is null && nextBoss.Region is null && nextBoss.Start == boss.NextStart,
+    "Do not carry the boss name or location to a different spawn");
+Check(legion.Region is null, "Legion can publish a start without a location");
 var offlineBoss = EventClock.NextRecurring(RecurringActivity.WorldBoss, null, now);
 Check(offlineBoss.Calculated && offlineBoss.Start == boss.Start, "World Boss UTC phase");
 var offlineLegion = EventClock.NextRecurring(RecurringActivity.Legion, null, now);
@@ -93,13 +94,45 @@ Check(overlay.Update(42, now, true) == OverlaySurface.Panel, "Closing settings r
 Check(overlay.Update(99, now, true) == OverlaySurface.Hint, "Relaunching Diablo starts a new overlay session");
 Check(overlay.Update(99, now, false) == OverlaySurface.Panel, "A reserved hotkey leaves the game panel usable");
 
+var game = new OverlayRect(-1280, 100, 0, 820);
+const int panelWidth = 360;
+const int panelHeight = 160;
+const int settingsWidth = 410;
+const int settingsHeight = 295;
+const int gapPixels = 10;
+foreach (var (x, y) in new[] { (game.Left - 1, game.Top - 1), (game.Right + 1, game.Top - 1),
+    (game.Left - 1, game.Bottom + 1), (game.Right + 1, game.Bottom + 1) })
+{
+    var panel = OverlayPlacement.Fit(game, x, y, panelWidth, panelHeight);
+    var settings = OverlayPlacement.Settings(game, panel, settingsWidth, settingsHeight, gapPixels);
+    var frame = panel.Union(settings);
+    Check(frame.Left >= game.Left && frame.Right <= game.Right && frame.Top >= game.Top && frame.Bottom <= game.Bottom,
+        "An open settings card stays in the game client at all four edges");
+    Check((panel.Left == game.Left || panel.Right == game.Right) && (panel.Top == game.Top || panel.Bottom == game.Bottom),
+        "Drag constraints use the timer's size, including on a secondary monitor");
+    var saved = OverlayOffset.FromPanel(game, panel);
+    Check(OverlayPlacement.AnchoredPanel(game, saved, panelWidth, panelHeight) == panel,
+        "Opening or closing settings preserves the timer's saved screen position");
+    Check(panel.Top == game.Top ? settings.Top == panel.Bottom + gapPixels : settings.Bottom == panel.Top - gapPixels,
+        "Settings flip from below to above when the timer reaches the bottom edge");
+}
+var shallowGame = new OverlayRect(0, 0, 960, 340);
+var centered = OverlayPlacement.Fit(shallowGame, 0, 90, panelWidth, panelHeight);
+Check(OverlayPlacement.Settings(shallowGame, centered, settingsWidth, settingsHeight, gapPixels).Left == centered.Right + gapPixels,
+    "Settings can dock beside the panel in a short game window");
+var smallGame = new OverlayRect(10, 20, 410, 340);
+var smallPanel = OverlayPlacement.Fit(smallGame, 30, 90, 340, 170);
+var smallSettings = OverlayPlacement.Settings(smallGame, smallPanel, 354, 260, gapPixels);
+Check(smallPanel.Union(smallSettings) == new OverlayRect(16, 80, 370, 340),
+    "Settings fit inside a small game window when there is no room to dock without overlap");
+
 try
 {
     HelltidesFeed.ParseRecurring("""{"startTime":"2026-12-05T14:30:00"}""");
     throw new Exception("A time without a timezone was accepted.");
 }
 catch (InvalidDataException) { }
-Console.WriteLine("PASS: event timing, Helltide regions, Diablo-only overlay sessions, and redraw scheduling.");
+Console.WriteLine("PASS: event timing, event locations, overlay session, redraw scheduling, and edge placement.");
 
 if (args.Contains("--live"))
 {

@@ -8,12 +8,13 @@
     <Nullable>enable</Nullable>
     <AssemblyName>SanctuaryTimers</AssemblyName>
     <RootNamespace>SanctuaryTimers</RootNamespace>
-    <Version>0.4.1</Version>
+    <Version>0.4.2</Version>
     <ApplicationIcon>Assets/SanctuariedTimer.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <DebugType>none</DebugType>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Core/Core.csproj" />
+    <Resource Include="Assets/SanctuariedTimer.png" />
   </ItemGroup>
 </Project>

@@ -14,7 +14,7 @@ A community-built Windows overlay for Diablo IV. It keeps Helltide, World Boss, 
 
 ## Overlay preview
 
-![Eggplant overlay with Helltide in Kehjistan, a forecast for Hawezar, and World Boss and Legion countdowns](docs/readme/overlay-en.png)
+![Eggplant overlay with the live Helltide in Kehjistan, the next region Hawezar, and World Boss and Legion countdowns](docs/readme/overlay-en.png)
 
 *Patlıcan / Eggplant layout at Standard density, shown with sample event data.*
 
@@ -27,7 +27,7 @@ A community-built Windows overlay for Diablo IV. It keeps Helltide, World Boss, 
 | --- | --- |
 | Show or hide the timers | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F8</kbd> |
 | Open in-game settings | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F9</kbd> |
-| Move the overlay | Drag the settings header. The position is saved automatically. |
+| Move the overlay | With settings open, drag the timer panel or settings header. The timer panel keeps its position when settings close. |
 
 If a shortcut is taken, the app tries **Ctrl + Alt + F8/F9**. You can also choose **Settings on next game focus** from the notification area and return to Diablo IV. English is the default. Choose **Language → Türkçe** in the same menu for Turkish.
 
@@ -36,8 +36,8 @@ In the overlay settings, choose **Classic** or **Patlıcan / Eggplant** and **St
 ## Data and accuracy
 
 - The app reads the public Helltides.com JSON feeds for [Helltide](https://helltides-7e530-r1.firebaseio.com/helltide.json), [World Boss](https://helltides-7e530-r1.firebaseio.com/world_boss.json), and [Legion](https://helltides-7e530-r1.firebaseio.com/legion.json) independently. While the countdown panel is visible, successful feeds refresh every minute in the background. A feed failure leaves the other feeds available.
-- Countdown math uses UTC. The app prefers published start times. If a feed and its cache have no upcoming timestamp, it calculates World Boss and Legion starts using the verified 210-minute and 25-minute cycles. It labels calculated times and shows a boss name only when the name belongs to the displayed spawn.
-- The current Helltide region comes from a feed record with the same start time. The next region uses a matching record when available and otherwise carries a **forecast** label. When the end timestamp is unavailable, the app uses a 55-minute estimate and counts toward the next start after the event ends.
+- Countdown math uses UTC and clock times use the local Windows time zone. The app prefers published start times. If a feed and its cache have no upcoming timestamp, it calculates World Boss and Legion starts using the 210-minute and 25-minute cycles. The World Boss name and region appear for the matching published spawn. The Legion feed supplies times.
+- The current Helltide region comes from a feed record with the same start time. The **Next** line uses a matching record or the base-game rotation. The panel shows the closing time when the feed publishes it. When the end timestamp is unavailable, the countdown uses the 55-minute cycle window.
 - Helltide forecasts cover base-game regions. Nahantu and Skovos run on separate expansion timing.
 
 [Helltides.com](https://helltides.com/) · [Community rotation research](https://github.com/RadMageIRL/d4-tracker/blob/main/data/rotations.json) · [Blizzard 3.3.0 notes](https://news.blizzard.com/en-us/article/24316980/diablo-iv-patch-notes)

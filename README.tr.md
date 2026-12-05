@@ -14,7 +14,7 @@ Diablo IV için topluluk yapımı Windows paneli. Oyun içinde Helltide, Dünya 
 
 ## Panel önizlemesi
 
-![Patlıcan panelinde Kehjistan’daki Helltide, sıradaki bölge Hawezar tahmini, Dünya Bosu ve Legion sayaçları](docs/readme/overlay-tr.png)
+![Patlıcan panelinde Kehjistan’daki canlı Helltide, sıradaki bölge Hawezar, Dünya Bosu ve Legion sayaçları](docs/readme/overlay-tr.png)
 
 *Örnek etkinlik verileriyle Patlıcan / Eggplant düzeni ve Standart yoğunluk.*
 
@@ -27,7 +27,7 @@ Diablo IV için topluluk yapımı Windows paneli. Oyun içinde Helltide, Dünya 
 | --- | --- |
 | Sayaçları aç veya kapat | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F8</kbd> |
 | Oyun içi ayarları aç | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F9</kbd> |
-| Paneli taşı | Ayar başlığından sürükleyin. Konum otomatik kaydedilir. |
+| Paneli taşı | Ayarlar açıkken sayaç panelini veya ayar başlığını sürükleyin. Ayarlar kapanınca sayaç paneli konumunu korur. |
 
 Bir kısayol kullanımda olduğunda uygulama **Ctrl + Alt + F8/F9** tuşlarını dener. Bildirim alanından **Oyun öne gelince ayarları aç** seçeneğini seçip oyuna da dönebilirsiniz. Varsayılan dil İngilizcedir. Türkçe için aynı menüde **Language → Türkçe** yolunu izleyin.
 
@@ -36,8 +36,8 @@ Panel ayarlarından **Klasik** veya **Patlıcan / Eggplant** düzenini ve **Stan
 ## Veri ve doğruluk
 
 - Uygulama Helltides.com’un herkese açık [Helltide](https://helltides-7e530-r1.firebaseio.com/helltide.json), [Dünya Bosu](https://helltides-7e530-r1.firebaseio.com/world_boss.json) ve [Legion](https://helltides-7e530-r1.firebaseio.com/legion.json) JSON akışlarını ayrı ayrı okur. Sayaç paneli açıkken başarılı akışlar arka planda dakikada bir güncellenir. Bir akış kesildiğinde diğerleri çalışmaya devam eder.
-- Sayaçlar UTC üzerinden hesaplanır. Uygulama yayımlanan başlangıç saatlerine öncelik verir. Akış ve önbellekte geleceğe ait saat yoksa Dünya Bosu ve Legion için doğrulanmış 210 ve 25 dakikalık döngüleri kullanır. Hesaplanan saatleri işaretler. Boss adını yalnızca gösterilen başlangıçla eşleştiğinde yazar.
-- Mevcut Helltide bölgesi, başlangıç saati eşleşen kaynak kaydından gelir. Sıradaki bölge için eşleşen kayıt varsa o kullanılır. Yoksa bölge **tahmin** etiketiyle gösterilir. Bitiş saati yayımlanmamışsa 55 dakika tahmin edilir. Etkinlik sona erdiğinde sayaç sonraki başlangıca geçer.
+- Sayaçlar UTC üzerinden hesaplanır. Paneldeki saatler Windows’un yerel saat dilimini kullanır. Akış ve önbellekte geleceğe ait saat yoksa uygulama Dünya Bosu ve Legion için 210 ve 25 dakikalık döngüleri kullanır. Dünya Bosu adı ve bölgesi, yayımlanan başlangıçla eşleştiğinde gösterilir. Legion akışı saat bilgisi sağlar.
+- Mevcut Helltide bölgesi, başlangıç saati eşleşen kaynak kaydından gelir. **Sıradaki** satırı eşleşen kaydı veya ana oyun bölge sırasını kullanır. Panel, akışta yayımlanan kapanış saatini gösterir. Kapanış saati yayımlanmamışsa sayaç 55 dakikalık etkinlik aralığını kullanır.
 - Helltide tahminleri ana oyun bölgelerini kapsar. Nahantu ve Skovos’un genişleme etkinlikleri ayrı bir takvim izler.
 
 [Helltides.com](https://helltides.com/) · [Topluluk rotasyon araştırması](https://github.com/RadMageIRL/d4-tracker/blob/main/data/rotations.json) · [Blizzard 3.3.0 notları](https://news.blizzard.com/en-us/article/24316980/diablo-iv-patch-notes)

@@ -56,7 +56,21 @@ public static class HelltidesFeed
         var root = document.RootElement;
         var start = ReadTime(root, "startTime") ?? throw new InvalidDataException("The event has no valid start time.");
         var next = ReadTime(root, "nextTime");
-        return new RecurringObservation(start, next > start ? next : null, ReadText(root, "boss"));
+        var boss = ReadText(root, "boss");
+        return new RecurringObservation(start, next > start ? next : null, boss, ReadBossRegion(root, boss));
+    }
+
+    private static string? ReadBossRegion(JsonElement root, string? boss)
+    {
+        var zones = ReadProperty(root, "zone");
+        if (string.IsNullOrWhiteSpace(boss) || zones.ValueKind != JsonValueKind.Array)
+            return null;
+
+        foreach (var zone in zones.EnumerateArray())
+            if (string.Equals(ReadText(zone, "boss"), boss, StringComparison.OrdinalIgnoreCase) &&
+                ReadText(zone, "name") is { } region && !string.IsNullOrWhiteSpace(region))
+                return region;
+        return null;
     }
 
     public static HelltideObservation ParseHelltide(string json)

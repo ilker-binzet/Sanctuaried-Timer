@@ -3,9 +3,9 @@ namespace SanctuaryTimers;
 public enum RecurringActivity { WorldBoss, Legion }
 public enum RegionSource { Unavailable, Feed, Forecast }
 
-public sealed record RecurringObservation(DateTimeOffset Start, DateTimeOffset? NextStart, string? Name = null);
+public sealed record RecurringObservation(DateTimeOffset Start, DateTimeOffset? NextStart, string? Name = null, string? Region = null);
 public sealed record HelltideObservation(DateTimeOffset Start, string? Region, DateTimeOffset? End = null);
-public readonly record struct RecurringCountdown(DateTimeOffset Start, string? Name, bool Calculated);
+public readonly record struct RecurringCountdown(DateTimeOffset Start, string? Name, bool Calculated, string? Region = null);
 public readonly record struct RegionEstimate(string? Name, RegionSource Source);
 
 public readonly record struct HelltideWindow(DateTimeOffset Start, DateTimeOffset NextStart, DateTimeOffset End,
@@ -25,7 +25,7 @@ public static class EventClock
         DateTimeOffset now)
     {
         if (observation is { } feed && feed.Start > now)
-            return new RecurringCountdown(feed.Start, feed.Name, Calculated: false);
+            return new RecurringCountdown(feed.Start, feed.Name, Calculated: false, Region: feed.Region);
         if (observation?.NextStart is { } next && next > now && next > observation.Start)
             return new RecurringCountdown(next, null, Calculated: false);
 
