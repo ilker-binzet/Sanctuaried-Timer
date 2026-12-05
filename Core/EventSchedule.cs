@@ -5,7 +5,14 @@ using System.Text.RegularExpressions;
 
 namespace SanctuaryTimers;
 
-public sealed record ScheduledEvent(DateTimeOffset Start, string? Boss = null, string? Region = null);
+public sealed record ScheduledEvent(DateTimeOffset Start, string? Boss = null, string? Region = null,
+    DateTimeOffset? End = null);
+
+public sealed record HelltideWindow(ScheduledEvent Current, ScheduledEvent Next, DateTimeOffset End,
+    bool IsActive, bool EndReported)
+{
+    public DateTimeOffset CountdownTarget => IsActive ? End : Next.Start;
+}
 
 public sealed record EventSchedule(
     DateTimeOffset FetchedAt, ScheduledEvent[] WorldBoss, ScheduledEvent[] Legion, ScheduledEvent[] Helltide)
@@ -72,7 +79,10 @@ public static class HelltidesSchedule
             "skovos" => "Skovos",
             _ => throw new InvalidDataException("Helltide bölgesi tanınamadı.")
         };
-        return new ScheduledEvent(start.ToUniversalTime(), Region: region);
+        DateTimeOffset? end = root.TryGetProperty("endTime", out var endTime) &&
+            endTime.ValueKind == JsonValueKind.String && endTime.TryGetDateTimeOffset(out var reportedEnd)
+            && reportedEnd > start ? reportedEnd.ToUniversalTime() : null;
+        return new ScheduledEvent(start.ToUniversalTime(), Region: region, End: end);
     }
 
     public static EventSchedule Parse(string html, DateTimeOffset fetchedAt)
@@ -153,6 +163,7 @@ public static class EventClock
     // Base-game rotation observed by RadMage Labs. Blizzard specifies the cadence.
     private static readonly DateTimeOffset RotationAnchor = new(2026, 12, 1, 18, 0, 0, TimeSpan.Zero);
     private static readonly string[] Regions = ["Scosglen", "Dry Steppes", "Kehjistan", "Hawezar", "Fractured Peaks"];
+    private static readonly TimeSpan EstimatedBaseDuration = TimeSpan.FromMinutes(55);
 
     public static (ScheduledEvent Current, ScheduledEvent Next) BaseHelltide(
         EventSchedule? schedule, DateTimeOffset now)
@@ -166,6 +177,18 @@ public static class EventClock
     private static ScheduledEvent HelltideAt(EventSchedule? schedule, DateTimeOffset start) =>
         schedule?.Helltide.FirstOrDefault(entry => entry.Start == start) ?? new ScheduledEvent(start);
 
+    public static HelltideWindow BaseHelltideWindow(EventSchedule? schedule,
+        IReadOnlyList<ScheduledEvent> observations, DateTimeOffset now)
+    {
+        var (current, next) = BaseHelltide(schedule, now);
+        var observedEnd = observations.FirstOrDefault(item => item.Start == current.Start)?.End;
+        if (observedEnd is { } end && end > current.Start && end <= next.Start)
+            return new HelltideWindow(current, next, end, now < end, EndReported: true);
+
+        var estimatedEnd = current.Start + EstimatedBaseDuration;
+        return new HelltideWindow(current, next, estimatedEnd, now < estimatedEnd, EndReported: false);
+    }
+
     public static string RegionLabel(ScheduledEvent entry, IReadOnlyList<ScheduledEvent> observations)
     {
         var observed = observations.FirstOrDefault(item => item.Start == entry.Start);
@@ -173,16 +196,13 @@ public static class EventClock
             return liveRegion + " · canlı veri";
         if (!string.IsNullOrWhiteSpace(entry.Region))
             return entry.Region;
-        if (entry.Start < RotationAnchor)
+        var elapsed = entry.Start - RotationAnchor;
+        if (elapsed < TimeSpan.Zero || elapsed.Ticks % TimeSpan.TicksPerHour != 0)
             return "Bölge bilinmiyor";
 
-        // Recent base-zone sightings can correct the phase of the community rotation.
-        var anchor = observations.Where(item => item.Start <= entry.Start && item.Start.Minute == 0 &&
-                entry.Start - item.Start <= TimeSpan.FromHours(6) && Array.IndexOf(Regions, item.Region) >= 0)
-            .MaxBy(item => item.Start);
-        int position = anchor == null ? 0 : Array.IndexOf(Regions, anchor.Region);
-        var step = (long)(entry.Start - (anchor?.Start ?? RotationAnchor)).TotalHours;
-        return Regions[(position + step) % Regions.Length] + " · tahmin";
+        // One conflicting observation corrects its own hour, not the phase of the remaining hours.
+        var step = elapsed.Ticks / TimeSpan.TicksPerHour;
+        return Regions[step % Regions.Length] + " · tahmin";
     }
 
     public static ScheduledEvent? Next(IReadOnlyList<ScheduledEvent>? events, DateTimeOffset now) =>

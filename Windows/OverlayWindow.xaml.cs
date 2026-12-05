@@ -220,7 +220,9 @@ public partial class OverlayWindow : Window
         try
         {
             var observed = await HelltidesSchedule.FetchRegionAsync(lifetime.Token);
-            if (regionObservations.Find(item => item.Start == observed.Start) != observed)
+            var previous = regionObservations.Find(item => item.Start == observed.Start);
+            observed = observed with { End = observed.End ?? previous?.End };
+            if (previous != observed)
             {
                 regionObservations.RemoveAll(item => item.Start == observed.Start ||
                     item.Start < DateTimeOffset.UtcNow.AddHours(-8));
@@ -242,10 +244,15 @@ public partial class OverlayWindow : Window
     private void Draw(DateTimeOffset now)
     {
         lastDraw = now;
-        var (current, next) = EventClock.BaseHelltide(schedule, now);
-        HelltideRegion.Text = EventClock.RegionLabel(current, regionObservations);
-        NextHelltideRegion.Text = "Sıradaki  " + EventClock.RegionLabel(next, regionObservations);
-        HelltideTime.Text = EventClock.Countdown(next.Start, now);
+        var helltide = EventClock.BaseHelltideWindow(schedule, regionObservations, now);
+        HelltideRegion.Text = helltide.IsActive
+            ? EventClock.RegionLabel(helltide.Current, regionObservations)
+            : helltide.EndReported ? "Bölge geçişi" : "Bölge geçişi · tahmin";
+        NextHelltideRegion.Text = "Sıradaki  " + EventClock.RegionLabel(helltide.Next, regionObservations);
+        HelltideTime.Text = EventClock.Countdown(helltide.CountdownTarget, now);
+        HelltideCaption.Text = helltide.IsActive
+            ? helltide.EndReported ? "Bitişe" : "Tahmini bitişe"
+            : "Başlangıca";
         var boss = EventClock.Next(schedule?.WorldBoss, now);
         var legion = EventClock.Next(schedule?.Legion, now);
         BossTime.Text = boss is null ? "—" : EventClock.Countdown(boss.Start, now);

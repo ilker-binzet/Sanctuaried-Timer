@@ -13,6 +13,7 @@ Bildirim alanındaki menüden **Kömür**, **Kor** veya **Gece** temasını seç
 
 - Dünya Bosu ve Legion başlangıç zamanları Helltides.com'un herkese açık takviminden alınır. Sayaçlar bilgisayarın UTC saatiyle yerel olarak ilerler. Takvim beş dakikada bir yenilenir. Hizmet geçici olarak yanıt vermezse son geçerli takvim kullanılır ve geçmiş kayıtlar geri sayımda gösterilmez.
 - Helltide'ın canlı bölgesi, Helltides.com sitesinin tarayıcıda kullandığı herkese açık akıştan dakikada bir okunur. Bölge adı, kaydın başlangıç saati ilgili Helltide ile eşleştiğinde kullanılır. Akış sonraki bölgeyi henüz yayımlamadıysa topluluk rotasyonu kullanılır. Bu adın yanında **tahmin** yazar.
+- Helltide sayacı akışta yayımlanan bitişi kullanır. Eşleşen bitiş kaydı yoksa 55 dakika tahmin edilir. Bitiş ile sonraki başlangıç arasında sayaç yeni etkinliği bekler.
 - Panel, 3.3.0 yamasındaki ana oyun Helltide'ını izler. Nahantu ve Skovos'un ayrı genişleme etkinlikleri bu sürümde gösterilmez.
 
 [Etkinlik takvimi](https://helltides.com/schedule) · [Canlı bölge akışı](https://helltides-7e530-r1.firebaseio.com/helltide.json) · [Topluluk rotasyonu](https://radmagelabs.com/d4/) · [Blizzard 3.3.0 yama notları](https://news.blizzard.com/en-us/article/24316980/diablo-iv-patch-notes)
