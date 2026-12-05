@@ -1,5 +1,7 @@
 # Sanctuaried Timer
 
+<img src="Windows/Assets/SanctuariedTimer.png" width="64" height="64" alt="Sanctuaried Timer app icon">
+
 [English](README.md) · [Türkçe](README.tr.md)
 
 A community-built Windows overlay for Diablo IV. It keeps Helltide, World Boss, and Legion countdowns visible in-game and shows the current and next base-game Helltide regions when data is available.

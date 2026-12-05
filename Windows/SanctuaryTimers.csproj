@@ -8,7 +8,8 @@
     <Nullable>enable</Nullable>
     <AssemblyName>SanctuaryTimers</AssemblyName>
     <RootNamespace>SanctuaryTimers</RootNamespace>
-    <Version>0.3.0</Version>
+    <Version>0.3.1</Version>
+    <ApplicationIcon>Assets/SanctuariedTimer.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <DebugType>none</DebugType>
   </PropertyGroup>

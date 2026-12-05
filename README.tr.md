@@ -1,5 +1,7 @@
 # Sanctuaried Timer
 
+<img src="Windows/Assets/SanctuariedTimer.png" width="64" height="64" alt="Sanctuaried Timer uygulama simgesi">
+
 [English](README.md) · [Türkçe](README.tr.md)
 
 Diablo IV için topluluk yapımı Windows paneli. Oyun içinde Helltide, Dünya Bosu ve Legion sayaçlarını, veri bulunduğunda da ana oyundaki mevcut ve sıradaki Helltide bölgesini gösterir.

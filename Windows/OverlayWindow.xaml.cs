@@ -24,6 +24,7 @@ public partial class OverlayWindow : Window
     private readonly List<(Forms.ToolStripItem Item, string Key)> menuLabels = [];
     private readonly FeedPoll[] feeds;
     private readonly Forms.NotifyIcon tray;
+    private readonly Icon? trayIcon;
     private readonly Forms.ToolStripMenuItem desktopItem;
     private readonly Forms.ToolStripMenuItem editItem;
     private readonly string storage = Path.Combine(
@@ -126,9 +127,12 @@ public partial class OverlayWindow : Window
         }));
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add(MenuItem("Exit", (_, _) => Close()));
+        trayIcon = Environment.ProcessPath is { } executable
+            ? System.Drawing.Icon.ExtractIcon(executable, 0, Forms.SystemInformation.SmallIconSize.Width)
+            : null;
         tray = new Forms.NotifyIcon
         {
-            Icon = SystemIcons.Information,
+            Icon = trayIcon ?? SystemIcons.Information,
             ContextMenuStrip = menu,
             Visible = true
         };
@@ -494,6 +498,7 @@ public partial class OverlayWindow : Window
         tray.Visible = false;
         tray.ContextMenuStrip?.Dispose();
         tray.Dispose();
+        trayIcon?.Dispose();
         base.OnClosed(e);
     }
 

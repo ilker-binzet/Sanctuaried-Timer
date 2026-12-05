@@ -59,6 +59,11 @@ jobs:
           Copy-Item (Join-Path $publish 'SanctuaryTimers.exe') $package
           Copy-Item README.md $package
           if (Test-Path README.tr.md) { Copy-Item README.tr.md $package }
+          if (Test-Path Windows/Assets/SanctuariedTimer.ico) {
+            $assets = Join-Path $package 'Windows/Assets'
+            New-Item -ItemType Directory -Path $assets -Force | Out-Null
+            Copy-Item Windows/Assets/SanctuariedTimer.ico, Windows/Assets/SanctuariedTimer.png -Destination $assets
+          }
           $zip = Join-Path $env:RUNNER_TEMP "Sanctuaried-Timer-$env:RELEASE_TAG-Windows-x64.zip"
           Compress-Archive -Path (Join-Path $package '*') -DestinationPath $zip
           "WINDOWS_ZIP=$zip" >> $env:GITHUB_ENV
