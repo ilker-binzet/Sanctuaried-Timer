@@ -1,0 +1,30 @@
+name: Overlay render verification
+on:
+  push:
+    branches: [verify-overlay-v050]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          dotnet-version: 10.0.x
+      - name: Render and check the WPF overlay
+        shell: pwsh
+        run: dotnet run --project .overlay-probe -c Release -- (Join-Path $env:RUNNER_TEMP 'overlay-preview')
+      - name: Save captures to the verification branch
+        shell: pwsh
+        run: |
+          $capture = Join-Path $env:RUNNER_TEMP 'overlay-preview'
+          New-Item -ItemType Directory -Path .overlay-probe/previews -Force | Out-Null
+          Copy-Item (Join-Path $capture '*.png') .overlay-probe/previews
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .overlay-probe/previews
+          git commit -m 'Save Windows overlay captures'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git push origin HEAD:refs/heads/verify-overlay-v050

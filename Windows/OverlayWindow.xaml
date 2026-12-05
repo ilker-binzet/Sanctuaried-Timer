@@ -1,288 +1,366 @@
-<Window x:Class="SanctuaryTimers.OverlayWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Sanctuaried Timer" SizeToContent="WidthAndHeight"
-        WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False"
-        AllowsTransparency="True" Background="Transparent" Opacity="0" Topmost="True"
-        FontFamily="Segoe UI" UseLayoutRounding="True" SnapsToDevicePixels="True"
-        PreviewMouseLeftButtonDown="StartDrag" PreviewMouseMove="MoveDrag"
-        PreviewMouseLeftButtonUp="FinishDrag" LostMouseCapture="OnLostDragCapture">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="SanctuaryTimers.OverlayWindow" Title="Sanctuaried Timer" SizeToContent="WidthAndHeight" WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False" AllowsTransparency="True" Background="Transparent" Opacity="0" Topmost="True" FontFamily="./Assets/Fonts/#Plus Jakarta Sans, Segoe UI" UseLayoutRounding="True" SnapsToDevicePixels="True" PreviewMouseLeftButtonDown="StartDrag" PreviewMouseMove="MoveDrag" PreviewMouseLeftButtonUp="FinishDrag" LostMouseCapture="OnLostDragCapture">
     <Window.Resources>
-        <FontFamily x:Key="OverlayTypeface">./Assets/Fonts/#Inter, Segoe UI</FontFamily>
-        <Style x:Key="PanelShell" TargetType="Border">
-            <Setter Property="Background" Value="{DynamicResource PanelSurface}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource PanelEdge}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="8"/>
-        </Style>
-        <Style x:Key="EventTitle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="{DynamicResource PanelTitleSize}"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{DynamicResource PanelText}"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-        <Style x:Key="EventDetail" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="{DynamicResource PanelDetailSize}"/>
-            <Setter Property="Foreground" Value="{DynamicResource PanelMuted}"/>
-            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
-        </Style>
-        <Style x:Key="Clock" TargetType="TextBlock">
-            <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
-            <Setter Property="FontSize" Value="{DynamicResource PanelClockSize}"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{DynamicResource PanelText}"/>
-            <Setter Property="HorizontalAlignment" Value="Right"/>
-        </Style>
-        <Style x:Key="ClockDetail" TargetType="TextBlock" BasedOn="{StaticResource EventDetail}">
-            <Setter Property="HorizontalAlignment" Value="Right"/>
-            <Setter Property="FontSize" Value="10"/>
-        </Style>
-        <Style x:Key="EventRow" TargetType="Border">
-            <Setter Property="BorderBrush" Value="{DynamicResource PanelEdge}"/>
-        </Style>
-        <Style x:Key="EventIcon" TargetType="Border">
-            <Setter Property="Width" Value="{DynamicResource EventIconSize}"/>
-            <Setter Property="Height" Value="{DynamicResource EventIconSize}"/>
-            <Setter Property="Background" Value="{DynamicResource IconSurface}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource PanelEdge}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="5"/>
-            <Setter Property="Padding" Value="4"/>
-            <Setter Property="Margin" Value="0,0,8,0"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-        <Style x:Key="EventGlyph" TargetType="Path">
-            <Setter Property="Stroke" Value="{DynamicResource PanelAccent}"/>
-            <Setter Property="StrokeThickness" Value="1.7"/>
-            <Setter Property="StrokeLineJoin" Value="Round"/>
-            <Setter Property="StrokeStartLineCap" Value="Round"/>
-            <Setter Property="StrokeEndLineCap" Value="Round"/>
-        </Style>
-        <Style x:Key="SettingLabel" TargetType="TextBlock">
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Foreground" Value="{DynamicResource PanelMuted}"/>
-        </Style>
-        <Style x:Key="SettingButton" TargetType="Button">
-            <Setter Property="Padding" Value="9,4"/>
-            <Setter Property="MinHeight" Value="27"/>
-            <Setter Property="Foreground" Value="{DynamicResource PanelText}"/>
-            <Setter Property="Background" Value="{DynamicResource PanelCard}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource PanelEdge}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="HorizontalContentAlignment" Value="Center"/>
-            <Setter Property="Template"><Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <Border x:Name="ButtonShell" Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="4" Padding="{TemplateBinding Padding}">
-                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                          VerticalAlignment="Center"/>
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="ButtonShell" Property="BorderBrush" Value="{DynamicResource PanelAccent}"/>
-                        </Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="ButtonShell" Property="BorderBrush" Value="{DynamicResource PanelAccent}"/>
-                        </Trigger>
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="ButtonShell" Property="Opacity" Value="0.45"/>
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value></Setter>
-        </Style>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="EventGlyphs.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <FontFamily x:Key="OverlayTypeface">./Assets/Fonts/#Inter, Segoe UI</FontFamily>
+            <Style x:Key="PanelShell" TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource PanelSurface}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource PanelEdge}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="CornerRadius" Value="8"/>
+            </Style>
+            <Style x:Key="EventTitle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="{DynamicResource PanelTitleSize}"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Foreground" Value="{DynamicResource PanelText}"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+            </Style>
+            <Style x:Key="EventDetail" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="{DynamicResource PanelDetailSize}"/>
+                <Setter Property="Foreground" Value="{DynamicResource PanelMuted}"/>
+                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            </Style>
+            <Style x:Key="Clock" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="./Assets/Fonts/#JetBrains Mono, Consolas"/>
+                <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
+                <Setter Property="FontSize" Value="{DynamicResource PanelClockSize}"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Foreground" Value="{DynamicResource PanelText}"/>
+                <Setter Property="HorizontalAlignment" Value="Right"/>
+            </Style>
+            <Style x:Key="SettingLabel" TargetType="TextBlock">
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="FontSize" Value="12"/>
+                <Setter Property="Foreground" Value="{DynamicResource PanelMuted}"/>
+            </Style>
+            <Style x:Key="SettingButton" TargetType="Button">
+                <Setter Property="Padding" Value="9,4"/>
+                <Setter Property="MinHeight" Value="27"/>
+                <Setter Property="Foreground" Value="{DynamicResource PanelText}"/>
+                <Setter Property="Background" Value="{DynamicResource PanelCard}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource PanelEdge}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="ButtonShell" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="ButtonShell" Property="BorderBrush" Value="{DynamicResource PanelAccent}"/>
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                    <Setter TargetName="ButtonShell" Property="BorderBrush" Value="{DynamicResource PanelAccent}"/>
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="ButtonShell" Property="Opacity" Value="0.45"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <FontFamily x:Key="Headline">./Assets/Fonts/#Cinzel, Georgia</FontFamily>
+            <Style x:Key="Subtitle" TargetType="TextBlock" BasedOn="{StaticResource EventDetail}">
+                <Setter Property="FontSize" Value="12"/>
+                <Setter Property="Margin" Value="0,4,0,0"/>
+            </Style>
+            <Style x:Key="OptionGroup" TargetType="Border">
+                <Setter Property="BorderBrush" Value="{DynamicResource PanelEdge}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="Background" Value="{DynamicResource PanelLow}"/>
+                <Setter Property="CornerRadius" Value="6"/>
+            </Style>
+            <Style x:Key="SettingRow" TargetType="Border">
+                <Setter Property="Padding" Value="12,8"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource PanelEdge}"/>
+                <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            </Style>
+        </ResourceDictionary>
     </Window.Resources>
-
     <Canvas x:Name="SurfaceRoot" Width="1" Height="1">
-        <Grid x:Name="HintPanel" Width="386" Visibility="Collapsed" IsHitTestVisible="False"
-              TextElement.FontFamily="{StaticResource OverlayTypeface}">
+        <Grid x:Name="HintPanel" Width="386" Visibility="Collapsed" IsHitTestVisible="False" TextElement.FontFamily="{StaticResource OverlayTypeface}">
             <Grid.LayoutTransform>
                 <ScaleTransform x:Name="HintScale"/>
             </Grid.LayoutTransform>
             <Border CornerRadius="16" Background="{DynamicResource HintHalo}"/>
             <Border Margin="4" CornerRadius="12" Background="{DynamicResource HintGlow}"/>
-            <Border Margin="8" CornerRadius="8" Padding="16,12" Background="{DynamicResource HintSurface}"
-                    BorderBrush="{DynamicResource PanelAccent}" BorderThickness="1">
+            <Border Margin="8" CornerRadius="8" Padding="16,12" Background="{DynamicResource HintSurface}" BorderBrush="{DynamicResource PanelAccent}" BorderThickness="1">
                 <StackPanel>
-                    <TextBlock Text="{DynamicResource ShowPanel}" Foreground="{DynamicResource PanelText}"
-                               FontSize="20" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap"/>
-                    <Border Background="{DynamicResource PanelHeaderSurface}" BorderBrush="{DynamicResource PanelEdge}"
-                            BorderThickness="1" CornerRadius="5" Padding="13,5" Margin="0,8,0,0" HorizontalAlignment="Center">
-                        <TextBlock x:Name="LaunchKey" Foreground="{DynamicResource PanelAccent}" FontSize="19"
-                                   FontWeight="Bold" TextAlignment="Center" TextWrapping="Wrap"/>
+                    <TextBlock Text="{DynamicResource ShowPanel}" Foreground="{DynamicResource PanelText}" FontSize="20" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap"/>
+                    <Border Background="{DynamicResource PanelHeaderSurface}" BorderBrush="{DynamicResource PanelEdge}" BorderThickness="1" CornerRadius="5" Padding="13,5" Margin="0,8,0,0" HorizontalAlignment="Center">
+                        <TextBlock x:Name="LaunchKey" Foreground="{DynamicResource PanelAccent}" FontSize="19" FontWeight="Bold" TextAlignment="Center" TextWrapping="Wrap"/>
                     </Border>
                 </StackPanel>
             </Border>
         </Grid>
-
-        <Border x:Name="PanelFrame" Style="{StaticResource PanelShell}" HorizontalAlignment="Right" Visibility="Collapsed"
-                TextElement.FontFamily="{StaticResource OverlayTypeface}">
+        <Border x:Name="PanelFrame" Style="{StaticResource PanelShell}" Visibility="Collapsed">
             <Border.LayoutTransform>
                 <ScaleTransform x:Name="PanelScale"/>
             </Border.LayoutTransform>
             <StackPanel>
-                <Border x:Name="PanelHeader" BorderBrush="{DynamicResource PanelEdge}" BorderThickness="0,0,0,1"
-                        CornerRadius="7,7,0,0" Background="{DynamicResource PanelHeaderSurface}">
-                    <DockPanel LastChildFill="True" Margin="10,0">
-                        <TextBlock x:Name="PanelShortcut" DockPanel.Dock="Right" Foreground="{DynamicResource PanelMuted}"
-                                   FontSize="10" VerticalAlignment="Center" Margin="6,0,0,0"/>
-                        <Image DockPanel.Dock="Left" Source="Assets/SanctuariedTimer.png" Width="19" Height="19"
-                               Margin="0,0,7,0" RenderOptions.BitmapScalingMode="HighQuality"/>
-                        <TextBlock Text="{DynamicResource AppTitle}" Style="{StaticResource EventTitle}"
-                                   TextTrimming="CharacterEllipsis"/>
-                    </DockPanel>
-                </Border>
-
-                <Border x:Name="HelltideRow" Style="{StaticResource EventRow}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="{DynamicResource PanelClockWidth}"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-                        <Border Style="{StaticResource EventIcon}">
-                            <Viewbox>
-                                <Path Style="{StaticResource EventGlyph}"
-                                      Data="M 11,2 C 14,5 15,7 14,10 C 16,9 17,8 17,7 C 20,11 20,14 19,17 C 18,20 16,22 12,22 C 7,22 4,19 4,15 C 4,11 6,9 8,7 C 8,10 9,11 10,11 C 12,9 13,6 11,2 Z M 12,14 C 10,16 9,17 10,19 C 11,21 14,21 15,19 C 16,17 14,15 12,14 Z"/>
-                            </Viewbox>
-                        </Border>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock x:Name="HelltideTitle" Foreground="{DynamicResource PanelMuted}"
-                                           FontWeight="Normal" Style="{StaticResource EventTitle}"/>
-                                <Border x:Name="LiveBadge" Background="#AB2342" CornerRadius="3"
-                                        Padding="5,1" Margin="7,0,0,0" VerticalAlignment="Center" Visibility="Collapsed">
-                                    <TextBlock Text="LIVE" Foreground="White" FontSize="10" FontWeight="Bold"/>
+                <Border x:Name="TopAccent" Height="2" Background="{DynamicResource TopEdge}"/>
+                <StackPanel x:Name="PanelBody">
+                    <Border x:Name="PanelHeader" BorderBrush="{DynamicResource PanelEdge}">
+                        <DockPanel>
+                            <Border x:Name="ShortcutFrame" DockPanel.Dock="Right" CornerRadius="4" VerticalAlignment="Center" BorderBrush="{DynamicResource PanelEdge}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Control x:Name="GearIcon" Template="{StaticResource Gear}" Margin="0,0,4,0"/>
+                                    <TextBlock x:Name="PanelShortcut" Foreground="{DynamicResource PanelMuted}" FontSize="12"/>
+                                </StackPanel>
+                            </Border>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Image x:Name="BrandIcon" Source="Assets/SanctuariedTimer.png" Width="32" Height="32" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                <TextBlock x:Name="BrandName" Foreground="{DynamicResource PanelText}" FontWeight="Bold" VerticalAlignment="Center"/>
+                                <Ellipse x:Name="FeedDot" Width="8" Height="8" Fill="{DynamicResource PanelAccent}" Margin="8,0,0,0"/>
+                                <Border x:Name="ThemeBadge" Margin="8,0,0,0" Padding="8,4" CornerRadius="4" Background="{DynamicResource PanelRaised}">
+                                    <TextBlock x:Name="ThemeName" FontSize="12" Foreground="{DynamicResource PanelAccent}"/>
                                 </Border>
                             </StackPanel>
-                            <TextBlock x:Name="HelltideRegion" Style="{StaticResource EventDetail}"
-                                       Foreground="{DynamicResource PanelText}" FontWeight="SemiBold"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                            <TextBlock x:Name="HelltideCountdownLabel" Style="{StaticResource ClockDetail}"/>
-                            <TextBlock x:Name="HelltideTime" Style="{StaticResource Clock}"/>
-                        </StackPanel>
-                        <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Style="{StaticResource EventDetail}"><Run Text="{DynamicResource NextPrefix}"/><Run x:Name="NextHelltideValue" FontWeight="SemiBold" Foreground="{DynamicResource PanelText}"/><Run x:Name="NextHelltideStart"/></TextBlock>
-                        <TextBlock x:Name="HelltideCaption" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2"
-                                   Style="{StaticResource EventDetail}"/>
-                    </Grid>
-                </Border>
-
-                <Border x:Name="BossRow" Style="{StaticResource EventRow}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="{DynamicResource PanelClockWidth}"/>
-                        </Grid.ColumnDefinitions>
-                        <Border Style="{StaticResource EventIcon}">
-                            <Viewbox>
-                                <Path Style="{StaticResource EventGlyph}"
-                                      Data="M 12,3 C 6,3 3,7 3,12 C 3,16 5,17 7,18 L 7,21 L 17,21 L 17,18 C 19,17 21,16 21,12 C 21,7 18,3 12,3 Z M 7,12 L 9,12 M 15,12 L 17,12 M 12,15 L 12,16 M 10,19 L 10,21 M 14,19 L 14,21"/>
-                            </Viewbox>
-                        </Border>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock Style="{StaticResource EventTitle}"><Run Text="{DynamicResource NextPrefix}" Foreground="{DynamicResource PanelMuted}" FontWeight="Normal"/><Run Text="{DynamicResource WorldBoss}"/></TextBlock>
-                            <TextBlock x:Name="BossDetail" Style="{StaticResource EventDetail}"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                            <TextBlock Text="{DynamicResource SpawnsIn}" Style="{StaticResource ClockDetail}"/>
-                            <TextBlock x:Name="BossTime" Style="{StaticResource Clock}"/>
-                            <TextBlock x:Name="BossCaption" Style="{StaticResource ClockDetail}"/>
-                        </StackPanel>
-                    </Grid>
-                </Border>
-
-                <Border x:Name="LegionRow" Style="{StaticResource EventRow}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="{DynamicResource PanelClockWidth}"/>
-                        </Grid.ColumnDefinitions>
-                        <Border Style="{StaticResource EventIcon}">
-                            <Viewbox>
-                                <Path Style="{StaticResource EventGlyph}"
-                                      Data="M 5,22 L 5,3 C 9,0 13,7 20,3 L 20,15 C 14,19 10,12 5,15 M 9,8 L 15,10 M 9,11 L 15,13"/>
-                            </Viewbox>
-                        </Border>
-                        <TextBlock Grid.Column="1" Style="{StaticResource EventTitle}"><Run Text="{DynamicResource NextPrefix}" Foreground="{DynamicResource PanelMuted}" FontWeight="Normal"/><Run Text="{DynamicResource Legion}"/></TextBlock>
-                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                            <TextBlock Text="{DynamicResource StartsIn}" Style="{StaticResource ClockDetail}"/>
-                            <TextBlock x:Name="LegionTime" Style="{StaticResource Clock}"/>
-                            <TextBlock x:Name="LegionCaption" Style="{StaticResource ClockDetail}"/>
-                        </StackPanel>
-                    </Grid>
-                </Border>
-
-            </StackPanel>
-        </Border>
-
-        <Border x:Name="SettingsPanel" Style="{StaticResource PanelShell}" Width="354" Padding="12" Visibility="Collapsed">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
-                <DockPanel Margin="0,0,0,10">
-                    <Button DockPanel.Dock="Right" Style="{StaticResource SettingButton}" Content="{DynamicResource Done}"
-                            Click="CloseSettings"/>
-                    <Border x:Name="DragHeader" Background="Transparent" Cursor="SizeAll" Margin="0,0,8,0">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="{DynamicResource Settings}" FontWeight="SemiBold"
-                                       Foreground="{DynamicResource PanelText}"/>
-                            <TextBlock Text="{DynamicResource MoveHint}" Foreground="{DynamicResource PanelMuted}"
-                                       FontSize="10" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                        </DockPanel>
+                    </Border>
+                    <Border x:Name="HelltideRow" BorderBrush="{DynamicResource PanelEdge}">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="HelltideIconFrame" CornerRadius="4" VerticalAlignment="Center" BorderBrush="{DynamicResource PanelEdge}">
+                                    <Control x:Name="HelltideIcon"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <DockPanel LastChildFill="False">
+                                        <TextBlock x:Name="HelltideTitle" Style="{StaticResource EventTitle}"/>
+                                        <Border x:Name="LiveBadge" Background="{DynamicResource LiveSurface}" CornerRadius="4" Margin="8,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock Text="LIVE" Foreground="{DynamicResource LiveText}" FontSize="12" FontWeight="SemiBold"/>
+                                        </Border>
+                                    </DockPanel>
+                                    <TextBlock x:Name="HelltideRegion" Style="{StaticResource Subtitle}" Foreground="{DynamicResource PanelText}" FontSize="13"/>
+                                    <TextBlock x:Name="Forecast" Style="{StaticResource Subtitle}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                    <TextBlock x:Name="HelltideCountdownLabel" Style="{StaticResource EventDetail}" FontSize="12" HorizontalAlignment="Right"/>
+                                    <TextBlock x:Name="HelltideTime" Style="{StaticResource Clock}" Foreground="{DynamicResource PanelAccent}"/>
+                                    <TextBlock x:Name="HelltideCaption" Style="{StaticResource Subtitle}" HorizontalAlignment="Right"/>
+                                </StackPanel>
+                            </Grid>
+                            <Border x:Name="ProgressTrack" Height="4" Margin="0,12,0,0" CornerRadius="2" Background="{DynamicResource PanelRaised}">
+                                <Border CornerRadius="2" Background="{DynamicResource PanelAccent}" RenderTransformOrigin="0,0.5">
+                                    <Border.RenderTransform>
+                                        <ScaleTransform x:Name="ProgressFill"/>
+                                    </Border.RenderTransform>
+                                </Border>
+                            </Border>
                         </StackPanel>
                     </Border>
-                </DockPanel>
-
-                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <StackPanel>
-                    <DockPanel Margin="0,0,0,4">
-                        <Button x:Name="LayoutOption" DockPanel.Dock="Right" MinWidth="148" Style="{StaticResource SettingButton}"
-                                Click="CycleLayout" AutomationProperties.Name="{DynamicResource Layout}"/>
-                        <TextBlock Text="{DynamicResource Layout}" Style="{StaticResource SettingLabel}"/>
-                    </DockPanel>
-                    <DockPanel Margin="0,0,0,4">
-                        <Button x:Name="DensityOption" DockPanel.Dock="Right" MinWidth="148" Style="{StaticResource SettingButton}"
-                                Click="CycleDensity" AutomationProperties.Name="{DynamicResource Density}"/>
-                        <TextBlock Text="{DynamicResource Density}" Style="{StaticResource SettingLabel}"/>
-                    </DockPanel>
-                    <DockPanel Margin="0,0,0,4">
-                        <Button x:Name="ThemeOption" DockPanel.Dock="Right" MinWidth="148" Style="{StaticResource SettingButton}"
-                                Click="CycleTheme" AutomationProperties.Name="{DynamicResource Theme}"/>
-                        <TextBlock Text="{DynamicResource Theme}" Style="{StaticResource SettingLabel}"/>
-                    </DockPanel>
-                    <DockPanel Margin="0,0,0,4">
-                        <Button x:Name="BackgroundOption" DockPanel.Dock="Right" MinWidth="148" Style="{StaticResource SettingButton}"
-                                Click="CycleBackground" AutomationProperties.Name="{DynamicResource Background}"/>
-                        <TextBlock Text="{DynamicResource Background}" Style="{StaticResource SettingLabel}"/>
-                    </DockPanel>
-                    <DockPanel Margin="0,0,0,8">
-                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Width="148" HorizontalAlignment="Right">
-                            <Button x:Name="DecreaseScaleButton" Width="36" Style="{StaticResource SettingButton}" Content="−"
-                                    Click="DecreaseScale" AutomationProperties.Name="{DynamicResource DecreaseScale}"/>
-                            <TextBlock x:Name="ScaleValue" Width="76" TextAlignment="Center" VerticalAlignment="Center"
-                                       Foreground="{DynamicResource PanelText}"/>
-                            <Button x:Name="IncreaseScaleButton" Width="36" Style="{StaticResource SettingButton}" Content="+"
-                                    Click="IncreaseScale" AutomationProperties.Name="{DynamicResource IncreaseScale}"/>
+                    <Border x:Name="BossRow" BorderBrush="{DynamicResource PanelEdge}">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="BossIconFrame" CornerRadius="4" VerticalAlignment="Center" BorderBrush="{DynamicResource PanelEdge}">
+                                    <Control x:Name="BossIcon"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock x:Name="BossTitle" Style="{StaticResource EventTitle}"/>
+                                    <TextBlock x:Name="BossDetail" Style="{StaticResource Subtitle}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                    <TextBlock x:Name="BossCountdownLabel" Style="{StaticResource EventDetail}" FontSize="12" HorizontalAlignment="Right"/>
+                                    <TextBlock x:Name="BossTime" Style="{StaticResource Clock}" Foreground="{DynamicResource BossColor}"/>
+                                    <TextBlock x:Name="BossCaption" Style="{StaticResource Subtitle}" HorizontalAlignment="Right"/>
+                                </StackPanel>
+                            </Grid>
                         </StackPanel>
-                        <TextBlock Text="{DynamicResource Scale}" Style="{StaticResource SettingLabel}"/>
+                    </Border>
+                    <Border x:Name="LegionRow" BorderBrush="{DynamicResource PanelEdge}">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="LegionIconFrame" CornerRadius="4" VerticalAlignment="Center" BorderBrush="{DynamicResource PanelEdge}">
+                                    <Control x:Name="LegionIcon"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock x:Name="LegionTitle" Style="{StaticResource EventTitle}"/>
+                                    <TextBlock x:Name="LegionDetail" Style="{StaticResource Subtitle}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                    <TextBlock x:Name="LegionCountdownLabel" Style="{StaticResource EventDetail}" FontSize="12" HorizontalAlignment="Right"/>
+                                    <TextBlock x:Name="LegionTime" Style="{StaticResource Clock}" Foreground="{DynamicResource LegionColor}"/>
+                                    <TextBlock x:Name="LegionCaption" Style="{StaticResource Subtitle}" HorizontalAlignment="Right"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                    <DockPanel x:Name="PanelFooter" Margin="0,16,0,0" TextElement.FontSize="12" TextElement.Foreground="{DynamicResource PanelOutline}">
+                        <TextBlock DockPanel.Dock="Right" Text="{DynamicResource StandardDensity}"/>
+                        <TextBlock x:Name="FooterShortcut"/>
                     </DockPanel>
-                    <Button HorizontalAlignment="Left" Style="{StaticResource SettingButton}"
-                            Content="{DynamicResource ResetPosition}" Click="ResetPosition"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+        <Border x:Name="SettingsPanel" Style="{StaticResource PanelShell}" Width="512" Visibility="Collapsed">
+            <DockPanel>
+                <Border DockPanel.Dock="Top" Height="2" Background="{DynamicResource TopEdge}"/>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="12">
+                        <Border Padding="0,0,0,8" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource PanelEdge}">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource SettingButton}" Click="CloseSettings">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{DynamicResource Done}"/>
+                                        <TextBlock x:Name="CloseShortcut" Margin="6,0,0,0" Foreground="{DynamicResource PanelMuted}"/>
+                                    </StackPanel>
+                                </Button>
+                                <Border x:Name="DragHeader" Background="Transparent" Cursor="SizeAll">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{DynamicResource Settings}" FontSize="18" FontWeight="Bold" FontFamily="{StaticResource Headline}" VerticalAlignment="Center" Foreground="{DynamicResource PanelText}"/>
+                                        <Border Background="{DynamicResource PanelRaised}" VerticalAlignment="Center" CornerRadius="4" Padding="8,4" Margin="8,0,0,0">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Control Template="{StaticResource Grip}"/>
+                                                <TextBlock Text="{DynamicResource MoveHint}" Margin="4,0,0,0" Style="{StaticResource SettingLabel}"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+                            </DockPanel>
+                        </Border>
+                        <TextBlock Margin="4,12,0,4" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource PanelOutline}" Text="{DynamicResource AppearanceHeading}"/>
+                        <Border Style="{StaticResource OptionGroup}">
+                            <StackPanel>
+                                <Border Style="{StaticResource SettingRow}">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Right" Padding="4" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource PanelEdge}" Background="{DynamicResource PanelFloor}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Button x:Name="StandardButton" Tag="Standard" AutomationProperties.Name="{DynamicResource Standard}" Style="{StaticResource SettingButton}" Click="ChooseDensity" Margin="0,0,0,0">
+                                                        <TextBlock Text="{DynamicResource Standard}"/>
+                                                    </Button>
+                                                    <Button x:Name="CompactButton" Tag="Compact" AutomationProperties.Name="{DynamicResource Compact}" Style="{StaticResource SettingButton}" Click="ChooseDensity" Margin="4,0,0,0">
+                                                        <TextBlock Text="{DynamicResource Compact}"/>
+                                                    </Button>
+                                                    <Button x:Name="MinimalButton" Tag="Minimal" AutomationProperties.Name="{DynamicResource Minimal}" Style="{StaticResource SettingButton}" Click="ChooseDensity" Margin="4,0,0,0">
+                                                        <TextBlock Text="{DynamicResource Minimal}"/>
+                                                    </Button>
+                                                </StackPanel>
+                                            </Border>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{DynamicResource Density}" Foreground="{DynamicResource PanelText}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                        <TextBlock x:Name="DensityHelp" Style="{StaticResource SettingLabel}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource SettingRow}">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Right" Padding="4" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource PanelEdge}" Background="{DynamicResource PanelFloor}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Button x:Name="ObsidianButton" Tag="Obsidian" AutomationProperties.Name="{DynamicResource Obsidian}" Style="{StaticResource SettingButton}" Click="ChooseLayout" Margin="0,0,0,0">
+                                                        <TextBlock Text="{DynamicResource Obsidian}"/>
+                                                    </Button>
+                                                    <Button x:Name="ClassicButton" Tag="Classic" AutomationProperties.Name="{DynamicResource Classic}" Style="{StaticResource SettingButton}" Click="ChooseLayout" Margin="4,0,0,0">
+                                                        <TextBlock Text="{DynamicResource Classic}"/>
+                                                    </Button>
+                                                </StackPanel>
+                                            </Border>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{DynamicResource Layout}" Foreground="{DynamicResource PanelText}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{DynamicResource LayoutHelp}" Style="{StaticResource SettingLabel}"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource SettingRow}">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                                <Button x:Name="LayoutDefaultButton" Tag="LayoutDefault" AutomationProperties.Name="{DynamicResource LayoutDefault}" Style="{StaticResource SettingButton}" Click="ChooseTheme" Margin="0,0,0,0">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Ellipse Width="10" Height="10" Margin="0,0,4,0" Fill="#FF5C47"/>
+                                                        <TextBlock Text="{DynamicResource LayoutDefault}"/>
+                                                    </StackPanel>
+                                                </Button>
+                                                <Button x:Name="CharcoalButton" Tag="Charcoal" AutomationProperties.Name="{DynamicResource Charcoal}" Style="{StaticResource SettingButton}" Click="ChooseTheme" Margin="4,0,0,0">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Ellipse Width="10" Height="10" Margin="0,0,4,0" Fill="#F5B841"/>
+                                                        <TextBlock Text="{DynamicResource Charcoal}"/>
+                                                    </StackPanel>
+                                                </Button>
+                                                <Button x:Name="HellfireButton" Tag="Hellfire" AutomationProperties.Name="{DynamicResource Hellfire}" Style="{StaticResource SettingButton}" Click="ChooseTheme" Margin="4,0,0,0">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Ellipse Width="10" Height="10" Margin="0,0,4,0" Fill="#8A1814"/>
+                                                        <TextBlock Text="{DynamicResource Hellfire}"/>
+                                                    </StackPanel>
+                                                </Button>
+                                            </StackPanel>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{DynamicResource Theme}" Foreground="{DynamicResource PanelText}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{DynamicResource ThemeHelp}" Style="{StaticResource SettingLabel}"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Margin="4,12,0,4" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource PanelOutline}" Text="{DynamicResource WindowHeading}"/>
+                        <Border Style="{StaticResource OptionGroup}">
+                            <StackPanel>
+                                <Border Style="{StaticResource SettingRow}">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <TextBlock x:Name="OpacityValue" DockPanel.Dock="Right" Foreground="{DynamicResource PanelAccent}"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{DynamicResource Background}" Foreground="{DynamicResource PanelText}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{DynamicResource OpacityHelp}" Style="{StaticResource SettingLabel}" Margin="8,0,0,0"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                        <Slider x:Name="OpacitySlider" Minimum="30" Maximum="100" TickFrequency="5" SmallChange="5" LargeChange="5" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" Margin="0,4,0,0" Foreground="{DynamicResource PanelAccent}" AutomationProperties.Name="{DynamicResource Background}" ValueChanged="ChangeOpacity"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Padding="12,8">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                            <Button x:Name="DecreaseScaleButton" Style="{StaticResource SettingButton}" Content="−" Click="DecreaseScale" AutomationProperties.Name="{DynamicResource DecreaseScale}"/>
+                                            <TextBlock x:Name="ScaleValue" Width="54" VerticalAlignment="Center" TextAlignment="Center" Foreground="{DynamicResource PanelText}"/>
+                                            <Button x:Name="IncreaseScaleButton" Style="{StaticResource SettingButton}" Content="+" Click="IncreaseScale" AutomationProperties.Name="{DynamicResource IncreaseScale}"/>
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <TextBlock Text="{DynamicResource Scale}" Foreground="{DynamicResource PanelText}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{DynamicResource ScaleHelp}" Style="{StaticResource SettingLabel}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                        <Border Margin="0,12,0,0" Padding="0,4,0,0" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelEdge}">
+                            <DockPanel>
+                                <TextBlock x:Name="SettingsFooterShortcut" DockPanel.Dock="Right" Style="{StaticResource SettingLabel}"/>
+                                <Button Style="{StaticResource SettingButton}" HorizontalAlignment="Left" Click="ResetPosition">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Control Template="{StaticResource ResetGlyph}"/>
+                                        <TextBlock Text="{DynamicResource ResetPosition}" Margin="4,0,0,0"/>
+                                    </StackPanel>
+                                </Button>
+                            </DockPanel>
+                        </Border>
                     </StackPanel>
                 </ScrollViewer>
-            </Grid>
+            </DockPanel>
         </Border>
     </Canvas>
 </Window>

@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="AppTitle" xml:space="preserve"><value>Sanctuary Sayaçları</value></data>
   <data name="ResetPosition" xml:space="preserve"><value>Konumu sıfırla</value></data>
-  <data name="Theme" xml:space="preserve"><value>Tema</value></data>
+  <data name="Theme" xml:space="preserve"><value>Renk teması</value></data>
   <data name="Charcoal" xml:space="preserve"><value>Kömür</value></data>
   <data name="Ember" xml:space="preserve"><value>Kor</value></data>
   <data name="Night" xml:space="preserve"><value>Gece</value></data>
@@ -17,13 +17,13 @@
   <data name="Helltide" xml:space="preserve"><value>Helltide</value></data>
   <data name="HelltideIn" xml:space="preserve"><value>Helltide bölgesi</value></data>
   <data name="NextPrefix" xml:space="preserve"><value>Sıradaki </value></data>
-  <data name="WorldBoss" xml:space="preserve"><value>Dünya Bossu</value></data>
+  <data name="WorldBoss" xml:space="preserve"><value>Dünya Bosu</value></data>
   <data name="Legion" xml:space="preserve"><value>Legion</value></data>
   <data name="EndsIn" xml:space="preserve"><value>Bitişe</value></data>
   <data name="SpawnsIn" xml:space="preserve"><value>Doğuşa</value></data>
   <data name="StartsIn" xml:space="preserve"><value>Başlangıca</value></data>
   <data name="ClosesAt" xml:space="preserve"><value>Kapanış {0}</value></data>
-  <data name="MoveHint" xml:space="preserve"><value>Sürükleyin</value></data>
+  <data name="MoveHint" xml:space="preserve"><value>Sürükle</value></data>
   <data name="QueueSettings" xml:space="preserve"><value>Oyun öne gelince ayarları aç</value></data>
   <data name="Settings" xml:space="preserve"><value>Ayarlar</value></data>
   <data name="Done" xml:space="preserve"><value>Kapat</value></data>
@@ -43,4 +43,19 @@
   <data name="DecreaseScale" xml:space="preserve"><value>Paneli küçült</value></data>
   <data name="IncreaseScale" xml:space="preserve"><value>Paneli büyüt</value></data>
   <data name="AlreadyRunning" xml:space="preserve"><value>Panel zaten çalışıyor. Oyun içi kısayolları veya bildirim alanındaki simgeyi kullanın.</value></data>
+  <data name="AppearanceHeading" xml:space="preserve"><value>GÖRÜNÜM VE DÜZEN</value></data>
+  <data name="WindowHeading" xml:space="preserve"><value>PENCERE VE OKUNABİLİRLİK</value></data>
+  <data name="Obsidian" xml:space="preserve"><value>Obsidyen</value></data>
+  <data name="Hellfire" xml:space="preserve"><value>Cehennem</value></data>
+  <data name="StandardDensity" xml:space="preserve"><value>Standart yoğunluk</value></data>
+  <data name="ShowHide" xml:space="preserve"><value>Göster/Gizle</value></data>
+  <data name="StandardHelp" xml:space="preserve"><value>Canlı Helltide ilerlemesi, sonraki bölge ve tüm etkinlik saatlerini gösterir.</value></data>
+  <data name="CompactHelp" xml:space="preserve"><value>Tek satırlı sıkıştırılmış kartlarla ekran köşesinde daha az yer kaplar.</value></data>
+  <data name="MinimalHelp" xml:space="preserve"><value>Yalnızca simge, bölge adı ve kalan süreyi gösteren en sade şerit.</value></data>
+  <data name="ThemeHelp" xml:space="preserve"><value>Panel renk paleti</value></data>
+  <data name="LayoutHelp" xml:space="preserve"><value>Kart yerleşimi ve simge stili</value></data>
+  <data name="OpacityHelp" xml:space="preserve"><value>Oyun görünürlüğü</value></data>
+  <data name="ScaleHelp" xml:space="preserve"><value>Panel boyutu (%70 – %125)</value></data>
+  <data name="LegionCycle" xml:space="preserve"><value>Ana oyun döngüsü · 25 dk</value></data>
+  <data name="LegionCycleShort" xml:space="preserve"><value>Ana oyun · 25 dk</value></data>
 </root>
