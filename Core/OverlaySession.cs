@@ -4,6 +4,7 @@ public enum OverlaySurface { Hidden, Hint, Panel, Settings }
 
 public sealed class OverlaySession
 {
+    private static readonly TimeSpan WindowFallbackInterval = TimeSpan.FromMilliseconds(350);
     private uint? process;
     private bool focused;
     private bool panelOpen;
@@ -62,4 +63,17 @@ public sealed class OverlaySession
 
     public void RequestSettings() => settingsRequested = true;
     public void CloseSettings() => settingsOpen = false;
+
+    public TimeSpan? NextWake(OverlaySurface surface, DateTimeOffset now, bool windowFallback)
+    {
+        TimeSpan? delay = surface switch
+        {
+            OverlaySurface.Hint => hintUntil - now,
+            OverlaySurface.Panel or OverlaySurface.Settings =>
+                TimeSpan.FromTicks(TimeSpan.TicksPerSecond - now.UtcTicks % TimeSpan.TicksPerSecond),
+            _ => null
+        };
+
+        return windowFallback && (delay is null || delay > WindowFallbackInterval) ? WindowFallbackInterval : delay;
+    }
 }

@@ -14,6 +14,11 @@ internal static class NativeWindow
     private const int ExtendedStyle = -20;
     private const long Transparent = 0x20;
     private const long NoActivate = 0x08000000;
+    private const uint SystemForeground = 0x0003;
+    private const uint ObjectDestroy = 0x8001;
+    private const uint ObjectShow = 0x8002;
+    private const uint ObjectHide = 0x8003;
+    private const uint ObjectLocationChange = 0x800B;
 
     internal static void ClickThrough(nint hwnd, bool enabled)
     {
@@ -59,13 +64,19 @@ internal static class NativeWindow
     internal static bool OwnsWindow(nint owner, nint window) =>
         owner == window || GetAncestor(window, 3) == owner;
 
-    internal delegate void ForegroundCallback(nint hook, uint eventType, nint window,
+    internal delegate void WindowEventCallback(nint hook, uint eventType, nint window,
         int objectId, int childId, uint threadId, uint eventTime);
 
-    internal static nint WatchForeground(ForegroundCallback callback) =>
-        SetWinEventHook(3, 3, 0, callback, 0, 0, 0);
+    internal static nint WatchForeground(WindowEventCallback callback) =>
+        SetWinEventHook(SystemForeground, SystemForeground, 0, callback, 0, 0, 0);
 
-    internal static void UnwatchForeground(nint hook) => UnhookWinEvent(hook);
+    internal static nint WatchGameWindow(uint pid, WindowEventCallback callback) =>
+        SetWinEventHook(ObjectDestroy, ObjectLocationChange, 0, callback, pid, 0, 0);
+
+    internal static bool IsWindowChange(uint eventType, int objectId, int childId) =>
+        objectId == 0 && childId == 0 && eventType is ObjectDestroy or ObjectShow or ObjectHide or ObjectLocationChange;
+
+    internal static void Unwatch(nint hook) => UnhookWinEvent(hook);
 
     internal static Rect ClientBounds(nint hwnd)
     {
@@ -108,7 +119,7 @@ internal static class NativeWindow
     private static extern nint GetAncestor(nint hwnd, uint flags);
     [DllImport("user32.dll")]
     private static extern nint SetWinEventHook(uint eventMin, uint eventMax, nint module,
-        ForegroundCallback callback, uint processId, uint threadId, uint flags);
+        WindowEventCallback callback, uint processId, uint threadId, uint flags);
     [DllImport("user32.dll")]
     private static extern bool UnhookWinEvent(nint hook);
     [DllImport("kernel32.dll", SetLastError = true)]

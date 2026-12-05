@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Threading;
@@ -18,10 +19,9 @@ namespace SanctuaryTimers;
 
 public partial class OverlayWindow : Window
 {
-    private readonly DispatcherTimer ticker = new() { Interval = TimeSpan.FromMilliseconds(175) };
+    private readonly DispatcherTimer wakeTimer = new(DispatcherPriority.Background);
     private readonly CancellationTokenSource lifetime = new();
     private readonly OverlaySession session = new();
-    private readonly List<HelltideObservation> regionObservations = [];
     private readonly List<(Forms.ToolStripItem Item, string Key)> menuLabels = [];
     private readonly FeedPoll[] feeds;
     private readonly Forms.NotifyIcon tray;
@@ -35,19 +35,31 @@ public partial class OverlayWindow : Window
     private nint lastGame;
     private uint gameProcess;
     private nint foregroundHook;
-    private NativeWindow.ForegroundCallback? foregroundCallback;
+    private nint gameWindowHook;
+    private uint watchedProcess;
+    private NativeWindow.WindowEventCallback? windowEventCallback;
+    private DispatcherOperation? pendingFollow;
     private OverlaySurface surface;
     private string? panelShortcut;
     private string? settingsShortcut;
     private bool shortcutsRegistered;
     private bool gameFocused;
     private System.Drawing.Point dragOffset;
+    private bool detailsDirty = true;
     private DateTimeOffset lastDraw;
+    private DateTimeOffset nextEventChange;
+    private HelltideWindow displayedHelltide;
+    private RecurringCountdown displayedBoss;
+    private RecurringCountdown displayedLegion;
+    private HelltideObservation[] regionObservations = [];
     private RecurringObservation? worldBoss;
     private RecurringObservation? legion;
     private Position offsets = Position.Default;
     private Appearance appearance = Appearance.Default;
     private bool dragging;
+
+    private bool ShowsCountdowns => surface is OverlaySurface.Panel or OverlaySurface.Settings;
+    private bool NeedsWindowFallback => foregroundHook == 0 || (surface != OverlaySurface.Hidden && gameWindowHook == 0);
 
     public OverlayWindow()
     {
@@ -75,21 +87,14 @@ public partial class OverlayWindow : Window
             worldBoss ??= MigrateSchedule(legacy?.WorldBoss, now);
             legion ??= MigrateSchedule(legacy?.Legion, now);
         }
-        if (Read<HelltideObservation[]>("regions.json") is { } cachedRegions)
-            regionObservations.AddRange(cachedRegions);
+        regionObservations = Read<HelltideObservation[]>("regions.json") ?? [];
 
         feeds =
         [
-            new(async token =>
-            {
-                worldBoss = await HelltidesFeed.FetchWorldBossAsync(token);
-                Save("world-boss.json", worldBoss);
-            }),
-            new(async token =>
-            {
-                legion = await HelltidesFeed.FetchLegionAsync(token);
-                Save("legion.json", legion);
-            }),
+            new(async token => worldBoss = await ReadAndCacheFeedAsync(
+                "world-boss.json", worldBoss, HelltidesFeed.FetchWorldBossAsync, token)),
+            new(async token => legion = await ReadAndCacheFeedAsync(
+                "legion.json", legion, HelltidesFeed.FetchLegionAsync, token)),
             new(UpdateHelltideAsync)
         ];
 
@@ -111,7 +116,7 @@ public partial class OverlayWindow : Window
         {
             foreach (var feed in feeds)
                 feed.NextPoll = DateTimeOffset.MinValue;
-            Tick();
+            UpdateActivity(DateTimeOffset.UtcNow);
         }));
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add(MenuItem("Exit", (_, _) => Close()));
@@ -126,7 +131,12 @@ public partial class OverlayWindow : Window
         };
         ApplyLanguage();
         Loaded += OnLoaded;
-        ticker.Tick += (_, _) => Tick();
+        wakeTimer.Tick += (_, _) => Wake();
+        SizeChanged += (_, _) =>
+        {
+            if (surface != OverlaySurface.Hidden)
+                QueueFollow(DispatcherPriority.Background);
+        };
     }
 
     private string T(string key) => UiText.Get(key, appearance.Turkish);
@@ -162,13 +172,16 @@ public partial class OverlayWindow : Window
         Title = tray.Text = T("AppTitle");
         ApplyAppearance();
         RefreshShortcutLabels();
-        Draw(DateTimeOffset.UtcNow);
+        detailsDirty = true;
+        if (ShowsCountdowns)
+            Draw(DateTimeOffset.UtcNow);
     }
 
     private void UpdateAppearance(Appearance value)
     {
         appearance = value;
         ApplyAppearance();
+        detailsDirty = true;
         Save("appearance.json", value);
         FollowGame();
     }
@@ -275,25 +288,70 @@ public partial class OverlayWindow : Window
         hwnd = new WindowInteropHelper(this).Handle;
         source = HwndSource.FromHwnd(hwnd);
         source?.AddHook(WindowMessage);
-        foregroundCallback = (_, _, _, _, _, _, _) =>
-            Dispatcher.BeginInvoke(DispatcherPriority.Send, new Action(FollowGame));
-        foregroundHook = NativeWindow.WatchForeground(foregroundCallback);
+        windowEventCallback = OnWindowEvent;
+        foregroundHook = NativeWindow.WatchForeground(windowEventCallback);
         NativeWindow.ClickThrough(hwnd, true);
-        Tick();
-        ticker.Start();
+        FollowGame();
     }
 
-    private void Tick()
+    private void OnWindowEvent(nint hook, uint eventType, nint window, int objectId, int childId,
+        uint threadId, uint eventTime)
     {
-        FollowGame();
-        if (!gameFocused)
+        if (hook == foregroundHook)
+            QueueFollow(DispatcherPriority.Input);
+        else if (hook == gameWindowHook && window == lastGame && NativeWindow.IsWindowChange(eventType, objectId, childId))
+            QueueFollow(DispatcherPriority.Background);
+    }
+
+    private void QueueFollow(DispatcherPriority priority)
+    {
+        if (hwnd == 0)
             return;
-        var now = DateTimeOffset.UtcNow;
-        foreach (var feed in feeds)
-            if (!feed.Busy && now >= feed.NextPoll)
-                _ = RefreshAsync(feed);
-        if (now.ToUnixTimeSeconds() != lastDraw.ToUnixTimeSeconds())
-            Draw(now);
+        if (pendingFollow is { } pending)
+        {
+            if (priority > pending.Priority)
+                pending.Priority = priority;
+            return;
+        }
+        pendingFollow = Dispatcher.BeginInvoke(priority, new Action(() =>
+        {
+            pendingFollow = null;
+            FollowGame();
+        }));
+    }
+
+    private void Wake()
+    {
+        wakeTimer.Stop();
+        if (surface == OverlaySurface.Hint || NeedsWindowFallback)
+            FollowGame();
+        else
+            UpdateActivity(DateTimeOffset.UtcNow);
+    }
+
+    private void UpdateActivity(DateTimeOffset now)
+    {
+        if (hwnd == 0)
+            return;
+        if (ShowsCountdowns)
+        {
+            foreach (var feed in feeds)
+                if (!feed.Busy && now >= feed.NextPoll)
+                    _ = RefreshAsync(feed);
+
+            if (detailsDirty || now.ToUnixTimeSeconds() != lastDraw.ToUnixTimeSeconds())
+                Draw(now);
+        }
+
+        if (session.NextWake(surface, now, NeedsWindowFallback) is { } delay)
+        {
+            // Calculate the delay after updating the text so work doesn't shift the next tick.
+            var elapsed = Math.Max(0, (DateTimeOffset.UtcNow - now).TotalMilliseconds);
+            wakeTimer.Interval = TimeSpan.FromMilliseconds(Math.Max(1, Math.Ceiling(delay.TotalMilliseconds - elapsed)));
+            wakeTimer.Start();
+        }
+        else
+            wakeTimer.Stop();
     }
 
     private async Task RefreshAsync(FeedPoll feed)
@@ -314,20 +372,33 @@ public partial class OverlayWindow : Window
         {
             feed.NextPoll = DateTimeOffset.UtcNow.AddMinutes(feed.Failed ? 2 : 1);
             feed.Busy = false;
+            detailsDirty = true;
         }
     }
 
+    private Task<T> ReadAndCacheFeedAsync<T>(string file, T? previous,
+        Func<CancellationToken, Task<T>> fetch, CancellationToken cancellation) where T : class => Task.Run(async () =>
+    {
+        var current = await fetch(cancellation).ConfigureAwait(false);
+        cancellation.ThrowIfCancellationRequested();
+        if (!EqualityComparer<T>.Default.Equals(previous, current))
+            Save(file, current);
+        return current;
+    }, cancellation);
+
     private async Task UpdateHelltideAsync(CancellationToken cancellation)
     {
-        var observed = await HelltidesFeed.FetchHelltideAsync(cancellation);
-        var previous = regionObservations.Find(item => item.Start == observed.Start);
-        observed = observed with { End = observed.End ?? previous?.End, Region = observed.Region ?? previous?.Region };
-        if (previous == observed)
-            return;
-        regionObservations.RemoveAll(item => item.Start == observed.Start ||
-            item.Start < DateTimeOffset.UtcNow.AddHours(-8));
-        regionObservations.Add(observed);
-        Save("regions.json", regionObservations.ToArray());
+        var history = regionObservations;
+        regionObservations = await ReadAndCacheFeedAsync("regions.json", history, async token =>
+        {
+            var observed = await HelltidesFeed.FetchHelltideAsync(token).ConfigureAwait(false);
+            var previous = Array.Find(history, item => item.Start == observed.Start);
+            observed = observed with { End = observed.End ?? previous?.End, Region = observed.Region ?? previous?.Region };
+            if (previous == observed)
+                return history;
+            var cutoff = DateTimeOffset.UtcNow.AddHours(-8);
+            return [.. history.Where(item => item.Start != observed.Start && item.Start >= cutoff), observed];
+        }, cancellation);
     }
 
     private static RecurringObservation? MigrateSchedule(LegacyStart[]? entries, DateTimeOffset now)
@@ -340,28 +411,50 @@ public partial class OverlayWindow : Window
 
     private void Draw(DateTimeOffset now)
     {
+        if (detailsDirty || now >= nextEventChange || now < lastDraw)
+            DrawEventDetails(now);
         lastDraw = now;
+        SetText(HelltideTime, EventClock.Countdown(displayedHelltide.CountdownTarget, now));
+        SetText(BossTime, EventClock.Countdown(displayedBoss.Start, now));
+        SetText(LegionTime, EventClock.Countdown(displayedLegion.Start, now));
+    }
+
+    private void DrawEventDetails(DateTimeOffset now)
+    {
         var helltide = EventClock.BaseHelltideWindow(regionObservations, now);
-        HelltideRegion.Text = helltide.IsActive
-            ? RegionText(EventClock.RegionAt(helltide.Start, regionObservations, allowForecast: false))
-            : T(helltide.EndReported ? "Changeover" : "EstimatedChangeover");
-        NextHelltideRegion.Text = string.Format(T("NextRegion"),
-            RegionText(EventClock.RegionAt(helltide.NextStart, regionObservations, allowForecast: true)));
-        HelltideTime.Text = EventClock.Countdown(helltide.CountdownTarget, now);
-        HelltideCaption.Text = helltide.IsActive
-            ? T(helltide.EndReported ? "EndsIn" : "EstimatedEnd")
-            : T("StartsIn");
         var boss = EventClock.NextRecurring(RecurringActivity.WorldBoss, worldBoss, now);
         var gathering = EventClock.NextRecurring(RecurringActivity.Legion, legion, now);
-        BossTime.Text = EventClock.Countdown(boss.Start, now);
-        BossDetail.Text = boss.Name ?? T(boss.Calculated ? "Calculated" : "NextSpawn");
-        BossCaption.Text = T("StartsIn");
-        LegionTime.Text = EventClock.Countdown(gathering.Start, now);
-        LegionCaption.Text = T(gathering.Calculated ? "Calculated" : "StartsIn");
+        displayedHelltide = helltide;
+        displayedBoss = boss;
+        displayedLegion = gathering;
+        nextEventChange = helltide.CountdownTarget;
+        if (boss.Start < nextEventChange)
+            nextEventChange = boss.Start;
+        if (gathering.Start < nextEventChange)
+            nextEventChange = gathering.Start;
+        detailsDirty = false;
+
+        SetText(HelltideRegion, helltide.IsActive
+            ? RegionText(EventClock.RegionAt(helltide.Start, regionObservations, allowForecast: false))
+            : T(helltide.EndReported ? "Changeover" : "EstimatedChangeover"));
+        SetText(NextHelltideRegion, string.Format(T("NextRegion"),
+            RegionText(EventClock.RegionAt(helltide.NextStart, regionObservations, allowForecast: true))));
+        SetText(HelltideCaption, helltide.IsActive
+            ? T(helltide.EndReported ? "EndsIn" : "EstimatedEnd")
+            : T("StartsIn"));
+        SetText(BossDetail, boss.Name ?? T(boss.Calculated ? "Calculated" : "NextSpawn"));
+        SetText(BossCaption, T("StartsIn"));
+        SetText(LegionCaption, T(gathering.Calculated ? "Calculated" : "StartsIn"));
         var calculated = boss.Calculated || gathering.Calculated;
         var compactShortcut = appearance.Density == OverlayDensity.Minimal && surface == OverlaySurface.Panel &&
             settingsShortcut is not null && !calculated && feeds.All(feed => !feed.Failed && feed.LastSuccess is not null);
-        Status.Text = compactShortcut ? string.Format(T("SettingsShortcut"), settingsShortcut) : FeedStatus(calculated);
+        SetText(Status, compactShortcut ? string.Format(T("SettingsShortcut"), settingsShortcut) : FeedStatus(calculated));
+    }
+
+    private static void SetText(TextBlock element, string value)
+    {
+        if (element.Text != value)
+            element.Text = value;
     }
 
     private string RegionText(RegionEstimate region) => region.Source switch
@@ -407,21 +500,36 @@ public partial class OverlayWindow : Window
             surface == OverlaySurface.Settings && NativeWindow.OwnsWindow(hwnd, foreground))
             && TryGameBounds(out bounds);
         UpdateShortcuts();
-        var next = session.Update(gameFocused ? gameProcess : null, DateTimeOffset.UtcNow, panelShortcut is not null);
-        SetSurface(next, foreground);
-        if (next == OverlaySurface.Hidden || dragging || !NativeWindow.GetWindowRect(hwnd, out var window))
-            return;
-
-        var width = window.Right - window.Left;
-        var height = window.Bottom - window.Top;
-        var x = Clamp(bounds.Right - width - offsets.Right, bounds.Left, bounds.Right - width);
-        var y = Clamp(bounds.Bottom - height - offsets.Bottom, bounds.Top, bounds.Bottom - height);
-        if (window.Left != x || window.Top != y)
-            NativeWindow.Place(hwnd, x, y);
-        Opacity = 1;
+        var now = DateTimeOffset.UtcNow;
+        var next = session.Update(gameFocused ? gameProcess : null, now, panelShortcut is not null);
+        SetSurface(next, foreground, now);
+        UpdateGameWatch(next == OverlaySurface.Hidden ? 0 : gameProcess);
+        if (next != OverlaySurface.Hidden && !dragging && NativeWindow.GetWindowRect(hwnd, out var window))
+        {
+            var width = window.Right - window.Left;
+            var height = window.Bottom - window.Top;
+            var x = Clamp(bounds.Right - width - offsets.Right, bounds.Left, bounds.Right - width);
+            var y = Clamp(bounds.Bottom - height - offsets.Bottom, bounds.Top, bounds.Bottom - height);
+            if (window.Left != x || window.Top != y)
+                NativeWindow.Place(hwnd, x, y);
+            if (Opacity == 0)
+                Opacity = 1;
+        }
+        UpdateActivity(now);
     }
 
-    private void SetSurface(OverlaySurface next, nint foreground)
+    private void UpdateGameWatch(uint process)
+    {
+        if (watchedProcess == process)
+            return;
+        if (gameWindowHook != 0)
+            NativeWindow.Unwatch(gameWindowHook);
+        watchedProcess = process;
+        gameWindowHook = process != 0 && windowEventCallback is { } callback
+            ? NativeWindow.WatchGameWindow(process, callback) : 0;
+    }
+
+    private void SetSurface(OverlaySurface next, nint foreground, DateTimeOffset now)
     {
         if (next == surface && (next != OverlaySurface.Hidden || !IsVisible))
             return;
@@ -447,7 +555,11 @@ public partial class OverlayWindow : Window
         if (!IsVisible)
             Show();
         NativeWindow.ClickThrough(hwnd, next != OverlaySurface.Settings);
-        Draw(DateTimeOffset.UtcNow);
+        if (ShowsCountdowns)
+        {
+            detailsDirty = true;
+            Draw(now);
+        }
         UpdateLayout();
     }
 
@@ -575,11 +687,13 @@ public partial class OverlayWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
-        ticker.Stop();
+        wakeTimer.Stop();
+        pendingFollow?.Abort();
         lifetime.Cancel();
         lifetime.Dispose();
         if (foregroundHook != 0)
-            NativeWindow.UnwatchForeground(foregroundHook);
+            NativeWindow.Unwatch(foregroundHook);
+        UpdateGameWatch(0);
         gameFocused = false;
         UpdateShortcuts();
         source?.RemoveHook(WindowMessage);

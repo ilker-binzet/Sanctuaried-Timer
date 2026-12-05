@@ -63,13 +63,24 @@ Check(EventClock.Countdown(now.AddMinutes(95), now) == "1:35:00", "Display hours
 
 var overlay = new OverlaySession();
 Check(overlay.Update(null, now, true) == OverlaySurface.Hidden, "The overlay stays hidden on the desktop");
+Check(overlay.NextWake(OverlaySurface.Hidden, now, windowFallback: false) is null,
+    "A hidden overlay with active window notifications has no periodic wake");
+Check(overlay.NextWake(OverlaySurface.Hidden, now, windowFallback: true) == TimeSpan.FromMilliseconds(350),
+    "Keep watching for the game when Windows notifications are unavailable");
 overlay.TogglePanel();
 Check(overlay.Update(42, now, true) == OverlaySurface.Hint, "A new Diablo process shows a short shortcut hint");
+Check(overlay.NextWake(OverlaySurface.Hint, now.AddSeconds(2), windowFallback: false) == TimeSpan.FromSeconds(4),
+    "The hint needs one wake at expiration and no countdown redraws");
 Check(overlay.Update(42, now.AddSeconds(6), true) == OverlaySurface.Hidden, "The startup hint expires");
 overlay.TogglePanel();
 Check(overlay.Update(42, now, true) == OverlaySurface.Panel, "The panel is opened with the shortcut in game");
+Check(overlay.NextWake(OverlaySurface.Panel, now, windowFallback: false) == TimeSpan.FromSeconds(1) &&
+    overlay.NextWake(OverlaySurface.Panel, now.AddMilliseconds(275), windowFallback: false) == TimeSpan.FromMilliseconds(725),
+    "A visible countdown updates on UTC second boundaries even after a late tick");
 overlay.ToggleSettings();
 Check(overlay.Update(42, now, true) == OverlaySurface.Settings, "Settings are opened in game");
+Check(overlay.NextWake(OverlaySurface.Settings, now.AddMilliseconds(975), windowFallback: true) == TimeSpan.FromMilliseconds(25),
+    "Fallback window checks do not delay a more urgent countdown tick");
 Check(overlay.Update(null, now, true) == OverlaySurface.Hidden, "Alt-tabbing hides even open settings");
 Check(overlay.Update(42, now, true) == OverlaySurface.Panel, "Returning to Diablo restores the click-through panel");
 overlay.TogglePanel();
@@ -88,7 +99,7 @@ try
     throw new Exception("A time without a timezone was accepted.");
 }
 catch (InvalidDataException) { }
-Console.WriteLine("PASS: event timing, Helltide regions, and Diablo-only overlay session transitions.");
+Console.WriteLine("PASS: event timing, Helltide regions, Diablo-only overlay sessions, and redraw scheduling.");
 
 if (args.Contains("--live"))
 {

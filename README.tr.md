@@ -18,7 +18,7 @@ Varsayılan dil İngilizcedir. Türkçe için bildirim alanı menüsünde **Lang
 
 ## Veri ve doğruluk
 
-- Uygulama Helltides.com’un herkese açık [Helltide](https://helltides-7e530-r1.firebaseio.com/helltide.json), [Dünya Bosu](https://helltides-7e530-r1.firebaseio.com/world_boss.json) ve [Legion](https://helltides-7e530-r1.firebaseio.com/legion.json) JSON akışlarını ayrı ayrı okur. Başarılı akışlar dakikada bir güncellenir. Bir akış kesildiğinde diğerleri çalışmaya devam eder.
+- Uygulama Helltides.com’un herkese açık [Helltide](https://helltides-7e530-r1.firebaseio.com/helltide.json), [Dünya Bosu](https://helltides-7e530-r1.firebaseio.com/world_boss.json) ve [Legion](https://helltides-7e530-r1.firebaseio.com/legion.json) JSON akışlarını ayrı ayrı okur. Sayaç paneli açıkken başarılı akışlar arka planda dakikada bir güncellenir. Bir akış kesildiğinde diğerleri çalışmaya devam eder.
 - Sayaçlar UTC üzerinden hesaplanır. Uygulama yayımlanan başlangıç saatlerine öncelik verir. Akış ve önbellekte geleceğe ait saat yoksa Dünya Bosu ve Legion için doğrulanmış 210 ve 25 dakikalık döngüleri kullanır. Hesaplanan saatleri işaretler. Boss adını yalnızca gösterilen başlangıçla eşleştiğinde yazar.
 - Mevcut Helltide bölgesi, başlangıç saati eşleşen kaynak kaydından gelir. Sıradaki bölge için eşleşen kayıt varsa o kullanılır. Yoksa bölge **tahmin** etiketiyle gösterilir. Bitiş saati yayımlanmamışsa 55 dakika tahmin edilir. Etkinlik sona erdiğinde sayaç sonraki başlangıca geçer.
 - Helltide tahminleri ana oyun bölgelerini kapsar. Nahantu ve Skovos’un genişleme etkinlikleri ayrı bir takvim izler.

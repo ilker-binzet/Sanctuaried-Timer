@@ -18,7 +18,7 @@ English is the default. Choose **Language → Türkçe** in the notification are
 
 ## Data and accuracy
 
-- The app reads the public Helltides.com JSON feeds for [Helltide](https://helltides-7e530-r1.firebaseio.com/helltide.json), [World Boss](https://helltides-7e530-r1.firebaseio.com/world_boss.json), and [Legion](https://helltides-7e530-r1.firebaseio.com/legion.json) independently. Successful feeds refresh every minute. A feed failure leaves the other feeds available.
+- The app reads the public Helltides.com JSON feeds for [Helltide](https://helltides-7e530-r1.firebaseio.com/helltide.json), [World Boss](https://helltides-7e530-r1.firebaseio.com/world_boss.json), and [Legion](https://helltides-7e530-r1.firebaseio.com/legion.json) independently. While the countdown panel is visible, successful feeds refresh every minute in the background. A feed failure leaves the other feeds available.
 - Countdown math uses UTC. The app prefers published start times. If a feed and its cache have no upcoming timestamp, it calculates World Boss and Legion starts using the verified 210-minute and 25-minute cycles. It labels calculated times and shows a boss name only when the name belongs to the displayed spawn.
 - The current Helltide region comes from a feed record with the same start time. The next region uses a matching record when available and otherwise carries a **forecast** label. When the end timestamp is unavailable, the app uses a 55-minute estimate and counts toward the next start after the event ends.
 - Helltide forecasts cover base-game regions. Nahantu and Skovos run on separate expansion timing.
