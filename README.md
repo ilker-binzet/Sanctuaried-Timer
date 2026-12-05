@@ -1,4 +1,4 @@
-<img align="right" src="Windows/Assets/SanctuariedTimer.png" width="72" height="72" alt="Sanctuaried Timer app icon">
+<img align="right" src="docs/readme/icon-crimson-stopwatch.png" width="72" height="72" alt="Sanctuaried Timer app icon">
 
 # Sanctuaried Timer
 

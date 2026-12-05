@@ -63,36 +63,42 @@ Check(EventClock.Countdown(active.NextStart, active.NextStart.AddMilliseconds(-1
 Check(EventClock.Countdown(now.AddMinutes(95), now) == "1:35:00", "Display hours and minutes");
 
 var overlay = new OverlaySession();
-Check(overlay.Update(null, now, true) == OverlaySurface.Hidden, "The overlay stays hidden on the desktop");
+Check(overlay.Update(null, true) == OverlaySurface.Hidden, "The overlay stays hidden on the desktop");
 Check(overlay.NextWake(OverlaySurface.Hidden, now, windowFallback: false) is null,
     "A hidden overlay with active window notifications has no periodic wake");
 Check(overlay.NextWake(OverlaySurface.Hidden, now, windowFallback: true) == TimeSpan.FromMilliseconds(350),
     "Keep watching for the game when Windows notifications are unavailable");
 overlay.TogglePanel();
-Check(overlay.Update(42, now, true) == OverlaySurface.Hint, "A new Diablo process shows a short shortcut hint");
-Check(overlay.NextWake(OverlaySurface.Hint, now.AddSeconds(2), windowFallback: false) == TimeSpan.FromSeconds(4),
-    "The hint needs one wake at expiration and no countdown redraws");
-Check(overlay.Update(42, now.AddSeconds(6), true) == OverlaySurface.Hidden, "The startup hint expires");
+Check(overlay.Update(42, true) == OverlaySurface.Hint, "A new Diablo process shows the startup shortcut");
+Check(overlay.NextWake(OverlaySurface.Hint, now, windowFallback: false) is null,
+    "The startup shortcut waits for acknowledgement without scheduling animation or timeout");
+Check(overlay.Update(null, true) == OverlaySurface.Hidden, "Alt-tabbing hides the unacknowledged shortcut");
+Check(overlay.Update(42, true) == OverlaySurface.Hint, "Returning to the game restores the unacknowledged shortcut");
 overlay.TogglePanel();
-Check(overlay.Update(42, now, true) == OverlaySurface.Panel, "The panel is opened with the shortcut in game");
+Check(overlay.Update(42, true) == OverlaySurface.Panel, "The panel is opened with the shortcut in game");
 Check(overlay.NextWake(OverlaySurface.Panel, now, windowFallback: false) == TimeSpan.FromSeconds(1) &&
     overlay.NextWake(OverlaySurface.Panel, now.AddMilliseconds(275), windowFallback: false) == TimeSpan.FromMilliseconds(725),
     "A visible countdown updates on UTC second boundaries even after a late tick");
 overlay.ToggleSettings();
-Check(overlay.Update(42, now, true) == OverlaySurface.Settings, "Settings are opened in game");
+Check(overlay.Update(42, true) == OverlaySurface.Settings, "Settings are opened in game");
 Check(overlay.NextWake(OverlaySurface.Settings, now.AddMilliseconds(975), windowFallback: true) == TimeSpan.FromMilliseconds(25),
     "Fallback window checks do not delay a more urgent countdown tick");
-Check(overlay.Update(null, now, true) == OverlaySurface.Hidden, "Alt-tabbing hides even open settings");
-Check(overlay.Update(42, now, true) == OverlaySurface.Panel, "Returning to Diablo restores the click-through panel");
+Check(overlay.Update(null, true) == OverlaySurface.Hidden, "Alt-tabbing hides even open settings");
+Check(overlay.Update(42, true) == OverlaySurface.Panel, "Returning to Diablo restores the click-through panel");
 overlay.TogglePanel();
-Check(overlay.Update(42, now, true) == OverlaySurface.Hidden, "The panel shortcut hides the panel");
+Check(overlay.Update(42, true) == OverlaySurface.Hidden, "The panel shortcut hides the panel");
 overlay.RequestSettings();
-Check(overlay.Update(null, now, true) == OverlaySurface.Hidden, "A tray settings request cannot show on the desktop");
-Check(overlay.Update(42, now, true) == OverlaySurface.Settings, "A queued settings request opens only when Diablo is focused");
+Check(overlay.Update(null, true) == OverlaySurface.Hidden, "A tray settings request cannot show on the desktop");
+Check(overlay.Update(42, true) == OverlaySurface.Settings, "A queued settings request opens only when Diablo is focused");
 overlay.CloseSettings();
-Check(overlay.Update(42, now, true) == OverlaySurface.Panel, "Closing settings restores the panel");
-Check(overlay.Update(99, now, true) == OverlaySurface.Hint, "Relaunching Diablo starts a new overlay session");
-Check(overlay.Update(99, now, false) == OverlaySurface.Panel, "A reserved hotkey leaves the game panel usable");
+Check(overlay.Update(42, true) == OverlaySurface.Panel, "Closing settings restores the panel");
+Check(overlay.Update(99, true) == OverlaySurface.Hint, "Relaunching Diablo starts a new overlay session");
+Check(overlay.Update(99, false) == OverlaySurface.Panel, "A reserved hotkey leaves the game panel usable");
+
+var wideGame = new OverlayRect(-3840, 100, 0, 2260);
+var startupHint = OverlayPlacement.StartupHint(wideGame, width: 600, height: 160);
+Check(startupHint.Left == -2220 && startupHint.Top == 340 && startupHint.Right == -1620,
+    "Center the startup shortcut near the top of a 4K secondary game window");
 
 var game = new OverlayRect(-1280, 100, 0, 820);
 const int panelWidth = 360;

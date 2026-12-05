@@ -25,6 +25,9 @@ public static class OverlayPlacement
     public static OverlayRect AnchoredPanel(OverlayRect game, OverlayOffset offset, int width, int height) =>
         Fit(game, game.Right - width - offset.Right, game.Bottom - height - offset.Bottom, width, height);
 
+    public static OverlayRect StartupHint(OverlayRect game, int width, int height) =>
+        Fit(game, game.Left + (game.Width - width) / 2, game.Top + game.Height / 9, width, height);
+
     public static OverlayRect Fit(OverlayRect game, int x, int y, int width, int height)
     {
         var left = Math.Clamp(x, game.Left, Math.Max(game.Left, game.Right - width));

@@ -168,7 +168,7 @@ public partial class OverlayWindow : Window
     {
         foreach (var (item, key) in menuLabels)
             item.Text = T(key);
-        foreach (var key in new[] { "AppTitle", "MoveHint", "Helltide", "NextWorldBoss", "NextLegion", "ShowPanel",
+        foreach (var key in new[] { "AppTitle", "MoveHint", "NextPrefix", "WorldBoss", "Legion", "SpawnsIn", "StartsIn", "ShowPanel",
             "Settings", "Done", "Layout", "Density", "Theme", "Background", "Scale", "DecreaseScale",
             "IncreaseScale", "ResetPosition" })
             Resources[key] = T(key);
@@ -201,6 +201,9 @@ public partial class OverlayWindow : Window
         Resources["PanelHeaderSurface"] = Brush(palette.Raised, 175);
         Resources["IconSurface"] = Brush(palette.Accent, 29);
         Resources["PanelCard"] = Brush(palette.Raised, 200);
+        Resources["HintHalo"] = Brush(palette.Accent, 18);
+        Resources["HintGlow"] = Brush(palette.Accent, 36);
+        Resources["HintSurface"] = Brush(palette.Surface);
 
         var density = appearance.Density ?? OverlayDensity.Standard;
         var (width, title, detail, clock, clockWidth, paddingX, paddingY, iconSize) = density switch
@@ -325,7 +328,7 @@ public partial class OverlayWindow : Window
     private void Wake()
     {
         wakeTimer.Stop();
-        if (surface == OverlaySurface.Hint || NeedsWindowFallback)
+        if (NeedsWindowFallback)
             FollowGame();
         else
             UpdateActivity(DateTimeOffset.UtcNow);
@@ -439,10 +442,12 @@ public partial class OverlayWindow : Window
         var upcoming = EventClock.RegionAt(helltide.NextStart, regionObservations, allowForecast: true).Name;
         LiveBadge.Visibility = helltide.IsActive && (helltide.EndReported || current is not null)
             ? Visibility.Visible : Visibility.Collapsed;
+        SetText(HelltideTitle, T(helltide.IsActive && current is not null ? "HelltideIn" : "Helltide"));
         SetOptionalText(HelltideRegion, helltide.IsActive ? current : null);
-        SetText(NextHelltideRegion, upcoming is null
-            ? string.Format(T("NextTime"), LocalTime(helltide.NextStart))
-            : string.Format(T("NextRegion"), upcoming, LocalTime(helltide.NextStart)));
+        var nextHelltideTime = LocalTime(helltide.NextStart);
+        NextHelltideValue.Text = upcoming ?? nextHelltideTime;
+        NextHelltideStart.Text = upcoming is null ? string.Empty : $" · {nextHelltideTime}";
+        SetText(HelltideCountdownLabel, T(helltide.IsActive ? "EndsIn" : "StartsIn"));
         SetOptionalText(HelltideCaption, helltide.IsActive && helltide.EndReported
             ? string.Format(T("ClosesAt"), LocalTime(helltide.End)) : null);
         SetOptionalText(BossDetail, boss.Name is { } name && boss.Region is { } region && appearance.Density != OverlayDensity.Minimal
@@ -490,7 +495,7 @@ public partial class OverlayWindow : Window
             && TryGameBounds(out bounds);
         UpdateShortcuts();
         var now = DateTimeOffset.UtcNow;
-        var next = session.Update(gameFocused ? gameProcess : null, now, panelShortcut is not null);
+        var next = session.Update(gameFocused ? gameProcess : null, panelShortcut is not null);
         SetSurface(next, foreground, now);
         UpdateGameWatch(next == OverlaySurface.Hidden ? 0 : gameProcess);
         if (next != OverlaySurface.Hidden)
@@ -502,8 +507,11 @@ public partial class OverlayWindow : Window
     {
         var dpi = Media.VisualTreeHelper.GetDpi(this);
         var available = new Size(game.Width / dpi.DpiScaleX, game.Height / dpi.DpiScaleY);
-        var main = surface == OverlaySurface.Hint ? HintPanel : PanelFrame;
-        var scale = main == PanelFrame ? PanelScale.ScaleX : 1;
+        var isHint = surface == OverlaySurface.Hint;
+        FrameworkElement main = isHint ? HintPanel : PanelFrame;
+        var scale = isHint ? Math.Clamp(available.Width / 1600, 1, 1.6) : PanelScale.ScaleX;
+        if (isHint)
+            HintScale.ScaleX = HintScale.ScaleY = scale;
         main.MaxWidth = available.Width / scale;
         main.MaxHeight = available.Height / scale;
         var (width, height) = MeasurePixels(main, dpi);
@@ -512,6 +520,8 @@ public partial class OverlayWindow : Window
             var pointer = Forms.Cursor.Position;
             panelBounds = OverlayPlacement.Fit(game, pointer.X - dragOffset.X, pointer.Y - dragOffset.Y, width, height);
         }
+        else if (isHint)
+            panelBounds = OverlayPlacement.StartupHint(game, width, height);
         else
             panelBounds = OverlayPlacement.AnchoredPanel(game, offsets, width, height);
 
@@ -623,7 +633,7 @@ public partial class OverlayWindow : Window
 
     private void RefreshShortcutLabels()
     {
-        LaunchKey.Text = panelShortcut ?? string.Empty;
+        LaunchKey.Text = panelShortcut?.Replace("+", " + ") ?? string.Empty;
         PanelShortcut.Text = settingsShortcut is null
             ? T("SettingsInTray") : string.Format(T("SettingsShortcut"), settingsShortcut);
     }

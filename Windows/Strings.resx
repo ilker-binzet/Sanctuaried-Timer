@@ -15,11 +15,14 @@
   <data name="Refresh" xml:space="preserve"><value>Refresh feeds</value></data>
   <data name="Exit" xml:space="preserve"><value>Exit</value></data>
   <data name="Helltide" xml:space="preserve"><value>Helltide</value></data>
-  <data name="NextWorldBoss" xml:space="preserve"><value>Next World Boss</value></data>
-  <data name="NextLegion" xml:space="preserve"><value>Next Legion</value></data>
-  <data name="NextRegion" xml:space="preserve"><value>Next {0} · {1}</value></data>
-  <data name="NextTime" xml:space="preserve"><value>Next {0}</value></data>
-  <data name="ClosesAt" xml:space="preserve"><value>Closes at {0}.</value></data>
+  <data name="HelltideIn" xml:space="preserve"><value>Helltide In</value></data>
+  <data name="NextPrefix" xml:space="preserve"><value>Next </value></data>
+  <data name="WorldBoss" xml:space="preserve"><value>World Boss</value></data>
+  <data name="Legion" xml:space="preserve"><value>Legion</value></data>
+  <data name="EndsIn" xml:space="preserve"><value>Ends In</value></data>
+  <data name="SpawnsIn" xml:space="preserve"><value>Spawns In</value></data>
+  <data name="StartsIn" xml:space="preserve"><value>Starts In</value></data>
+  <data name="ClosesAt" xml:space="preserve"><value>Closes at {0}</value></data>
   <data name="MoveHint" xml:space="preserve"><value>Drag to move</value></data>
   <data name="QueueSettings" xml:space="preserve"><value>Settings on next game focus</value></data>
   <data name="Settings" xml:space="preserve"><value>Settings</value></data>
@@ -34,7 +37,7 @@
   <data name="Minimal" xml:space="preserve"><value>Minimal</value></data>
   <data name="LayoutDefault" xml:space="preserve"><value>From layout</value></data>
   <data name="Aubergine" xml:space="preserve"><value>Aubergine</value></data>
-  <data name="ShowPanel" xml:space="preserve"><value>Show the game overlay</value></data>
+  <data name="ShowPanel" xml:space="preserve"><value>Show the timers</value></data>
   <data name="SettingsShortcut" xml:space="preserve"><value>{0} · Settings</value></data>
   <data name="SettingsInTray" xml:space="preserve"><value>Settings in notification area</value></data>
   <data name="DecreaseScale" xml:space="preserve"><value>Decrease overlay scale</value></data>

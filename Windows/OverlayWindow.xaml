@@ -8,6 +8,7 @@
         PreviewMouseLeftButtonDown="StartDrag" PreviewMouseMove="MoveDrag"
         PreviewMouseLeftButtonUp="FinishDrag" LostMouseCapture="OnLostDragCapture">
     <Window.Resources>
+        <FontFamily x:Key="OverlayTypeface">./Assets/Fonts/#Inter, Segoe UI</FontFamily>
         <Style x:Key="PanelShell" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource PanelSurface}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource PanelEdge}"/>
@@ -26,8 +27,9 @@
             <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
         </Style>
         <Style x:Key="Clock" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
             <Setter Property="FontSize" Value="{DynamicResource PanelClockSize}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource PanelText}"/>
             <Setter Property="HorizontalAlignment" Value="Right"/>
         </Style>
@@ -95,16 +97,29 @@
     </Window.Resources>
 
     <Canvas x:Name="SurfaceRoot" Width="1" Height="1">
-        <Border x:Name="HintPanel" Style="{StaticResource PanelShell}" Padding="12,8" Visibility="Collapsed">
-            <StackPanel Orientation="Horizontal">
-                <TextBlock x:Name="LaunchKey" Foreground="{DynamicResource PanelAccent}" FontWeight="SemiBold"
-                           Margin="0,0,10,0" VerticalAlignment="Center"/>
-                <TextBlock Text="{DynamicResource ShowPanel}" Foreground="{DynamicResource PanelText}"
-                           VerticalAlignment="Center"/>
-            </StackPanel>
-        </Border>
+        <Grid x:Name="HintPanel" Width="386" Visibility="Collapsed" IsHitTestVisible="False"
+              TextElement.FontFamily="{StaticResource OverlayTypeface}">
+            <Grid.LayoutTransform>
+                <ScaleTransform x:Name="HintScale"/>
+            </Grid.LayoutTransform>
+            <Border CornerRadius="16" Background="{DynamicResource HintHalo}"/>
+            <Border Margin="4" CornerRadius="12" Background="{DynamicResource HintGlow}"/>
+            <Border Margin="8" CornerRadius="8" Padding="16,12" Background="{DynamicResource HintSurface}"
+                    BorderBrush="{DynamicResource PanelAccent}" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource ShowPanel}" Foreground="{DynamicResource PanelText}"
+                               FontSize="20" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap"/>
+                    <Border Background="{DynamicResource PanelHeaderSurface}" BorderBrush="{DynamicResource PanelEdge}"
+                            BorderThickness="1" CornerRadius="5" Padding="13,5" Margin="0,8,0,0" HorizontalAlignment="Center">
+                        <TextBlock x:Name="LaunchKey" Foreground="{DynamicResource PanelAccent}" FontSize="19"
+                                   FontWeight="Bold" TextAlignment="Center" TextWrapping="Wrap"/>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Grid>
 
-        <Border x:Name="PanelFrame" Style="{StaticResource PanelShell}" HorizontalAlignment="Right" Visibility="Collapsed">
+        <Border x:Name="PanelFrame" Style="{StaticResource PanelShell}" HorizontalAlignment="Right" Visibility="Collapsed"
+                TextElement.FontFamily="{StaticResource OverlayTypeface}">
             <Border.LayoutTransform>
                 <ScaleTransform x:Name="PanelScale"/>
             </Border.LayoutTransform>
@@ -141,7 +156,8 @@
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="{DynamicResource Helltide}" Style="{StaticResource EventTitle}"/>
+                                <TextBlock x:Name="HelltideTitle" Foreground="{DynamicResource PanelMuted}"
+                                           FontWeight="Normal" Style="{StaticResource EventTitle}"/>
                                 <Border x:Name="LiveBadge" Background="#AB2342" CornerRadius="3"
                                         Padding="5,1" Margin="7,0,0,0" VerticalAlignment="Center" Visibility="Collapsed">
                                     <TextBlock Text="LIVE" Foreground="White" FontSize="10" FontWeight="Bold"/>
@@ -150,10 +166,11 @@
                             <TextBlock x:Name="HelltideRegion" Style="{StaticResource EventDetail}"
                                        Foreground="{DynamicResource PanelText}" FontWeight="SemiBold"/>
                         </StackPanel>
-                        <TextBlock x:Name="HelltideTime" Grid.Column="2" VerticalAlignment="Center"
-                                   Style="{StaticResource Clock}" Foreground="{DynamicResource PanelAccent}"/>
-                        <TextBlock x:Name="NextHelltideRegion" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
-                                   Style="{StaticResource EventDetail}"/>
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                            <TextBlock x:Name="HelltideCountdownLabel" Style="{StaticResource ClockDetail}"/>
+                            <TextBlock x:Name="HelltideTime" Style="{StaticResource Clock}"/>
+                        </StackPanel>
+                        <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Style="{StaticResource EventDetail}"><Run Text="{DynamicResource NextPrefix}"/><Run x:Name="NextHelltideValue" FontWeight="SemiBold" Foreground="{DynamicResource PanelText}"/><Run x:Name="NextHelltideStart"/></TextBlock>
                         <TextBlock x:Name="HelltideCaption" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2"
                                    Style="{StaticResource EventDetail}"/>
                     </Grid>
@@ -173,10 +190,11 @@
                             </Viewbox>
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock Text="{DynamicResource NextWorldBoss}" Style="{StaticResource EventTitle}"/>
+                            <TextBlock Style="{StaticResource EventTitle}"><Run Text="{DynamicResource NextPrefix}" Foreground="{DynamicResource PanelMuted}" FontWeight="Normal"/><Run Text="{DynamicResource WorldBoss}"/></TextBlock>
                             <TextBlock x:Name="BossDetail" Style="{StaticResource EventDetail}"/>
                         </StackPanel>
                         <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource SpawnsIn}" Style="{StaticResource ClockDetail}"/>
                             <TextBlock x:Name="BossTime" Style="{StaticResource Clock}"/>
                             <TextBlock x:Name="BossCaption" Style="{StaticResource ClockDetail}"/>
                         </StackPanel>
@@ -196,8 +214,9 @@
                                       Data="M 5,22 L 5,3 C 9,0 13,7 20,3 L 20,15 C 14,19 10,12 5,15 M 9,8 L 15,10 M 9,11 L 15,13"/>
                             </Viewbox>
                         </Border>
-                        <TextBlock Grid.Column="1" Text="{DynamicResource NextLegion}" Style="{StaticResource EventTitle}"/>
+                        <TextBlock Grid.Column="1" Style="{StaticResource EventTitle}"><Run Text="{DynamicResource NextPrefix}" Foreground="{DynamicResource PanelMuted}" FontWeight="Normal"/><Run Text="{DynamicResource Legion}"/></TextBlock>
                         <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource StartsIn}" Style="{StaticResource ClockDetail}"/>
                             <TextBlock x:Name="LegionTime" Style="{StaticResource Clock}"/>
                             <TextBlock x:Name="LegionCaption" Style="{StaticResource ClockDetail}"/>
                         </StackPanel>

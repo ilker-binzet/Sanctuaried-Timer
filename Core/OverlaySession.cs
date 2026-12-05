@@ -10,15 +10,14 @@ public sealed class OverlaySession
     private bool panelOpen;
     private bool settingsOpen;
     private bool settingsRequested;
-    private DateTimeOffset hintUntil;
+    private bool hintPending;
 
-    public OverlaySurface Update(uint? focusedDiabloProcess, DateTimeOffset now, bool canTogglePanel)
+    public OverlaySurface Update(uint? focusedDiabloProcess, bool canTogglePanel)
     {
         focused = focusedDiabloProcess.HasValue;
         if (!focused)
         {
             settingsOpen = false;
-            hintUntil = default;
             return OverlaySurface.Hidden;
         }
 
@@ -27,7 +26,7 @@ public sealed class OverlaySession
             process = focusedDiabloProcess;
             panelOpen = false;
             settingsOpen = false;
-            hintUntil = now.AddSeconds(6);
+            hintPending = true;
         }
 
         if (settingsRequested)
@@ -35,19 +34,23 @@ public sealed class OverlaySession
             settingsRequested = false;
             settingsOpen = true;
             panelOpen = true;
+            hintPending = false;
         }
         if (settingsOpen)
             return OverlaySurface.Settings;
         if (panelOpen || !canTogglePanel)
+        {
+            hintPending = false;
             return OverlaySurface.Panel;
-        return now < hintUntil ? OverlaySurface.Hint : OverlaySurface.Hidden;
+        }
+        return hintPending ? OverlaySurface.Hint : OverlaySurface.Hidden;
     }
 
     public void TogglePanel()
     {
         if (!focused)
             return;
-        hintUntil = default;
+        hintPending = false;
         settingsOpen = false;
         panelOpen = !panelOpen;
     }
@@ -56,7 +59,7 @@ public sealed class OverlaySession
     {
         if (!focused)
             return;
-        hintUntil = default;
+        hintPending = false;
         panelOpen = true;
         settingsOpen = !settingsOpen;
     }
@@ -68,7 +71,6 @@ public sealed class OverlaySession
     {
         TimeSpan? delay = surface switch
         {
-            OverlaySurface.Hint => hintUntil - now,
             OverlaySurface.Panel or OverlaySurface.Settings =>
                 TimeSpan.FromTicks(TimeSpan.TicksPerSecond - now.UtcTicks % TimeSpan.TicksPerSecond),
             _ => null

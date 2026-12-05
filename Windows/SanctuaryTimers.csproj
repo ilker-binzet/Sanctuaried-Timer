@@ -8,7 +8,7 @@
     <Nullable>enable</Nullable>
     <AssemblyName>SanctuaryTimers</AssemblyName>
     <RootNamespace>SanctuaryTimers</RootNamespace>
-    <Version>0.4.2</Version>
+    <Version>0.4.3</Version>
     <ApplicationIcon>Assets/SanctuariedTimer.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <DebugType>none</DebugType>
@@ -16,5 +16,6 @@
   <ItemGroup>
     <ProjectReference Include="../Core/Core.csproj" />
     <Resource Include="Assets/SanctuariedTimer.png" />
+    <Resource Include="Assets/Fonts/*.ttf;Assets/Fonts/OFL-Inter.txt" />
   </ItemGroup>
 </Project>

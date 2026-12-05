@@ -15,11 +15,14 @@
   <data name="Refresh" xml:space="preserve"><value>Veriyi yenile</value></data>
   <data name="Exit" xml:space="preserve"><value>Çıkış</value></data>
   <data name="Helltide" xml:space="preserve"><value>Helltide</value></data>
-  <data name="NextWorldBoss" xml:space="preserve"><value>Sıradaki Dünya Bosu</value></data>
-  <data name="NextLegion" xml:space="preserve"><value>Sıradaki Legion</value></data>
-  <data name="NextRegion" xml:space="preserve"><value>Sıradaki {0} · {1}</value></data>
-  <data name="NextTime" xml:space="preserve"><value>Sıradaki {0}</value></data>
-  <data name="ClosesAt" xml:space="preserve"><value>İşte {0} saatte kapanacak.</value></data>
+  <data name="HelltideIn" xml:space="preserve"><value>Helltide bölgesi</value></data>
+  <data name="NextPrefix" xml:space="preserve"><value>Sıradaki </value></data>
+  <data name="WorldBoss" xml:space="preserve"><value>Dünya Bossu</value></data>
+  <data name="Legion" xml:space="preserve"><value>Legion</value></data>
+  <data name="EndsIn" xml:space="preserve"><value>Bitişe</value></data>
+  <data name="SpawnsIn" xml:space="preserve"><value>Doğuşa</value></data>
+  <data name="StartsIn" xml:space="preserve"><value>Başlangıca</value></data>
+  <data name="ClosesAt" xml:space="preserve"><value>Kapanış {0}</value></data>
   <data name="MoveHint" xml:space="preserve"><value>Sürükleyin</value></data>
   <data name="QueueSettings" xml:space="preserve"><value>Oyun öne gelince ayarları aç</value></data>
   <data name="Settings" xml:space="preserve"><value>Ayarlar</value></data>
@@ -34,7 +37,7 @@
   <data name="Minimal" xml:space="preserve"><value>Minimal</value></data>
   <data name="LayoutDefault" xml:space="preserve"><value>Düzene göre</value></data>
   <data name="Aubergine" xml:space="preserve"><value>Mor</value></data>
-  <data name="ShowPanel" xml:space="preserve"><value>Oyun panelini aç</value></data>
+  <data name="ShowPanel" xml:space="preserve"><value>Sayaçları aç</value></data>
   <data name="SettingsShortcut" xml:space="preserve"><value>{0} · Ayarlar</value></data>
   <data name="SettingsInTray" xml:space="preserve"><value>Ayarlar bildirim alanında</value></data>
   <data name="DecreaseScale" xml:space="preserve"><value>Paneli küçült</value></data>
