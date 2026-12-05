@@ -61,13 +61,34 @@ Check(EventClock.Countdown(active.NextStart, active.NextStart.AddMilliseconds(-1
     "Round remaining time up at the final fraction of a second");
 Check(EventClock.Countdown(now.AddMinutes(95), now) == "1:35:00", "Display hours and minutes");
 
+var overlay = new OverlaySession();
+Check(overlay.Update(null, now, true) == OverlaySurface.Hidden, "The overlay stays hidden on the desktop");
+overlay.TogglePanel();
+Check(overlay.Update(42, now, true) == OverlaySurface.Hint, "A new Diablo process shows a short shortcut hint");
+Check(overlay.Update(42, now.AddSeconds(6), true) == OverlaySurface.Hidden, "The startup hint expires");
+overlay.TogglePanel();
+Check(overlay.Update(42, now, true) == OverlaySurface.Panel, "The panel is opened with the shortcut in game");
+overlay.ToggleSettings();
+Check(overlay.Update(42, now, true) == OverlaySurface.Settings, "Settings are opened in game");
+Check(overlay.Update(null, now, true) == OverlaySurface.Hidden, "Alt-tabbing hides even open settings");
+Check(overlay.Update(42, now, true) == OverlaySurface.Panel, "Returning to Diablo restores the click-through panel");
+overlay.TogglePanel();
+Check(overlay.Update(42, now, true) == OverlaySurface.Hidden, "The panel shortcut hides the panel");
+overlay.RequestSettings();
+Check(overlay.Update(null, now, true) == OverlaySurface.Hidden, "A tray settings request cannot show on the desktop");
+Check(overlay.Update(42, now, true) == OverlaySurface.Settings, "A queued settings request opens only when Diablo is focused");
+overlay.CloseSettings();
+Check(overlay.Update(42, now, true) == OverlaySurface.Panel, "Closing settings restores the panel");
+Check(overlay.Update(99, now, true) == OverlaySurface.Hint, "Relaunching Diablo starts a new overlay session");
+Check(overlay.Update(99, now, false) == OverlaySurface.Panel, "A reserved hotkey leaves the game panel usable");
+
 try
 {
     HelltidesFeed.ParseRecurring("""{"startTime":"2026-12-05T14:30:00"}""");
     throw new Exception("A time without a timezone was accepted.");
 }
 catch (InvalidDataException) { }
-Console.WriteLine("PASS: direct JSON, UTC timing, cached and offline starts, Helltide rollover and region provenance.");
+Console.WriteLine("PASS: event timing, Helltide regions, and Diablo-only overlay session transitions.");
 
 if (args.Contains("--live"))
 {

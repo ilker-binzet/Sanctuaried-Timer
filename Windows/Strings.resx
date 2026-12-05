@@ -5,18 +5,12 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="AppTitle" xml:space="preserve"><value>Sanctuaried Timer</value></data>
-  <data name="AlreadyRunning" xml:space="preserve"><value>The overlay is already running. Open it from its notification area icon.</value></data>
-  <data name="StartupHint" xml:space="preserve"><value>The overlay appears when Diablo IV is in front. Right-click the tray icon to show it on the desktop.</value></data>
-  <data name="OnDesktop" xml:space="preserve"><value>Show on desktop</value></data>
-  <data name="MoveOverlay" xml:space="preserve"><value>Move overlay</value></data>
-  <data name="FinishMoving" xml:space="preserve"><value>Finish moving</value></data>
   <data name="ResetPosition" xml:space="preserve"><value>Reset position</value></data>
   <data name="Theme" xml:space="preserve"><value>Theme</value></data>
   <data name="Charcoal" xml:space="preserve"><value>Charcoal</value></data>
   <data name="Ember" xml:space="preserve"><value>Ember</value></data>
   <data name="Night" xml:space="preserve"><value>Night</value></data>
   <data name="Background" xml:space="preserve"><value>Background opacity</value></data>
-  <data name="Compact" xml:space="preserve"><value>Compact view</value></data>
   <data name="Language" xml:space="preserve"><value>Language</value></data>
   <data name="Refresh" xml:space="preserve"><value>Refresh feeds</value></data>
   <data name="Exit" xml:space="preserve"><value>Exit</value></data>
@@ -27,7 +21,6 @@
   <data name="EstimatedEnd" xml:space="preserve"><value>Estimated end</value></data>
   <data name="StartsIn" xml:space="preserve"><value>Starts in</value></data>
   <data name="MoveHint" xml:space="preserve"><value>Drag to move</value></data>
-  <data name="DropHint" xml:space="preserve"><value>Drop to lock the overlay</value></data>
   <data name="Changeover" xml:space="preserve"><value>Between Helltides</value></data>
   <data name="EstimatedChangeover" xml:space="preserve"><value>Between Helltides · estimate</value></data>
   <data name="NextRegion" xml:space="preserve"><value>Next  {0}</value></data>
@@ -40,4 +33,23 @@
   <data name="Offline" xml:space="preserve"><value>Offline · cache or calculation</value></data>
   <data name="Partial" xml:space="preserve"><value>{0}/3 live feeds · fallback in use</value></data>
   <data name="SourceBadge" xml:space="preserve"><value>Helltides.com · {0}</value></data>
+  <data name="QueueSettings" xml:space="preserve"><value>Settings on next game focus</value></data>
+  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Done" xml:space="preserve"><value>Done</value></data>
+  <data name="Layout" xml:space="preserve"><value>Layout</value></data>
+  <data name="Density" xml:space="preserve"><value>Density</value></data>
+  <data name="Scale" xml:space="preserve"><value>Scale</value></data>
+  <data name="Classic" xml:space="preserve"><value>Classic</value></data>
+  <data name="Eggplant" xml:space="preserve"><value>Patlıcan / Eggplant</value></data>
+  <data name="Standard" xml:space="preserve"><value>Standard</value></data>
+  <data name="Compact" xml:space="preserve"><value>Compact</value></data>
+  <data name="Minimal" xml:space="preserve"><value>Minimal</value></data>
+  <data name="LayoutDefault" xml:space="preserve"><value>From layout</value></data>
+  <data name="Aubergine" xml:space="preserve"><value>Aubergine</value></data>
+  <data name="ShowPanel" xml:space="preserve"><value>Show the game overlay</value></data>
+  <data name="SettingsShortcut" xml:space="preserve"><value>{0} · Settings</value></data>
+  <data name="SettingsInTray" xml:space="preserve"><value>Settings in notification area</value></data>
+  <data name="DecreaseScale" xml:space="preserve"><value>Decrease overlay scale</value></data>
+  <data name="IncreaseScale" xml:space="preserve"><value>Increase overlay scale</value></data>
+  <data name="AlreadyRunning" xml:space="preserve"><value>The overlay is already running. Use the in-game shortcuts or the notification area icon.</value></data>
 </root>

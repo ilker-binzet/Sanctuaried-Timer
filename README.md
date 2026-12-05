@@ -10,9 +10,11 @@ A community-built Windows overlay for Diablo IV. It keeps Helltide, World Boss, 
 
 Download the **Windows x64 ZIP** from [GitHub Releases](https://github.com/ilker-binzet/Sanctuaried-Timer/releases), extract it, and run `SanctuaryTimers.exe`. The package includes the .NET runtime.
 
-1. Open Diablo IV in windowed fullscreen mode. The overlay appears when the game is in the foreground.
-2. Press **Ctrl + Shift + F8** or choose **Move overlay** from the notification area menu. Drag the panel and release it to save its position and pass mouse clicks back to the game.
-3. Use the notification area menu to change the language, theme, background opacity, or compact layout. English is the default. Choose **Language → Türkçe** for Turkish.
+1. Open Diablo IV in windowed fullscreen mode. A brief shortcut hint appears when `Diablo IV.exe` first comes to the foreground. The overlay hides when you switch away from the game.
+2. Press **Ctrl + Shift + F8** to show or hide the timers. Press **Ctrl + Shift + F9** to open the in-game settings. Drag the settings header to move the overlay and save its position. If the shortcuts are reserved, the app tries **Ctrl + Alt + F8/F9**. You can also use **Settings on next game focus** in the notification area and return to the game.
+3. In the overlay settings, choose the **Classic** or **Patlıcan / Eggplant** layout and the **Standard**, **Compact**, or **Minimal** density. Set the scale from **70% to 125%**, then choose the color theme and background opacity. The **From layout** theme uses the layout’s own palette.
+
+English is the default. Choose **Language → Türkçe** in the notification area menu for Turkish.
 
 ## Data and accuracy
 

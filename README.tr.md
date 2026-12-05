@@ -10,9 +10,11 @@ Diablo IV için topluluk yapımı Windows paneli. Oyun içinde Helltide, Dünya 
 
 [GitHub Releases](https://github.com/ilker-binzet/Sanctuaried-Timer/releases) sayfasındaki **Windows x64 ZIP** dosyasını çıkarıp `SanctuaryTimers.exe` dosyasını çalıştırın. Paket .NET çalışma zamanını içerir.
 
-1. Diablo IV’ü pencereli tam ekran modunda açın. Oyun öndeyken panel görünür.
-2. **Ctrl + Shift + F8** tuşlarına basın veya bildirim alanı menüsünden **Paneli taşı** seçeneğini kullanın. Paneli sürükleyip bıraktığınızda konum kaydedilir ve fare tıklamaları tekrar oyuna geçer.
-3. Dil, tema, arka plan saydamlığı ve kompakt görünümü bildirim alanı menüsünden değiştirebilirsiniz. Varsayılan dil İngilizcedir. Türkçe için **Language → Türkçe** yolunu izleyin.
+1. Diablo IV’ü pencereli tam ekran modunda açın. `Diablo IV.exe` ilk kez öne geldiğinde kısa bir kısayol ipucu görünür. Başka bir pencereye geçince panel gizlenir.
+2. **Ctrl + Shift + F8** ile sayaçları açıp kapatın. **Ctrl + Shift + F9** ile oyun içi ayarları açın. Paneli taşımak ve konumunu kaydetmek için ayar başlığından sürükleyin. Kısayollar kullanımda olduğunda uygulama **Ctrl + Alt + F8/F9** tuşlarını dener. Bildirim alanından **Oyun öne gelince ayarları aç** seçeneğini seçip oyuna da dönebilirsiniz.
+3. Panel ayarlarından **Klasik** veya **Patlıcan / Eggplant** düzenini ve **Standart**, **Kompakt** veya **Minimal** yoğunluğu seçin. Ölçeği **%70 ile %125** arasında ayarlayabilir, renk temasını ve arka plan saydamlığını değiştirebilirsiniz. **Düzene göre** renk teması seçili düzenin renklerini kullanır.
+
+Varsayılan dil İngilizcedir. Türkçe için bildirim alanı menüsünde **Language → Türkçe** yolunu izleyin.
 
 ## Veri ve doğruluk
 

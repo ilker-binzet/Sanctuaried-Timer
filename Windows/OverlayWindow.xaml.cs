@@ -18,33 +18,36 @@ namespace SanctuaryTimers;
 
 public partial class OverlayWindow : Window
 {
-    private readonly DispatcherTimer ticker = new() { Interval = TimeSpan.FromMilliseconds(350) };
+    private readonly DispatcherTimer ticker = new() { Interval = TimeSpan.FromMilliseconds(175) };
     private readonly CancellationTokenSource lifetime = new();
+    private readonly OverlaySession session = new();
     private readonly List<HelltideObservation> regionObservations = [];
     private readonly List<(Forms.ToolStripItem Item, string Key)> menuLabels = [];
     private readonly FeedPoll[] feeds;
     private readonly Forms.NotifyIcon tray;
     private readonly Icon? trayIcon;
-    private readonly Forms.ToolStripMenuItem desktopItem;
-    private readonly Forms.ToolStripMenuItem editItem;
     private readonly string storage = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SanctuaryTimers");
     private HwndSource? source;
     private nint hwnd;
     private nint lastForeground;
+    private uint lastForegroundProcess;
     private nint lastGame;
-    private nint restoreFocus;
+    private uint gameProcess;
+    private nint foregroundHook;
+    private NativeWindow.ForegroundCallback? foregroundCallback;
+    private OverlaySurface surface;
+    private string? panelShortcut;
+    private string? settingsShortcut;
+    private bool shortcutsRegistered;
+    private bool gameFocused;
     private System.Drawing.Point dragOffset;
     private DateTimeOffset lastDraw;
     private RecurringObservation? worldBoss;
     private RecurringObservation? legion;
     private Position offsets = Position.Default;
     private Appearance appearance = Appearance.Default;
-    private bool editing;
     private bool dragging;
-    private bool moveWithinGame;
-    private bool desktop;
-    private bool editShortcut;
 
     public OverlayWindow()
     {
@@ -55,6 +58,13 @@ public partial class OverlayWindow : Window
             appearance = appearance with { Theme = Appearance.Default.Theme };
         if (appearance.Background is not (85 or 94 or 100))
             appearance = appearance with { Background = Appearance.Default.Background };
+        if (!Enum.IsDefined(appearance.Layout))
+            appearance = appearance with { Layout = OverlayLayout.Classic };
+        if (appearance.Density is null && appearance.Theme == OverlayTheme.Charcoal)
+            appearance = appearance with { Theme = OverlayTheme.LayoutDefault };
+        if (!appearance.Density.HasValue || !Enum.IsDefined(appearance.Density.Value))
+            appearance = appearance with { Density = appearance.Compact ? OverlayDensity.Compact : OverlayDensity.Standard };
+        appearance = appearance with { Scale = Math.Clamp(appearance.Scale, 70, 125) };
         ApplyAppearance();
         worldBoss = Read<RecurringObservation>("world-boss.json");
         legion = Read<RecurringObservation>("legion.json");
@@ -84,33 +94,11 @@ public partial class OverlayWindow : Window
         ];
 
         var menu = new Forms.ContextMenuStrip();
-        desktopItem = MenuItem("OnDesktop", (_, _) =>
+        menu.Items.Add(MenuItem("QueueSettings", (_, _) =>
         {
-            desktop = !desktop;
-            desktopItem!.Checked = desktop;
-            FollowGame();
-        });
-        editItem = new Forms.ToolStripMenuItem(null, null, (_, _) => SetEditing(!editing));
-        menu.Items.Add(desktopItem);
-        menu.Items.Add(editItem);
-        menu.Items.Add(MenuItem("ResetPosition", (_, _) =>
-        {
-            offsets = Position.Default with { Display = offsets.Display };
-            Save("position.json", offsets);
+            session.RequestSettings();
             FollowGame();
         }));
-        menu.Items.Add(new Forms.ToolStripSeparator());
-        menu.Items.Add(AppearanceMenu("Theme",
-            [("Charcoal", OverlayTheme.Charcoal), ("Ember", OverlayTheme.Ember), ("Night", OverlayTheme.Night)],
-            () => appearance.Theme, theme => UpdateAppearance(appearance with { Theme = theme })));
-        menu.Items.Add(AppearanceMenu("Background",
-            [("85%", 85), ("94%", 94), ("100%", 100)],
-            () => appearance.Background, alpha => UpdateAppearance(appearance with { Background = alpha })));
-        var compactItem = MenuItem("Compact");
-        compactItem.CheckOnClick = true;
-        compactItem.Checked = appearance.Compact;
-        compactItem.CheckedChanged += (_, _) => UpdateAppearance(appearance with { Compact = compactItem.Checked });
-        menu.Items.Add(compactItem);
         menu.Items.Add(AppearanceMenu("Language", [("English", false), ("Türkçe", true)],
             () => appearance.Turkish, turkish =>
             {
@@ -136,13 +124,6 @@ public partial class OverlayWindow : Window
             ContextMenuStrip = menu,
             Visible = true
         };
-        tray.DoubleClick += (_, _) =>
-        {
-            desktop = !desktop;
-            desktopItem.Checked = desktop;
-            FollowGame();
-        };
-
         ApplyLanguage();
         Loaded += OnLoaded;
         ticker.Tick += (_, _) => Tick();
@@ -174,10 +155,13 @@ public partial class OverlayWindow : Window
     {
         foreach (var (item, key) in menuLabels)
             item.Text = T(key);
-        foreach (var key in new[] { "AppTitle", "MoveHint", "Helltide", "WorldBoss", "Legion" })
+        foreach (var key in new[] { "AppTitle", "MoveHint", "Helltide", "WorldBoss", "Legion", "ShowPanel",
+            "Settings", "Done", "Layout", "Density", "Theme", "Background", "Scale", "DecreaseScale",
+            "IncreaseScale", "ResetPosition" })
             Resources[key] = T(key);
         Title = tray.Text = T("AppTitle");
-        editItem.Text = T(editing ? "FinishMoving" : "MoveOverlay");
+        ApplyAppearance();
+        RefreshShortcutLabels();
         Draw(DateTimeOffset.UtcNow);
     }
 
@@ -191,23 +175,89 @@ public partial class OverlayWindow : Window
 
     private void ApplyAppearance()
     {
-        var palette = OverlayPalette.For(appearance.Theme);
+        var palette = OverlayPalette.For(appearance.Theme, appearance.Layout);
         Resources["PanelSurface"] = Brush(palette.Surface, (byte)Math.Round(255 * appearance.Background / 100.0));
         Resources["PanelText"] = Brush(palette.Text);
         Resources["PanelMuted"] = Brush(palette.Muted);
         Resources["PanelEdge"] = Brush(palette.Edge);
         Resources["PanelAccent"] = Brush(palette.Accent);
+        Resources["PanelCard"] = Brush(palette.Edge, 52);
 
-        var compact = appearance.Compact;
-        Width = compact ? 322 : 340;
-        HeaderRow.Height = new GridLength(compact ? 34 : 40);
-        HelltideRow.Height = new GridLength(compact ? 63 : 72);
-        BossRow.Height = new GridLength(compact ? 42 : 49);
-        LegionRow.Height = new GridLength(compact ? 34 : 42);
-        SourceRow.Height = new GridLength(compact ? 26 : 29);
-        Height = compact ? 201 : 234;
-        var caption = compact ? Visibility.Collapsed : Visibility.Visible;
+        var density = appearance.Density ?? OverlayDensity.Standard;
+        var (width, title, detail, clock, clockWidth, paddingX, paddingY) = density switch
+        {
+            OverlayDensity.Minimal => (252, 11.0, 10.0, 16.0, 67, 7, 1),
+            OverlayDensity.Compact => (310, 12.0, 11.0, 19.0, 80, 10, 4),
+            _ => (340, 14.0, 12.0, 23.0, 94, 14, 7)
+        };
+        Resources["PanelTitleSize"] = title;
+        Resources["PanelDetailSize"] = detail;
+        Resources["PanelClockSize"] = clock;
+        Resources["PanelClockWidth"] = new GridLength(clockWidth);
+        PanelFrame.Width = width;
+        PanelScale.ScaleX = PanelScale.ScaleY = appearance.Scale / 100.0;
+        PanelHeader.MinHeight = density == OverlayDensity.Standard ? 36 : 27;
+        PanelHeader.Visibility = density == OverlayDensity.Minimal ? Visibility.Collapsed : Visibility.Visible;
+        var cards = appearance.Layout == OverlayLayout.Eggplant;
+        var inset = density == OverlayDensity.Minimal ? 3 : 6;
+        var space = density == OverlayDensity.Minimal ? 1 : 3;
+        foreach (var row in new[] { HelltideRow, BossRow, LegionRow })
+        {
+            row.Padding = new Thickness(paddingX, paddingY, paddingX, paddingY);
+            row.Margin = cards ? new Thickness(inset, 0, inset, space) : default;
+            row.BorderThickness = cards ? new Thickness(1) : new Thickness(0, 1, 0, 0);
+            row.CornerRadius = new CornerRadius(cards ? 5 : 0);
+            row.Background = cards ? (Media.Brush)Resources["PanelCard"] : Media.Brushes.Transparent;
+        }
+        StatusRow.Padding = new Thickness(paddingX, paddingY, paddingX, paddingY);
+        StatusRow.BorderThickness = cards ? default : new Thickness(0, 1, 0, 0);
+        BossDetail.Visibility = density == OverlayDensity.Minimal ? Visibility.Collapsed : Visibility.Visible;
+        var caption = density == OverlayDensity.Standard ? Visibility.Visible : Visibility.Collapsed;
         HelltideCaption.Visibility = BossCaption.Visibility = LegionCaption.Visibility = caption;
+        LayoutOption.Content = T(appearance.Layout.ToString());
+        DensityOption.Content = T(density.ToString());
+        ThemeOption.Content = T(appearance.Theme.ToString());
+        BackgroundOption.Content = $"{appearance.Background}%";
+        ScaleValue.Text = $"{appearance.Scale}%";
+        DecreaseScaleButton.IsEnabled = appearance.Scale > 70;
+        IncreaseScaleButton.IsEnabled = appearance.Scale < 125;
+    }
+
+    private void CycleLayout(object sender, RoutedEventArgs e) =>
+        UpdateAppearance(appearance with { Layout = Next(appearance.Layout) });
+
+    private void CycleDensity(object sender, RoutedEventArgs e) =>
+        UpdateAppearance(appearance with { Density = Next(appearance.Density ?? OverlayDensity.Standard) });
+
+    private void CycleTheme(object sender, RoutedEventArgs e) =>
+        UpdateAppearance(appearance with { Theme = Next(appearance.Theme) });
+
+    private void CycleBackground(object sender, RoutedEventArgs e) =>
+        UpdateAppearance(appearance with { Background = appearance.Background switch { 85 => 94, 94 => 100, _ => 85 } });
+
+    private void DecreaseScale(object sender, RoutedEventArgs e) =>
+        UpdateAppearance(appearance with { Scale = Math.Max(70, appearance.Scale - 5) });
+
+    private void IncreaseScale(object sender, RoutedEventArgs e) =>
+        UpdateAppearance(appearance with { Scale = Math.Min(125, appearance.Scale + 5) });
+
+    private static TEnum Next<TEnum>(TEnum current) where TEnum : struct, Enum
+    {
+        var values = Enum.GetValues<TEnum>();
+        return values[(Array.IndexOf(values, current) + 1) % values.Length];
+    }
+
+    private void ResetPosition(object sender, RoutedEventArgs e)
+    {
+        offsets = Position.Default;
+        Save("position.json", offsets);
+        FollowGame();
+    }
+
+    private void CloseSettings(object sender, RoutedEventArgs e)
+    {
+        session.CloseSettings();
+        FollowGame();
     }
 
     private static Media.SolidColorBrush Brush(string hex, byte alpha = 255)
@@ -225,22 +275,25 @@ public partial class OverlayWindow : Window
         hwnd = new WindowInteropHelper(this).Handle;
         source = HwndSource.FromHwnd(hwnd);
         source?.AddHook(WindowMessage);
-        editShortcut = NativeWindow.RegisterEdit(hwnd);
+        foregroundCallback = (_, _, _, _, _, _, _) =>
+            Dispatcher.BeginInvoke(DispatcherPriority.Send, new Action(FollowGame));
+        foregroundHook = NativeWindow.WatchForeground(foregroundCallback);
         NativeWindow.ClickThrough(hwnd, true);
         Tick();
         ticker.Start();
-        tray.ShowBalloonTip(3500, T("AppTitle"), T("StartupHint"), Forms.ToolTipIcon.Info);
     }
 
     private void Tick()
     {
+        FollowGame();
+        if (!gameFocused)
+            return;
         var now = DateTimeOffset.UtcNow;
         foreach (var feed in feeds)
             if (!feed.Busy && now >= feed.NextPoll)
                 _ = RefreshAsync(feed);
         if (now.ToUnixTimeSeconds() != lastDraw.ToUnixTimeSeconds())
             Draw(now);
-        FollowGame();
     }
 
     private async Task RefreshAsync(FeedPoll feed)
@@ -305,8 +358,10 @@ public partial class OverlayWindow : Window
         BossCaption.Text = T("StartsIn");
         LegionTime.Text = EventClock.Countdown(gathering.Start, now);
         LegionCaption.Text = T(gathering.Calculated ? "Calculated" : "StartsIn");
-        Status.Text = editing ? T("DropHint") : FeedStatus(boss.Calculated || gathering.Calculated);
-        DragHint.Visibility = editing ? Visibility.Visible : Visibility.Collapsed;
+        var calculated = boss.Calculated || gathering.Calculated;
+        var compactShortcut = appearance.Density == OverlayDensity.Minimal && surface == OverlaySurface.Panel &&
+            settingsShortcut is not null && !calculated && feeds.All(feed => !feed.Failed && feed.LastSuccess is not null);
+        Status.Text = compactShortcut ? string.Format(T("SettingsShortcut"), settingsShortcut) : FeedStatus(calculated);
     }
 
     private string RegionText(RegionEstimate region) => region.Source switch
@@ -331,36 +386,34 @@ public partial class OverlayWindow : Window
 
     private void FollowGame()
     {
-        if (dragging || hwnd == 0)
+        if (hwnd == 0)
             return;
 
         var foreground = NativeWindow.GetForegroundWindow();
-        if (foreground != lastForeground)
+        var process = NativeWindow.ProcessId(foreground);
+        if (foreground != lastForeground || process != lastForegroundProcess)
         {
             lastForeground = foreground;
-            if (NativeWindow.IsDiabloWindow(foreground))
+            lastForegroundProcess = process;
+            if (NativeWindow.IsDiabloExecutable(process))
+            {
                 lastGame = foreground;
+                gameProcess = process;
+            }
         }
 
-        var inGame = lastGame != 0 && foreground == lastGame;
-        if (!inGame && !desktop && !editing)
-        {
-            if (IsVisible)
-                Hide();
+        var bounds = default(NativeWindow.Rect);
+        gameFocused = (foreground == lastGame ||
+            surface == OverlaySurface.Settings && NativeWindow.OwnsWindow(hwnd, foreground))
+            && TryGameBounds(out bounds);
+        UpdateShortcuts();
+        var next = session.Update(gameFocused ? gameProcess : null, DateTimeOffset.UtcNow, panelShortcut is not null);
+        SetSurface(next, foreground);
+        if (next == OverlaySurface.Hidden || dragging || !NativeWindow.GetWindowRect(hwnd, out var window))
             return;
-        }
 
-        if (!IsVisible)
-        {
-            Show();
-            NativeWindow.ClickThrough(hwnd, !editing);
-        }
-        if (!NativeWindow.GetWindowRect(hwnd, out var window))
-            return;
         var width = window.Right - window.Left;
         var height = window.Bottom - window.Top;
-        var bounds = (inGame || editing && moveWithinGame) && TryGameBounds(out var game)
-            ? game : DesktopBounds(DesktopScreen());
         var x = Clamp(bounds.Right - width - offsets.Right, bounds.Left, bounds.Right - width);
         var y = Clamp(bounds.Bottom - height - offsets.Bottom, bounds.Top, bounds.Bottom - height);
         if (window.Left != x || window.Top != y)
@@ -368,50 +421,74 @@ public partial class OverlayWindow : Window
         Opacity = 1;
     }
 
+    private void SetSurface(OverlaySurface next, nint foreground)
+    {
+        if (next == surface && (next != OverlaySurface.Hidden || !IsVisible))
+            return;
+        if (surface == OverlaySurface.Settings && next != OverlaySurface.Settings)
+        {
+            CancelDrag();
+            if (gameFocused && NativeWindow.OwnsWindow(hwnd, foreground))
+                NativeWindow.SetForegroundWindow(lastGame);
+        }
+        surface = next;
+        if (next == OverlaySurface.Hidden)
+        {
+            Opacity = 0;
+            if (IsVisible)
+                Hide();
+            return;
+        }
+
+        HintPanel.Visibility = next == OverlaySurface.Hint ? Visibility.Visible : Visibility.Collapsed;
+        PanelFrame.Visibility = next is OverlaySurface.Panel or OverlaySurface.Settings
+            ? Visibility.Visible : Visibility.Collapsed;
+        SettingsPanel.Visibility = next == OverlaySurface.Settings ? Visibility.Visible : Visibility.Collapsed;
+        if (!IsVisible)
+            Show();
+        NativeWindow.ClickThrough(hwnd, next != OverlaySurface.Settings);
+        Draw(DateTimeOffset.UtcNow);
+        UpdateLayout();
+    }
+
     private bool TryGameBounds(out NativeWindow.Rect bounds)
     {
-        bounds = lastGame == 0 ? default : NativeWindow.ClientBounds(lastGame);
+        bounds = NativeWindow.IsActiveWindow(lastGame, gameProcess) ? NativeWindow.ClientBounds(lastGame) : default;
         return bounds.Right > bounds.Left && bounds.Bottom > bounds.Top && bounds.Left > -32000 && bounds.Top > -32000;
     }
 
-    private Forms.Screen DesktopScreen() =>
-        Forms.Screen.AllScreens.FirstOrDefault(screen => screen.DeviceName == offsets.Display)
-        ?? Forms.Screen.FromHandle(hwnd);
-
-    private static NativeWindow.Rect DesktopBounds(Forms.Screen display)
+    private void UpdateShortcuts()
     {
-        var area = display.WorkingArea;
-        return new NativeWindow.Rect(area.Left, area.Top, area.Right, area.Bottom);
+        if (gameFocused == shortcutsRegistered)
+            return;
+        shortcutsRegistered = gameFocused;
+        if (gameFocused)
+        {
+            panelShortcut = NativeWindow.RegisterShortcut(hwnd, NativeWindow.PanelHotkey, 0x77);
+            settingsShortcut = NativeWindow.RegisterShortcut(hwnd, NativeWindow.SettingsHotkey, 0x78);
+        }
+        else
+        {
+            NativeWindow.UnregisterShortcut(hwnd, NativeWindow.PanelHotkey);
+            NativeWindow.UnregisterShortcut(hwnd, NativeWindow.SettingsHotkey);
+            panelShortcut = settingsShortcut = null;
+        }
+        RefreshShortcutLabels();
+    }
+
+    private void RefreshShortcutLabels()
+    {
+        LaunchKey.Text = panelShortcut ?? string.Empty;
+        PanelShortcut.Text = settingsShortcut is null
+            ? T("SettingsInTray") : string.Format(T("SettingsShortcut"), settingsShortcut);
     }
 
     private static int Clamp(int value, int min, int max) => Math.Clamp(value, min, Math.Max(min, max));
 
-    private void SetEditing(bool enabled)
-    {
-        if (enabled)
-        {
-            restoreFocus = NativeWindow.GetForegroundWindow();
-            moveWithinGame = (!desktop || restoreFocus == lastGame) && TryGameBounds(out _);
-        }
-
-        editing = enabled;
-        if (!enabled && dragging)
-        {
-            dragging = false;
-            ReleaseMouseCapture();
-        }
-        NativeWindow.ClickThrough(hwnd, !editing);
-        Cursor = editing ? Cursors.SizeAll : null;
-        editItem.Text = T(editing ? "FinishMoving" : "MoveOverlay");
-        if (!enabled && restoreFocus != 0 && NativeWindow.GetForegroundWindow() == hwnd)
-            NativeWindow.SetForegroundWindow(restoreFocus);
-        Draw(DateTimeOffset.UtcNow);
-        FollowGame();
-    }
-
     private void StartDrag(object sender, MouseButtonEventArgs e)
     {
-        if (!editing || !NativeWindow.GetWindowRect(hwnd, out var window))
+        if (surface != OverlaySurface.Settings || !DragHeader.IsMouseOver ||
+            !NativeWindow.GetWindowRect(hwnd, out var window))
             return;
         var pointer = Forms.Cursor.Position;
         dragOffset = new System.Drawing.Point(pointer.X - window.Left, pointer.Y - window.Top);
@@ -421,10 +498,12 @@ public partial class OverlayWindow : Window
 
     private void MoveDrag(object sender, MouseEventArgs e)
     {
-        if (!dragging)
+        if (!dragging || !TryGameBounds(out var bounds) || !NativeWindow.GetWindowRect(hwnd, out var window))
             return;
         var pointer = Forms.Cursor.Position;
-        NativeWindow.Place(hwnd, pointer.X - dragOffset.X, pointer.Y - dragOffset.Y);
+        var x = Clamp(pointer.X - dragOffset.X, bounds.Left, bounds.Right - (window.Right - window.Left));
+        var y = Clamp(pointer.Y - dragOffset.Y, bounds.Top, bounds.Bottom - (window.Bottom - window.Top));
+        NativeWindow.Place(hwnd, x, y);
         e.Handled = true;
     }
 
@@ -444,26 +523,33 @@ public partial class OverlayWindow : Window
 
     private void SaveDragPosition()
     {
+        CancelDrag();
+        if (TryGameBounds(out var bounds) && NativeWindow.GetWindowRect(hwnd, out var window))
+        {
+            offsets = new Position(Math.Max(0, bounds.Right - window.Right),
+                Math.Max(0, bounds.Bottom - window.Bottom));
+            Save("position.json", offsets);
+        }
+        FollowGame();
+    }
+
+    private void CancelDrag()
+    {
         dragging = false;
         if (IsMouseCaptured)
             ReleaseMouseCapture();
-        if (NativeWindow.GetWindowRect(hwnd, out var window))
-        {
-            var display = Forms.Screen.FromPoint(Forms.Cursor.Position);
-            var useGame = TryGameBounds(out var game) && moveWithinGame;
-            var bounds = useGame ? game : DesktopBounds(display);
-            offsets = new Position(Math.Max(0, bounds.Right - window.Right),
-                Math.Max(0, bounds.Bottom - window.Bottom), useGame ? offsets.Display : display.DeviceName);
-            Save("position.json", offsets);
-        }
-        SetEditing(false);
     }
 
     private nint WindowMessage(nint handle, int message, nint wParam, nint lParam, ref bool handled)
     {
-        if (message == NativeWindow.HotkeyMessage && wParam == 1)
+        if (message == NativeWindow.HotkeyMessage && (wParam == NativeWindow.PanelHotkey || wParam == NativeWindow.SettingsHotkey))
         {
-            SetEditing(!editing);
+            FollowGame();
+            if (wParam == NativeWindow.PanelHotkey)
+                session.TogglePanel();
+            else
+                session.ToggleSettings();
+            FollowGame();
             handled = true;
         }
         return 0;
@@ -492,9 +578,12 @@ public partial class OverlayWindow : Window
         ticker.Stop();
         lifetime.Cancel();
         lifetime.Dispose();
-        if (editShortcut)
-            NativeWindow.UnregisterEdit(hwnd);
+        if (foregroundHook != 0)
+            NativeWindow.UnwatchForeground(foregroundHook);
+        gameFocused = false;
+        UpdateShortcuts();
         source?.RemoveHook(WindowMessage);
+        hwnd = 0;
         tray.Visible = false;
         tray.ContextMenuStrip?.Dispose();
         tray.Dispose();
@@ -502,14 +591,15 @@ public partial class OverlayWindow : Window
         base.OnClosed(e);
     }
 
-    private sealed record Position(int Right, int Bottom, string? Display = null)
+    private sealed record Position(int Right, int Bottom)
     {
         internal static Position Default { get; } = new(21, 36);
     }
 
-    private sealed record Appearance(OverlayTheme Theme, int Background, bool Compact, bool Turkish = false)
+    private sealed record Appearance(OverlayTheme Theme, int Background, bool Compact = false, bool Turkish = false,
+        OverlayLayout Layout = OverlayLayout.Classic, OverlayDensity? Density = null, int Scale = 100)
     {
-        internal static Appearance Default { get; } = new(OverlayTheme.Charcoal, 94, false);
+        internal static Appearance Default { get; } = new(OverlayTheme.LayoutDefault, 94);
     }
 
     private sealed record LegacySchedule(LegacyStart[]? WorldBoss, LegacyStart[]? Legion);
