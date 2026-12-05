@@ -1,20 +1,20 @@
-<img align="right" src="docs/readme/icon-crimson-stopwatch.png" width="72" height="72" alt="Sanctuaried Timer uygulama simgesi">
+<!-- panel:header -->
 
-# Sanctuaried Timer
+<p align="right"><a href="README.md" lang="en">English</a>　/　<strong>Türkçe</strong></p>
 
-[English](README.md) · [Türkçe](README.tr.md)
+<h1><img src="docs/readme/cover-tr.svg" width="1080" alt="Sanctuaried Timer — Windows için Diablo IV etkinlik paneli"/></h1>
 
-Diablo IV için topluluk yapımı Windows paneli. Oyun içinde Helltide, Dünya Bosu ve Legion sayaçlarını, veri bulunduğunda da ana oyundaki mevcut ve sıradaki Helltide bölgesini gösterir.
+<p>Diablo IV oynarken Helltide, Dünya Bosu ve Legion sayaçlarını takip edin. Panel, doğrulandığında mevcut Helltide bölgesini ve sıradaki ana oyun bölgesini başlangıç saatiyle birlikte gösterir.</p>
 
-<p>
-  <a href="https://github.com/ilker-binzet/Sanctuaried-Timer/releases/latest"><img src="docs/readme/badge-windows.png" height="26" alt="En güncel Windows x64 ZIP paketini indir"></a>
-  <a href="#panel-önizlemesi"><img src="docs/readme/badge-overlay-tr.png" height="26" alt="Diablo IV panelini gör"></a>
-  <a href="#geliştirme-ve-katkı"><img src="docs/readme/badge-dotnet.png" height="26" alt=".NET 10 ve WPF ile kaynak koddan derle"></a>
-</p>
+<p><a href="https://github.com/ilker-binzet/Sanctuaried-Timer/releases/latest"><img src="docs/readme/download-tr.svg" height="32" alt="Windows için indir"/></a></p>
+
+<p><a href="#hızlı-başlangıç"><img src="docs/readme/nav-keyboard.svg" width="16" height="16" alt=""/> Hızlı başlangıç</a>　·　<a href="#panel-önizlemesi"><img src="docs/readme/nav-overlay.svg" width="16" height="16" alt=""/> Panel önizlemesi</a>　·　<a href="#veri-ve-doğruluk"><img src="docs/readme/nav-data.svg" width="16" height="16" alt=""/> Veri ve doğruluk</a>　·　<a href="#geliştirme-ve-katkı"><img src="docs/readme/nav-code.svg" width="16" height="16" alt=""/> Geliştirme ve katkı</a></p>
+
+<!-- /panel:header -->
 
 ## Panel önizlemesi
 
-![Obsidyen panelinde Kehjistan’daki canlı Helltide, sıradaki bölge Hawezar, Dünya Bosu ve Legion sayaçları](docs/readme/overlay-tr.png)
+<p><img src="docs/readme/overlay-tr.png" width="512" alt="Obsidyen panelinde Kehjistan’daki canlı Helltide, sıradaki bölge Hawezar, Dünya Bosu ve Legion sayaçları"></p>
 
 *Örnek etkinlik verileriyle Obsidyen düzeni ve Standart yoğunluk.*
 
@@ -35,14 +35,25 @@ Panel ayarlarından **Klasik** veya **Obsidyen** düzenini ve **Standart**, **Ko
 
 ## Veri ve doğruluk
 
-- Uygulama Helltides.com’un herkese açık [Helltide](https://helltides-7e530-r1.firebaseio.com/helltide.json), [Dünya Bosu](https://helltides-7e530-r1.firebaseio.com/world_boss.json) ve [Legion](https://helltides-7e530-r1.firebaseio.com/legion.json) JSON akışlarını ayrı ayrı okur. Panel, eksiksiz veriyi beş dakikaya kadar kullanır ve etkinlik geçişinde yeniden sorgular. Eksik bilgiyi bir dakika içinde tekrar kontrol eder. Yeniden açıldığında güncel disk kaydını kullanır. Aynı yanıt gelirse dosyayı tekrar yazmadan bellekteki süreyi uzatır. Hata veren kaynak 2, 4, 8 ve ardından 10 dakika aralıkla yeniden denenir. Gizli panel yeni veri isteği başlatmaz.
-- Sayaçlar UTC üzerinden hesaplanır. Paneldeki saatler Windows’un yerel saat dilimini kullanır. Akış ve önbellekte geleceğe ait saat yoksa uygulama Dünya Bosu ve Legion için 210 ve 25 dakikalık döngüleri kullanır. Dünya Bosu adı ve bölgesi, yayımlanan başlangıçla eşleştiğinde gösterilir. Legion akışı saat bilgisi sağlar.
-- Mevcut Helltide bölgesi, başlangıç saati eşleşen kaynak kaydından gelir. **Sıradaki** satırı eşleşen kaydı veya ana oyun bölge sırasını kullanır. Panel, akışta yayımlanan kapanış saatini gösterir. Kapanış saati yayımlanmamışsa sayaç 55 dakikalık etkinlik aralığını kullanır.
-- Helltide tahminleri ana oyun bölgelerini kapsar. Nahantu ve Skovos’un genişleme etkinlikleri ayrı bir takvim izler.
+| Etkinlik | Bölge ve zamanlama |
+| --- | --- |
+| <img src="docs/readme/event-helltide.svg" width="24" height="24" alt=""> [Helltide](https://helltides-7e530-r1.firebaseio.com/helltide.json) | Mevcut bölge, başlangıç saati eşleşen kayıttan gelir. Sıradaki bölge için yayımlanan kayıt veya ana oyundaki bölge sırası kullanılır. Kapanış saati yayımlanmamışsa sayaç 55 dakikalık süreyi kullanır. |
+| <img src="docs/readme/event-boss.svg" width="24" height="24" alt=""> [Dünya Bosu](https://helltides-7e530-r1.firebaseio.com/world_boss.json) | Başlangıçla eşleşen kayıtta bosun adı ve bölgesi gösterilir. Kaynakta ve önbellekte gelecek etkinliğin saati yoksa sayaç 210 dakikalık döngüyü kullanır. |
+| <img src="docs/readme/event-legion.svg" width="24" height="24" alt=""> [Legion](https://helltides-7e530-r1.firebaseio.com/legion.json) | Kaynak, etkinliğin başlangıç saatlerini sağlar. Kaynakta ve önbellekte gelecek etkinliğin saati yoksa sayaç 25 dakikalık döngüyü kullanır. |
+
+Sayaçlar UTC üzerinden hesaplanır. Paneldeki saatler Windows’un yerel saat dilimine göre gösterilir. Helltide bölge tahmini ana oyunu kapsar. Nahantu ve Skovos ayrı genişleme takvimlerini kullanır.
+
+Panel açıkken her Helltides.com kaynağı bağımsız yenilenir. Eksiksiz kayıtlar beş dakikaya kadar saklanır ve etkinlik geçişinde yenilenir. Eksik kayıtlar bir dakika içinde tekrar sorgulanır. Uygulama açılışta güncel disk kaydını kullanır. Aynı yanıt gelirse dosyayı tekrar yazmaz. Hata veren kaynak 2, 4, 8 ve ardından 10 dakika arayla yeniden denenir. Panel gizlendiğinde yeni istekler durur.
 
 [Helltides.com](https://helltides.com/) · [Topluluk rotasyon araştırması](https://github.com/RadMageIRL/d4-tracker/blob/main/data/rotations.json) · [Blizzard 3.3.0 notları](https://news.blizzard.com/en-us/article/24316980/diablo-iv-patch-notes)
 
 ## Geliştirme ve katkı
+
+<!-- panel:stack -->
+
+<p><a href="https://github.com/ilker-binzet/Sanctuaried-Timer/tree/main/Core"><img src="docs/readme/stack-csharp.svg" height="32" alt="C#"/></a> <a href="https://github.com/ilker-binzet/Sanctuaried-Timer/blob/main/Windows/SanctuaryTimers.csproj"><img src="docs/readme/stack-dotnet.svg" height="32" alt=".NET 10"/></a> <a href="https://github.com/ilker-binzet/Sanctuaried-Timer/blob/main/Windows/OverlayWindow.xaml"><img src="docs/readme/stack-wpf.svg" height="32" alt="WPF"/></a> </p>
+
+<!-- /panel:stack -->
 
 .NET 10 SDK kullanın. Windows paneli WPF ile yazılmıştır. Sayaç kodu ve doğrulama programı Linux ve macOS’ta da çalışabilir.
 
@@ -52,6 +63,8 @@ dotnet run --project Verification -- --live
 dotnet build Windows/SanctuaryTimers.csproj -c Release
 ```
 
-Tekrarlanabilen hataları ve özellik önerilerini GitHub Issues üzerinden paylaşabilirsiniz. Sayaç uyuşmazlıklarında tarih, saat dilimi, oyun yaması, etkinlik, paneldeki bölge ve oyun haritasında görünen bilgiyi ekleyin. Bir değişiklik gönderirken ilgili doğrulama örneğini ve kullanıcıya görünen metnin iki dilini güncelleyin.
+Tekrarlanabilen hataları ve özellik önerilerini [GitHub Issues](https://github.com/ilker-binzet/Sanctuaried-Timer/issues) üzerinden paylaşabilirsiniz. Sayaç uyuşmazlıklarında tarih, saat dilimi, oyun yaması, etkinlik, paneldeki bölge ve oyun haritasında görünen bilgiyi ekleyin. Bir değişiklik gönderirken ilgili doğrulama örneğini ve kullanıcıya görünen metnin iki dilini güncelleyin.
 
 [Windows sürüm iş akışı](.github/workflows/windows-release.yml) sürüm etiketleri için çalıştırılabilir dosyayı paketleyip ZIP’i GitHub Releases’e ekler.
+
+GitHub panelinin iki dildeki sürümlerini yeniden üretmek için [docs/panel](docs/panel) klasöründe `npm ci` ve `npm run build` komutlarını çalıştırın.

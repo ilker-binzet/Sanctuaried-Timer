@@ -1,20 +1,20 @@
-<img align="right" src="docs/readme/icon-crimson-stopwatch.png" width="72" height="72" alt="Sanctuaried Timer app icon">
+<!-- panel:header -->
 
-# Sanctuaried Timer
+<p align="right"><strong>English</strong>　/　<a href="README.tr.md" lang="tr">Türkçe</a></p>
 
-[English](README.md) · [Türkçe](README.tr.md)
+<h1><img src="docs/readme/cover-en.svg" width="1080" alt="Sanctuaried Timer — Diablo IV event overlay for Windows"/></h1>
 
-A community-built Windows overlay for Diablo IV. It keeps Helltide, World Boss, and Legion countdowns visible in-game and shows the current and next base-game Helltide regions when data is available.
+<p>Track Helltide, World Boss and Legion while you play. The overlay shows the current Helltide region when confirmed and the next base-game region alongside its start time.</p>
 
-<p>
-  <a href="https://github.com/ilker-binzet/Sanctuaried-Timer/releases/latest"><img src="docs/readme/badge-windows.png" height="26" alt="Download the latest Windows x64 ZIP"></a>
-  <a href="#overlay-preview"><img src="docs/readme/badge-overlay-en.png" height="26" alt="View the Diablo IV overlay"></a>
-  <a href="#develop-and-contribute"><img src="docs/readme/badge-dotnet.png" height="26" alt="Build from source with .NET 10 and WPF"></a>
-</p>
+<p><a href="https://github.com/ilker-binzet/Sanctuaried-Timer/releases/latest"><img src="docs/readme/download-en.svg" height="32" alt="Download for Windows"/></a></p>
+
+<p><a href="#quick-start"><img src="docs/readme/nav-keyboard.svg" width="16" height="16" alt=""/> Quick start</a>　·　<a href="#overlay-preview"><img src="docs/readme/nav-overlay.svg" width="16" height="16" alt=""/> Overlay preview</a>　·　<a href="#data-and-accuracy"><img src="docs/readme/nav-data.svg" width="16" height="16" alt=""/> Data and accuracy</a>　·　<a href="#develop-and-contribute"><img src="docs/readme/nav-code.svg" width="16" height="16" alt=""/> Develop and contribute</a></p>
+
+<!-- /panel:header -->
 
 ## Overlay preview
 
-![Obsidian overlay with the live Helltide in Kehjistan, the next region Hawezar, and World Boss and Legion countdowns](docs/readme/overlay-en.png)
+<p><img src="docs/readme/overlay-en.png" width="512" alt="Obsidian overlay with the live Helltide in Kehjistan, the next region Hawezar, and World Boss and Legion countdowns"></p>
 
 *Obsidian layout at Standard density, shown with sample event data.*
 
@@ -35,14 +35,25 @@ In the overlay settings, choose **Classic** or **Obsidian** and **Standard**, **
 
 ## Data and accuracy
 
-- The app reads the public Helltides.com JSON feeds for [Helltide](https://helltides-7e530-r1.firebaseio.com/helltide.json), [World Boss](https://helltides-7e530-r1.firebaseio.com/world_boss.json), and [Legion](https://helltides-7e530-r1.firebaseio.com/legion.json) independently. The visible panel reuses complete observations for up to five minutes and rechecks at event boundaries. Incomplete observations refresh within a minute. Recent disk snapshots can cover a restart. Unchanged responses renew the memory cache without rewriting the file. Each failing feed retries separately after 2, 4, 8, then 10 minutes. The hidden panel starts no polling requests.
-- Countdown math uses UTC and clock times use the local Windows time zone. The app prefers published start times. If a feed and its cache have no upcoming timestamp, it calculates World Boss and Legion starts using the 210-minute and 25-minute cycles. The World Boss name and region appear for the matching published spawn. The Legion feed supplies times.
-- The current Helltide region comes from a feed record with the same start time. The **Next** line uses a matching record or the base-game rotation. The panel shows the closing time when the feed publishes it. When the end timestamp is unavailable, the countdown uses the 55-minute cycle window.
-- Helltide forecasts cover base-game regions. Nahantu and Skovos run on separate expansion timing.
+| Event | Region and timing |
+| --- | --- |
+| <img src="docs/readme/event-helltide.svg" width="24" height="24" alt=""> [Helltide](https://helltides-7e530-r1.firebaseio.com/helltide.json) | The current region comes from a feed record for the same start time. The next region uses a published record or the base-game rotation. A reported closing time takes precedence over the 55-minute fallback. |
+| <img src="docs/readme/event-boss.svg" width="24" height="24" alt=""> [World Boss](https://helltides-7e530-r1.firebaseio.com/world_boss.json) | Name and region appear for a matching spawn. If the feed and cache lack a future start, the timer uses the 210-minute cycle. |
+| <img src="docs/readme/event-legion.svg" width="24" height="24" alt=""> [Legion](https://helltides-7e530-r1.firebaseio.com/legion.json) | The feed supplies start times. When neither the feed nor cache has a future start, the timer uses the 25-minute cycle. |
+
+Countdowns use UTC. Clock times follow the local Windows time zone. Helltide region forecasts cover the base game. Nahantu and Skovos follow separate expansion schedules.
+
+While the panel is visible, each Helltides.com feed refreshes independently. Complete records are cached for up to five minutes and refreshed at event boundaries. Incomplete records refresh within one minute. The app reuses recent disk records after a restart and skips disk writes for unchanged responses. Failed feeds retry after 2, 4, 8, then 10 minutes. Hiding the panel stops new requests.
 
 [Helltides.com](https://helltides.com/) · [Community rotation research](https://github.com/RadMageIRL/d4-tracker/blob/main/data/rotations.json) · [Blizzard 3.3.0 notes](https://news.blizzard.com/en-us/article/24316980/diablo-iv-patch-notes)
 
 ## Develop and contribute
+
+<!-- panel:stack -->
+
+<p><a href="https://github.com/ilker-binzet/Sanctuaried-Timer/tree/main/Core"><img src="docs/readme/stack-csharp.svg" height="32" alt="C#"/></a> <a href="https://github.com/ilker-binzet/Sanctuaried-Timer/blob/main/Windows/SanctuaryTimers.csproj"><img src="docs/readme/stack-dotnet.svg" height="32" alt=".NET 10"/></a> <a href="https://github.com/ilker-binzet/Sanctuaried-Timer/blob/main/Windows/OverlayWindow.xaml"><img src="docs/readme/stack-wpf.svg" height="32" alt="WPF"/></a> </p>
+
+<!-- /panel:stack -->
 
 Use the .NET 10 SDK. The Windows overlay uses WPF. The event logic and verification program can also run on Linux or macOS.
 
@@ -52,6 +63,8 @@ dotnet run --project Verification -- --live
 dotnet build Windows/SanctuaryTimers.csproj -c Release
 ```
 
-Open an issue for a reproducible bug or a feature request. For timer discrepancies, include the time and time zone, game patch, event, displayed region, and what the in-game map showed. A focused pull request with a verification case is welcome. Update [README.tr.md](README.tr.md) and the Turkish resource file when changing user-facing behavior or text.
+Use [GitHub Issues](https://github.com/ilker-binzet/Sanctuaried-Timer/issues) for reproducible bugs and feature requests. For timer discrepancies, include the time and time zone, game patch, event, displayed region, and what the in-game map showed. A focused pull request with a verification case is welcome. Update [README.tr.md](README.tr.md) and the Turkish resource file when changing user-facing behavior or text.
 
 The [Windows release workflow](.github/workflows/windows-release.yml) builds and attaches a self-contained ZIP to GitHub Releases for version tags.
+
+To rebuild the GitHub panel in both languages, run `npm ci` and `npm run build` in [docs/panel](docs/panel).

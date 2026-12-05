@@ -1,0 +1,13 @@
+{
+  "name": "sanctuaried-repository-panel",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsx render.tsx"
+  },
+  "devDependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tsx": "4.23.15"
+  }
+}
