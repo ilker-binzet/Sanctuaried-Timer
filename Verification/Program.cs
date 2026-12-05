@@ -1,72 +1,87 @@
 using System.Text.Json;
 using SanctuaryTimers;
 
-var now = DateTimeOffset.Parse("2026-12-01T18:59:58Z");
-const string page = """
-<script id="__NUXT_DATA__" type="application/json">
-[{"world_boss":1,"legion":2,"helltide":3},[4],[5],[6],
-{"startTime":7,"boss":8},{"startTime":9},{"startTime":10},
-"2026-12-01T20:30:00Z","Ashava","2026-12-01T19:05:00Z","2026-12-01T19:00:00Z"]
-</script>
-""";
-var schedule = HelltidesSchedule.Parse(page, now);
-Check(schedule.WorldBoss.Single().Boss == "Ashava", "World Boss name");
-Check(schedule.Legion.Single().Start.Minute == 5, "Legion schedule");
-Check(schedule.Helltide.Single().Start.Hour == 19, "Helltide schedule");
-
-var region = HelltidesSchedule.ParseRegion("""
-{"startTime":"2026-12-01T18:00:00.000Z","endTime":"2026-12-01T18:55:00.000Z","zone":"kehjistan"}
+var now = DateTimeOffset.Parse("2026-12-05T13:32:39Z");
+var boss = HelltidesFeed.ParseRecurring("""
+{"startTime":"2026-12-05T14:30:00.000Z","nextTime":"2026-12-05T18:00:00.000Z","boss":"Wandering Death"}
 """);
-var (current, next) = EventClock.BaseHelltide(schedule, now);
-Check(EventClock.RegionLabel(current, [region]) == "Kehjistan · canlı veri", "Timestamp-matched live region");
-Check(EventClock.RegionLabel(next, [region]) == "Dry Steppes · tahmin", "An outlier does not shift the forecast");
-Check(EventClock.RegionLabel(next, []) == "Dry Steppes · tahmin", "Community rotation fallback");
-var upcoming = new ScheduledEvent(next.Start, Region: "Fractured Peaks");
-Check(EventClock.RegionLabel(next, [region, upcoming]) == "Fractured Peaks · canlı veri", "Live data overrides forecast");
-Check(EventClock.Countdown(next.Start, now) == "00:02", "Countdown ending");
-Check(EventClock.Countdown(now.AddMinutes(95), now) == "1:35:00", "Hours and minutes");
-var end = DateTimeOffset.Parse("2026-12-01T18:55:00Z");
-var active = EventClock.BaseHelltideWindow(schedule, [region], end.AddSeconds(-1));
-Check(active.IsActive && active.EndReported && active.CountdownTarget == end, "Active countdown uses the reported end");
-var gap = EventClock.BaseHelltideWindow(schedule, [region], end);
-Check(!gap.IsActive && gap.EndReported && gap.CountdownTarget == next.Start, "Countdown switches at the reported end");
-var estimated = EventClock.BaseHelltideWindow(schedule, [], now);
-Check(!estimated.EndReported && estimated.End == end, "Missing end falls back to an estimate");
-var fullHour = EventClock.BaseHelltideWindow(schedule, [region with { End = next.Start }], now);
+var legion = HelltidesFeed.ParseRecurring("""
+{"startTime":"2026-12-05T16:35:00+03:00","nextTime":"2026-12-05T14:00:00.000Z"}
+""");
+var region = HelltidesFeed.ParseHelltide("""
+{"startTime":"2026-12-05T13:00:00.000Z","endTime":"2026-12-05T13:55:00.000Z","zone":"dry_steppes"}
+""");
+Check(legion.Start.Offset == TimeSpan.Zero && legion.Start.Minute == 35, "Normalize explicitly offset timestamps");
+var liveBoss = EventClock.NextRecurring(RecurringActivity.WorldBoss, boss, now);
+Check(!liveBoss.Calculated && liveBoss.Name == "Wandering Death" && liveBoss.Start == boss.Start,
+    "Use the boss from its matching live start");
+var nextBoss = EventClock.NextRecurring(RecurringActivity.WorldBoss, boss, boss.Start);
+Check(!nextBoss.Calculated && nextBoss.Name is null && nextBoss.Start == boss.NextStart,
+    "Do not carry the boss name to a different spawn");
+var offlineBoss = EventClock.NextRecurring(RecurringActivity.WorldBoss, null, now);
+Check(offlineBoss.Calculated && offlineBoss.Start == boss.Start, "World Boss UTC phase");
+var offlineLegion = EventClock.NextRecurring(RecurringActivity.Legion, null, now);
+Check(offlineLegion.Calculated && offlineLegion.Start == legion.Start, "Legion UTC phase");
+Check(EventClock.NextRecurring(RecurringActivity.Legion, legion, legion.Start).Start == legion.NextStart,
+    "Use the published next Legion at the exact rollover");
+var afterCachedTimes = DateTimeOffset.Parse("2026-12-05T14:01:00Z");
+Check(EventClock.NextRecurring(RecurringActivity.Legion, legion, afterCachedTimes).Start ==
+    DateTimeOffset.Parse("2026-12-05T14:25:00Z"), "Use the phase when both cached starts have elapsed");
+var changedStart = boss with { Start = boss.Start.AddMinutes(1) };
+Check(EventClock.NextRecurring(RecurringActivity.WorldBoss, changedStart, now).Start == changedStart.Start,
+    "Use an explicit feed start when it disagrees with the local cycle");
+
+var active = EventClock.BaseHelltideWindow([region], now);
+var expectedEnd = DateTimeOffset.Parse("2026-12-05T13:55:00Z");
+Check(active.IsActive && active.EndReported && active.CountdownTarget == expectedEnd, "Reported Helltide end");
+Check(EventClock.RegionAt(active.Start, [region], allowForecast: false) == new RegionEstimate("Dry Steppes", RegionSource.Feed),
+    "Use the timestamp-matched active Helltide region");
+Check(EventClock.RegionAt(active.Start, [], allowForecast: false).Source == RegionSource.Unavailable,
+    "Do not substitute a forecast for a missing active region");
+Check(EventClock.RegionAt(active.NextStart, [region], allowForecast: true) == new RegionEstimate("Kehjistan", RegionSource.Forecast),
+    "Mark the next region as a forecast");
+var announced = new HelltideObservation(active.NextStart, "Fractured Peaks");
+Check(EventClock.RegionAt(active.NextStart, [region, announced], allowForecast: true).Source == RegionSource.Feed,
+    "A next-slot feed observation overrides the forecast");
+var outlier = region with { Region = "Hawezar" };
+Check(EventClock.RegionAt(active.NextStart, [outlier], allowForecast: true).Name == "Kehjistan",
+    "An outlier does not shift the next region");
+var gap = EventClock.BaseHelltideWindow([region], expectedEnd);
+Check(!gap.IsActive && gap.EndReported && gap.CountdownTarget == active.NextStart, "Countdown switches at the end");
+var fullHour = EventClock.BaseHelltideWindow([region with { End = active.NextStart }], expectedEnd);
 Check(fullHour.IsActive && fullHour.EndReported, "A reported full hour overrides the estimate");
-var invalidEnd = EventClock.BaseHelltideWindow(schedule, [region with { End = next.Start.AddMinutes(1) }], now);
-Check(!invalidEnd.EndReported && invalidEnd.End == end, "An end outside the event window is ignored");
-var previousCache = JsonSerializer.Deserialize<ScheduledEvent>(
-    """{"Start":"2026-12-01T18:00:00+00:00","Region":"Kehjistan"}""")!;
-var cached = EventClock.BaseHelltideWindow(schedule, [previousCache], now);
-Check(!cached.EndReported && cached.End == end, "Old cached records still work without an end time");
-var offHour = new ScheduledEvent(current.Start.AddMinutes(30));
-Check(EventClock.RegionLabel(offHour, []) == "Bölge bilinmiyor", "Base forecast does not drift into expansion slots");
-var rolled = EventClock.BaseHelltide(schedule, next.Start);
-Check(rolled.Current.Start == next.Start && rolled.Next.Start == next.Start.AddHours(1), "Hourly rollover");
-Check(EventClock.Next(schedule.Legion, schedule.Legion[0].Start) is null, "Expired events are removed");
+var invalidEnd = EventClock.BaseHelltideWindow([region with { End = active.NextStart.AddMinutes(1) }], expectedEnd);
+Check(!invalidEnd.EndReported && invalidEnd.End == expectedEnd, "Reject end timestamps outside the event window");
+var previousCache = JsonSerializer.Deserialize<HelltideObservation>(
+    """{"Start":"2026-12-05T13:00:00+00:00","Boss":null,"Region":"Dry Steppes"}""")!;
+Check(!EventClock.BaseHelltideWindow([previousCache], now).EndReported, "Keep compatibility with the old cache");
+Check(EventClock.RegionAt(active.Start.AddMinutes(30), [], allowForecast: true).Source == RegionSource.Unavailable,
+    "Do not predict a base region for expansion slots");
+Check(EventClock.Countdown(active.NextStart, active.NextStart.AddMilliseconds(-10)) == "00:01",
+    "Round remaining time up at the final fraction of a second");
+Check(EventClock.Countdown(now.AddMinutes(95), now) == "1:35:00", "Display hours and minutes");
+
 try
 {
-    HelltidesSchedule.Parse("<html>Unavailable</html>", now);
-    throw new Exception("Invalid response was accepted.");
+    HelltidesFeed.ParseRecurring("""{"startTime":"2026-12-05T14:30:00"}""");
+    throw new Exception("A time without a timezone was accepted.");
 }
 catch (InvalidDataException) { }
-Console.WriteLine("PASS: schedule parsing, live region, forecast, rollover, and countdowns.");
+Console.WriteLine("PASS: direct JSON, UTC timing, cached and offline starts, Helltide rollover and region provenance.");
 
 if (args.Contains("--live"))
 {
-    var liveSchedule = HelltidesSchedule.FetchAsync(CancellationToken.None);
-    var liveRegion = HelltidesSchedule.FetchRegionAsync(CancellationToken.None);
-    await Task.WhenAll(liveSchedule, liveRegion);
-    var events = await liveSchedule;
-    var observed = await liveRegion;
-    Console.WriteLine($"PASS: live schedule ({events.WorldBoss.Length} world bosses, " +
-        $"{events.Legion.Length} legions, {events.Helltide.Length} Helltides).");
-    Console.WriteLine($"PASS: live source reported {observed.Region} for {observed.Start:O}, end {observed.End:O}.");
+    var liveWorld = HelltidesFeed.FetchWorldBossAsync(CancellationToken.None);
+    var liveLegion = HelltidesFeed.FetchLegionAsync(CancellationToken.None);
+    var liveHelltide = HelltidesFeed.FetchHelltideAsync(CancellationToken.None);
+    await Task.WhenAll(liveWorld, liveLegion, liveHelltide);
+    Console.WriteLine($"PASS: live World Boss {(await liveWorld).Start:O}, Legion {(await liveLegion).Start:O}.");
+    var observed = await liveHelltide;
+    Console.WriteLine($"PASS: live Helltide {observed.Region} from {observed.Start:O} until {observed.End:O}.");
 }
 
-static void Check(bool condition, string detail)
+static void Check(bool condition, string description)
 {
     if (!condition)
-        throw new InvalidOperationException(detail);
+        throw new InvalidOperationException(description);
 }

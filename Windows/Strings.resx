@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="AppTitle" xml:space="preserve"><value>Sanctuaried Timer</value></data>
+  <data name="AlreadyRunning" xml:space="preserve"><value>The overlay is already running. Open it from its notification area icon.</value></data>
+  <data name="StartupHint" xml:space="preserve"><value>The overlay appears when Diablo IV is in front. Right-click the tray icon to show it on the desktop.</value></data>
+  <data name="OnDesktop" xml:space="preserve"><value>Show on desktop</value></data>
+  <data name="MoveOverlay" xml:space="preserve"><value>Move overlay</value></data>
+  <data name="FinishMoving" xml:space="preserve"><value>Finish moving</value></data>
+  <data name="ResetPosition" xml:space="preserve"><value>Reset position</value></data>
+  <data name="Theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="Charcoal" xml:space="preserve"><value>Charcoal</value></data>
+  <data name="Ember" xml:space="preserve"><value>Ember</value></data>
+  <data name="Night" xml:space="preserve"><value>Night</value></data>
+  <data name="Background" xml:space="preserve"><value>Background opacity</value></data>
+  <data name="Compact" xml:space="preserve"><value>Compact view</value></data>
+  <data name="Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Refresh" xml:space="preserve"><value>Refresh feeds</value></data>
+  <data name="Exit" xml:space="preserve"><value>Exit</value></data>
+  <data name="Helltide" xml:space="preserve"><value>Helltide</value></data>
+  <data name="WorldBoss" xml:space="preserve"><value>World Boss</value></data>
+  <data name="Legion" xml:space="preserve"><value>Legion</value></data>
+  <data name="EndsIn" xml:space="preserve"><value>Ends in</value></data>
+  <data name="EstimatedEnd" xml:space="preserve"><value>Estimated end</value></data>
+  <data name="StartsIn" xml:space="preserve"><value>Starts in</value></data>
+  <data name="MoveHint" xml:space="preserve"><value>Drag to move</value></data>
+  <data name="DropHint" xml:space="preserve"><value>Drop to lock the overlay</value></data>
+  <data name="Changeover" xml:space="preserve"><value>Between Helltides</value></data>
+  <data name="EstimatedChangeover" xml:space="preserve"><value>Between Helltides · estimate</value></data>
+  <data name="NextRegion" xml:space="preserve"><value>Next  {0}</value></data>
+  <data name="RegionFeed" xml:space="preserve"><value>{0} · feed</value></data>
+  <data name="RegionForecast" xml:space="preserve"><value>{0} · forecast</value></data>
+  <data name="RegionUnknown" xml:space="preserve"><value>Region unavailable</value></data>
+  <data name="Calculated" xml:space="preserve"><value>Calculated start</value></data>
+  <data name="NextSpawn" xml:space="preserve"><value>Next spawn</value></data>
+  <data name="Connecting" xml:space="preserve"><value>Connecting to Helltides.com</value></data>
+  <data name="Offline" xml:space="preserve"><value>Offline · cache or calculation</value></data>
+  <data name="Partial" xml:space="preserve"><value>{0}/3 live feeds · fallback in use</value></data>
+  <data name="SourceBadge" xml:space="preserve"><value>Helltides.com · {0}</value></data>
+</root>

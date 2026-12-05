@@ -12,8 +12,7 @@ public partial class App : Application
         instance = new Mutex(false, @"Local\SanctuaryTimers.Overlay", out bool firstInstance);
         if (!firstInstance)
         {
-            MessageBox.Show("Sayaç zaten çalışıyor. Görev çubuğundaki simgesinden açabilirsiniz.",
-                "Sanctuary Sayaçları");
+            MessageBox.Show(UiText.Get("AlreadyRunning"), UiText.Get("AppTitle"));
             Shutdown();
             return;
         }

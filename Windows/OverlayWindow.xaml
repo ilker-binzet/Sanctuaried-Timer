@@ -1,7 +1,7 @@
 <Window x:Class="SanctuaryTimers.OverlayWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Sanctuary Sayaçları" Width="340" Height="234"
+        Title="Sanctuaried Timer" Width="340" Height="234"
         WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False"
         AllowsTransparency="True" Background="Transparent" Opacity="0" Topmost="True"
         FontFamily="Segoe UI" UseLayoutRounding="True" SnapsToDevicePixels="True"
@@ -46,10 +46,10 @@
             </Grid.RowDefinitions>
 
             <DockPanel Margin="14,0" LastChildFill="True">
-                <TextBlock x:Name="DragHint" DockPanel.Dock="Right" Text="Sürükleyin"
+                <TextBlock x:Name="DragHint" DockPanel.Dock="Right" Text="{DynamicResource MoveHint}"
                            Foreground="{DynamicResource PanelAccent}" FontSize="11"
                            VerticalAlignment="Center" Visibility="Collapsed"/>
-                <TextBlock Text="Sanctuary Sayaçları" Style="{StaticResource EventTitle}"
+                <TextBlock Text="{DynamicResource AppTitle}" Style="{StaticResource EventTitle}"
                            VerticalAlignment="Center"/>
             </DockPanel>
 
@@ -60,7 +60,7 @@
                         <ColumnDefinition Width="94"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="Helltide" Style="{StaticResource EventTitle}"
+                        <TextBlock Text="{DynamicResource Helltide}" Style="{StaticResource EventTitle}"
                                    Foreground="{DynamicResource PanelAccent}"/>
                         <TextBlock x:Name="HelltideRegion" Style="{StaticResource EventDetail}"
                                    Foreground="{DynamicResource PanelText}" FontWeight="SemiBold"/>
@@ -69,7 +69,7 @@
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <TextBlock x:Name="HelltideTime" Style="{StaticResource Clock}"
                                    Foreground="{DynamicResource PanelAccent}"/>
-                        <TextBlock x:Name="HelltideCaption" Text="Bitişe" Style="{StaticResource ClockDetail}"/>
+                        <TextBlock x:Name="HelltideCaption" Style="{StaticResource ClockDetail}"/>
                     </StackPanel>
                 </Grid>
             </Border>
@@ -81,12 +81,12 @@
                         <ColumnDefinition Width="94"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="Dünya Bosu" Style="{StaticResource EventTitle}"/>
+                        <TextBlock Text="{DynamicResource WorldBoss}" Style="{StaticResource EventTitle}"/>
                         <TextBlock x:Name="BossDetail" Style="{StaticResource EventDetail}"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <TextBlock x:Name="BossTime" Style="{StaticResource Clock}"/>
-                        <TextBlock x:Name="BossCaption" Text="Başlangıca" Style="{StaticResource ClockDetail}"/>
+                        <TextBlock x:Name="BossCaption" Style="{StaticResource ClockDetail}"/>
                     </StackPanel>
                 </Grid>
             </Border>
@@ -97,10 +97,10 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="94"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="Legion" Style="{StaticResource EventTitle}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{DynamicResource Legion}" Style="{StaticResource EventTitle}" VerticalAlignment="Center"/>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <TextBlock x:Name="LegionTime" Style="{StaticResource Clock}"/>
-                        <TextBlock x:Name="LegionCaption" Text="Başlangıca" Style="{StaticResource ClockDetail}"/>
+                        <TextBlock x:Name="LegionCaption" Style="{StaticResource ClockDetail}"/>
                     </StackPanel>
                 </Grid>
             </Border>

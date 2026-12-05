@@ -1,0 +1,36 @@
+# Sanctuaried Timer
+
+[English](README.md) · [Türkçe](README.tr.md)
+
+Diablo IV için topluluk yapımı Windows paneli. Oyun içinde Helltide, Dünya Bosu ve Legion sayaçlarını, veri bulunduğunda da ana oyundaki mevcut ve sıradaki Helltide bölgesini gösterir.
+
+## İndirme
+
+[GitHub Releases](https://github.com/ilker-binzet/Sanctuaried-Timer/releases) sayfasındaki **Windows x64 ZIP** dosyasını çıkarıp `SanctuaryTimers.exe` dosyasını çalıştırın. Paket .NET çalışma zamanını içerir.
+
+1. Diablo IV’ü pencereli tam ekran modunda açın. Oyun öndeyken panel görünür.
+2. **Ctrl + Shift + F8** tuşlarına basın veya bildirim alanı menüsünden **Paneli taşı** seçeneğini kullanın. Paneli sürükleyip bıraktığınızda konum kaydedilir ve fare tıklamaları tekrar oyuna geçer.
+3. Dil, tema, arka plan saydamlığı ve kompakt görünümü bildirim alanı menüsünden değiştirebilirsiniz. Varsayılan dil İngilizcedir. Türkçe için **Language → Türkçe** yolunu izleyin.
+
+## Veri ve doğruluk
+
+- Uygulama Helltides.com’un herkese açık [Helltide](https://helltides-7e530-r1.firebaseio.com/helltide.json), [Dünya Bosu](https://helltides-7e530-r1.firebaseio.com/world_boss.json) ve [Legion](https://helltides-7e530-r1.firebaseio.com/legion.json) JSON akışlarını ayrı ayrı okur. Başarılı akışlar dakikada bir güncellenir. Bir akış kesildiğinde diğerleri çalışmaya devam eder.
+- Sayaçlar UTC üzerinden hesaplanır. Uygulama yayımlanan başlangıç saatlerine öncelik verir. Akış ve önbellekte geleceğe ait saat yoksa Dünya Bosu ve Legion için doğrulanmış 210 ve 25 dakikalık döngüleri kullanır. Hesaplanan saatleri işaretler. Boss adını yalnızca gösterilen başlangıçla eşleştiğinde yazar.
+- Mevcut Helltide bölgesi, başlangıç saati eşleşen kaynak kaydından gelir. Sıradaki bölge için eşleşen kayıt varsa o kullanılır. Yoksa bölge **tahmin** etiketiyle gösterilir. Bitiş saati yayımlanmamışsa 55 dakika tahmin edilir. Etkinlik sona erdiğinde sayaç sonraki başlangıca geçer.
+- Helltide tahminleri ana oyun bölgelerini kapsar. Nahantu ve Skovos’un genişleme etkinlikleri ayrı bir takvim izler.
+
+[Helltides.com](https://helltides.com/) · [Topluluk rotasyon araştırması](https://github.com/RadMageIRL/d4-tracker/blob/main/data/rotations.json) · [Blizzard 3.3.0 notları](https://news.blizzard.com/en-us/article/24316980/diablo-iv-patch-notes)
+
+## Geliştirme ve katkı
+
+.NET 10 SDK kullanın. Windows paneli WPF ile yazılmıştır. Sayaç kodu ve doğrulama programı Linux ve macOS’ta da çalışabilir.
+
+```sh
+dotnet run --project Verification
+dotnet run --project Verification -- --live
+dotnet build Windows/SanctuaryTimers.csproj -c Release
+```
+
+Tekrarlanabilen hataları ve özellik önerilerini GitHub Issues üzerinden paylaşabilirsiniz. Sayaç uyuşmazlıklarında tarih, saat dilimi, oyun yaması, etkinlik, paneldeki bölge ve oyun haritasında görünen bilgiyi ekleyin. Bir değişiklik gönderirken ilgili doğrulama örneğini ve kullanıcıya görünen metnin iki dilini güncelleyin.
+
+[Windows sürüm iş akışı](.github/workflows/windows-release.yml) sürüm etiketleri için çalıştırılabilir dosyayı paketleyip ZIP’i GitHub Releases’e ekler.

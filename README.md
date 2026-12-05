@@ -1,28 +1,36 @@
-# Sanctuary Sayaçları
+# Sanctuaried Timer
 
-Diablo IV için Türkçe Windows x64 oyun üstü etkinlik paneli.
+[English](README.md) · [Türkçe](README.tr.md)
 
-1. `SanctuaryTimers.exe` dosyasını çalıştırın.
-2. Diablo IV'ü pencereli tam ekran modunda açın. Oyun öndeyken panel varsayılan olarak sağ altta görünür.
-3. Konumu değiştirmek için **Ctrl + Shift + F8** tuşlarına basın veya bildirim alanında **Paneli taşı** seçeneğini kullanın. Panelin herhangi bir yerinden sürükleyin. Bıraktığınızda konum kaydedilir ve fare tıklamaları yeniden oyuna geçer.
-4. Görev çubuğunun bildirim alanındaki menüden masaüstü görünümünü açabilir, konumu sıfırlayabilir, veriyi yenileyebilir veya uygulamadan çıkabilirsiniz.
+A community-built Windows overlay for Diablo IV. It keeps Helltide, World Boss, and Legion countdowns visible in-game and shows the current and next base-game Helltide regions when data is available.
 
-Bildirim alanındaki menüden **Kömür**, **Kor** veya **Gece** temasını seçebilirsiniz. **Arka plan** ayarı yalnızca panelin zemininin saydamlığını değiştirir. **Kompakt görünüm** paneli küçültür ve Helltide bölgelerini görünür tutar. Görünüm ayarları sonraki açılışta geri yüklenir.
+## Download
 
-## Sayaçlar ve Helltide bölgesi
+Download the **Windows x64 ZIP** from [GitHub Releases](https://github.com/ilker-binzet/Sanctuaried-Timer/releases), extract it, and run `SanctuaryTimers.exe`. The package includes the .NET runtime.
 
-- Dünya Bosu ve Legion başlangıç zamanları Helltides.com'un herkese açık takviminden alınır. Sayaçlar bilgisayarın UTC saatiyle yerel olarak ilerler. Takvim beş dakikada bir yenilenir. Hizmet geçici olarak yanıt vermezse son geçerli takvim kullanılır ve geçmiş kayıtlar geri sayımda gösterilmez.
-- Helltide'ın canlı bölgesi, Helltides.com sitesinin tarayıcıda kullandığı herkese açık akıştan dakikada bir okunur. Bölge adı, kaydın başlangıç saati ilgili Helltide ile eşleştiğinde kullanılır. Akış sonraki bölgeyi henüz yayımlamadıysa topluluk rotasyonu kullanılır. Bu adın yanında **tahmin** yazar.
-- Helltide sayacı akışta yayımlanan bitişi kullanır. Eşleşen bitiş kaydı yoksa 55 dakika tahmin edilir. Bitiş ile sonraki başlangıç arasında sayaç yeni etkinliği bekler.
-- Panel, 3.3.0 yamasındaki ana oyun Helltide'ını izler. Nahantu ve Skovos'un ayrı genişleme etkinlikleri bu sürümde gösterilmez.
+1. Open Diablo IV in windowed fullscreen mode. The overlay appears when the game is in the foreground.
+2. Press **Ctrl + Shift + F8** or choose **Move overlay** from the notification area menu. Drag the panel and release it to save its position and pass mouse clicks back to the game.
+3. Use the notification area menu to change the language, theme, background opacity, or compact layout. English is the default. Choose **Language → Türkçe** for Turkish.
 
-[Etkinlik takvimi](https://helltides.com/schedule) · [Canlı bölge akışı](https://helltides-7e530-r1.firebaseio.com/helltide.json) · [Topluluk rotasyonu](https://radmagelabs.com/d4/) · [Blizzard 3.3.0 yama notları](https://news.blizzard.com/en-us/article/24316980/diablo-iv-patch-notes)
+## Data and accuracy
 
-## Derleme
+- The app reads the public Helltides.com JSON feeds for [Helltide](https://helltides-7e530-r1.firebaseio.com/helltide.json), [World Boss](https://helltides-7e530-r1.firebaseio.com/world_boss.json), and [Legion](https://helltides-7e530-r1.firebaseio.com/legion.json) independently. Successful feeds refresh every minute. A feed failure leaves the other feeds available.
+- Countdown math uses UTC. The app prefers published start times. If a feed and its cache have no upcoming timestamp, it calculates World Boss and Legion starts using the verified 210-minute and 25-minute cycles. It labels calculated times and shows a boss name only when the name belongs to the displayed spawn.
+- The current Helltide region comes from a feed record with the same start time. The next region uses a matching record when available and otherwise carries a **forecast** label. When the end timestamp is unavailable, the app uses a 55-minute estimate and counts toward the next start after the event ends.
+- Helltide forecasts cover base-game regions. Nahantu and Skovos run on separate expansion timing.
 
-Geliştirme için .NET 10 SDK gerekir. Windows paketi kendi .NET çalışma zamanını içerir.
+[Helltides.com](https://helltides.com/) · [Community rotation research](https://github.com/RadMageIRL/d4-tracker/blob/main/data/rotations.json) · [Blizzard 3.3.0 notes](https://news.blizzard.com/en-us/article/24316980/diablo-iv-patch-notes)
+
+## Develop and contribute
+
+Use the .NET 10 SDK. The Windows overlay uses WPF. The event logic and verification program can also run on Linux or macOS.
 
 ```sh
-dotnet publish Windows/SanctuaryTimers.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+dotnet run --project Verification
 dotnet run --project Verification -- --live
+dotnet build Windows/SanctuaryTimers.csproj -c Release
 ```
+
+Open an issue for a reproducible bug or a feature request. For timer discrepancies, include the time and time zone, game patch, event, displayed region, and what the in-game map showed. A focused pull request with a verification case is welcome. Update [README.tr.md](README.tr.md) and the Turkish resource file when changing user-facing behavior or text.
+
+The [Windows release workflow](.github/workflows/windows-release.yml) builds and attaches a self-contained ZIP to GitHub Releases for version tags.
