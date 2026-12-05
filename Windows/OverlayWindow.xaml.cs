@@ -70,10 +70,10 @@ public partial class OverlayWindow : Window
         appearance = Read<Appearance>("appearance.json") ?? appearance;
         if (!Enum.IsDefined(appearance.Theme))
             appearance = appearance with { Theme = Appearance.Default.Theme };
-        if (appearance.Background is not (85 or 94 or 100))
+        if (appearance.Background is < 30 or > 100)
             appearance = appearance with { Background = Appearance.Default.Background };
         if (!Enum.IsDefined(appearance.Layout))
-            appearance = appearance with { Layout = OverlayLayout.Classic };
+            appearance = appearance with { Layout = OverlayLayout.Obsidian };
         if (appearance.Density is null && appearance.Theme == OverlayTheme.Charcoal)
             appearance = appearance with { Theme = OverlayTheme.LayoutDefault };
         if (!appearance.Density.HasValue || !Enum.IsDefined(appearance.Density.Value))
@@ -170,7 +170,9 @@ public partial class OverlayWindow : Window
             item.Text = T(key);
         foreach (var key in new[] { "AppTitle", "MoveHint", "NextPrefix", "WorldBoss", "Legion", "SpawnsIn", "StartsIn", "ShowPanel",
             "Settings", "Done", "Layout", "Density", "Theme", "Background", "Scale", "DecreaseScale",
-            "IncreaseScale", "ResetPosition" })
+            "IncreaseScale", "ResetPosition", "StandardDensity", "AppearanceHeading", "WindowHeading", "Standard",
+            "Compact", "Minimal", "Obsidian", "Classic", "LayoutDefault", "Charcoal", "Hellfire",
+            "OpacityHelp", "LayoutHelp", "ScaleHelp", "ThemeHelp" })
             Resources[key] = T(key);
         Title = tray.Text = T("AppTitle");
         ApplyAppearance();
@@ -189,81 +191,11 @@ public partial class OverlayWindow : Window
         FollowGame();
     }
 
-    private void ApplyAppearance()
-    {
-        var palette = OverlayPalette.For(appearance.Theme, appearance.Layout);
-        var alpha = (byte)Math.Round(255 * appearance.Background / 100.0);
-        Resources["PanelSurface"] = Brush(palette.Surface, alpha);
-        Resources["PanelText"] = Brush(palette.Text);
-        Resources["PanelMuted"] = Brush(palette.Muted);
-        Resources["PanelEdge"] = Brush(palette.Edge);
-        Resources["PanelAccent"] = Brush(palette.Accent);
-        Resources["PanelHeaderSurface"] = Brush(palette.Raised, 175);
-        Resources["IconSurface"] = Brush(palette.Accent, 29);
-        Resources["PanelCard"] = Brush(palette.Raised, 200);
-        Resources["HintHalo"] = Brush(palette.Accent, 18);
-        Resources["HintGlow"] = Brush(palette.Accent, 36);
-        Resources["HintSurface"] = Brush(palette.Surface);
-
-        var density = appearance.Density ?? OverlayDensity.Standard;
-        var (width, title, detail, clock, clockWidth, paddingX, paddingY, iconSize) = density switch
-        {
-            OverlayDensity.Minimal => (252, 11.0, 10.0, 16.0, 64, 6, 2, 20.0),
-            OverlayDensity.Compact => (310, 12.0, 11.0, 19.0, 77, 9, 5, 25.0),
-            _ => (340, 14.0, 12.0, 23.0, 94, 11, 7, 29.0)
-        };
-        Resources["PanelTitleSize"] = title;
-        Resources["PanelDetailSize"] = detail;
-        Resources["PanelClockSize"] = clock;
-        Resources["PanelClockWidth"] = new GridLength(clockWidth);
-        Resources["EventIconSize"] = iconSize;
-        PanelFrame.Width = width;
-        PanelScale.ScaleX = PanelScale.ScaleY = appearance.Scale / 100.0;
-        PanelHeader.MinHeight = density == OverlayDensity.Standard ? 36 : 27;
-        PanelHeader.Visibility = density == OverlayDensity.Minimal ? Visibility.Collapsed : Visibility.Visible;
-        var cards = appearance.Layout == OverlayLayout.Eggplant;
-        var inset = density == OverlayDensity.Minimal ? 3 : 6;
-        var space = density == OverlayDensity.Minimal ? 1 : 3;
-        foreach (var row in new[] { HelltideRow, BossRow, LegionRow })
-        {
-            row.Padding = new Thickness(paddingX, paddingY, paddingX, paddingY);
-            row.Margin = cards ? new Thickness(inset, space, inset, space) : default;
-            row.BorderThickness = cards ? new Thickness(1) : new Thickness(0, 0, 0, row == LegionRow ? 0 : 1);
-            row.CornerRadius = new CornerRadius(cards ? 5 : 0);
-            row.Background = cards ? (Media.Brush)Resources["PanelCard"] : Media.Brushes.Transparent;
-        }
-        LayoutOption.Content = T(appearance.Layout.ToString());
-        DensityOption.Content = T(density.ToString());
-        ThemeOption.Content = T(appearance.Theme.ToString());
-        BackgroundOption.Content = $"{appearance.Background}%";
-        ScaleValue.Text = $"{appearance.Scale}%";
-        DecreaseScaleButton.IsEnabled = appearance.Scale > 70;
-        IncreaseScaleButton.IsEnabled = appearance.Scale < 125;
-    }
-
-    private void CycleLayout(object sender, RoutedEventArgs e) =>
-        UpdateAppearance(appearance with { Layout = Next(appearance.Layout) });
-
-    private void CycleDensity(object sender, RoutedEventArgs e) =>
-        UpdateAppearance(appearance with { Density = Next(appearance.Density ?? OverlayDensity.Standard) });
-
-    private void CycleTheme(object sender, RoutedEventArgs e) =>
-        UpdateAppearance(appearance with { Theme = Next(appearance.Theme) });
-
-    private void CycleBackground(object sender, RoutedEventArgs e) =>
-        UpdateAppearance(appearance with { Background = appearance.Background switch { 85 => 94, 94 => 100, _ => 85 } });
-
     private void DecreaseScale(object sender, RoutedEventArgs e) =>
         UpdateAppearance(appearance with { Scale = Math.Max(70, appearance.Scale - 5) });
 
     private void IncreaseScale(object sender, RoutedEventArgs e) =>
         UpdateAppearance(appearance with { Scale = Math.Min(125, appearance.Scale + 5) });
-
-    private static TEnum Next<TEnum>(TEnum current) where TEnum : struct, Enum
-    {
-        var values = Enum.GetValues<TEnum>();
-        return values[(Array.IndexOf(values, current) + 1) % values.Length];
-    }
 
     private void ResetPosition(object sender, RoutedEventArgs e)
     {
@@ -365,6 +297,7 @@ public partial class OverlayWindow : Window
         try
         {
             await feed.Update(lifetime.Token);
+            feed.Succeeded = true;
             feed.Failed = false;
         }
         catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or IOException
@@ -419,6 +352,8 @@ public partial class OverlayWindow : Window
             DrawEventDetails(now);
         lastDraw = now;
         SetText(HelltideTime, EventClock.Countdown(displayedHelltide.CountdownTarget, now));
+        if (ProgressTrack.Visibility == Visibility.Visible)
+            ProgressFill.ScaleX = Math.Clamp((displayedHelltide.End - now) / (displayedHelltide.End - displayedHelltide.Start), 0, 1);
         SetText(BossTime, EventClock.Countdown(displayedBoss.Start, now));
         SetText(LegionTime, EventClock.Countdown(displayedLegion.Start, now));
     }
@@ -442,16 +377,31 @@ public partial class OverlayWindow : Window
         var upcoming = EventClock.RegionAt(helltide.NextStart, regionObservations, allowForecast: true).Name;
         LiveBadge.Visibility = helltide.IsActive && (helltide.EndReported || current is not null)
             ? Visibility.Visible : Visibility.Collapsed;
-        SetText(HelltideTitle, T(helltide.IsActive && current is not null ? "HelltideIn" : "Helltide"));
-        SetOptionalText(HelltideRegion, helltide.IsActive ? current : null);
-        var nextHelltideTime = LocalTime(helltide.NextStart);
-        NextHelltideValue.Text = upcoming ?? nextHelltideTime;
-        NextHelltideStart.Text = upcoming is null ? string.Empty : $" · {nextHelltideTime}";
+        var standard = Density == OverlayDensity.Standard;
+        var minimal = Density == OverlayDensity.Minimal;
+        var region = helltide.IsActive ? current : null;
+        var title = minimal ? region ?? T("Helltide")
+            : !standard && region != null ? $"Helltide · {region}"
+            : T(ClassicRows && standard ? "HelltideIn" : "Helltide");
+        SetText(HelltideTitle, title);
+        SetOptionalText(HelltideRegion, standard ? region : null);
+        var nextTime = LocalTime(helltide.NextStart);
+        var forecast = T("NextPrefix") + (upcoming is null ? nextTime : $"{upcoming} · {nextTime}");
+        var closes = helltide.IsActive && helltide.EndReported
+            ? string.Format(T("ClosesAt"), LocalTime(helltide.End)) : null;
+        SetText(Forecast, ClassicRows && standard && closes != null ? $"{forecast} · {closes}" : forecast);
+        SetOptionalText(HelltideCaption, minimal || (ClassicRows && standard) ? null : standard ? closes
+            : helltide.EndReported && helltide.IsActive ? LocalTime(helltide.End) : null);
         SetText(HelltideCountdownLabel, T(helltide.IsActive ? "EndsIn" : "StartsIn"));
-        SetOptionalText(HelltideCaption, helltide.IsActive && helltide.EndReported
-            ? string.Format(T("ClosesAt"), LocalTime(helltide.End)) : null);
-        SetOptionalText(BossDetail, boss.Name is { } name && boss.Region is { } region && appearance.Density != OverlayDensity.Minimal
-            ? $"{region} · {name}" : boss.Region ?? boss.Name);
+        ProgressTrack.Visibility = VisibleIf(Featured && helltide.IsActive);
+        FeedDot.Visibility = VisibleIf(Featured && feeds.All(feed => feed.Succeeded && !feed.Failed));
+        SetText(BossTitle, minimal ? boss.Region ?? boss.Name ?? T("WorldBoss") : (standard ? T("NextPrefix") : "") + T("WorldBoss"));
+        SetOptionalText(BossDetail, minimal ? null : boss.Name != null && boss.Region != null
+            ? $"{boss.Region} · {boss.Name}" : boss.Region ?? boss.Name);
+        SetText(LegionTitle, (standard ? T("NextPrefix") : "") + T("Legion"));
+        SetOptionalText(LegionDetail, minimal ? null : T(standard ? "LegionCycle" : "LegionCycleShort"));
+        SetText(BossCountdownLabel, T("SpawnsIn"));
+        SetText(LegionCountdownLabel, T("StartsIn"));
         SetText(BossCaption, LocalTime(boss.Start));
         SetText(LegionCaption, LocalTime(gathering.Start));
         QueueFollow(DispatcherPriority.Background);
@@ -635,7 +585,12 @@ public partial class OverlayWindow : Window
     {
         LaunchKey.Text = panelShortcut?.Replace("+", " + ") ?? string.Empty;
         PanelShortcut.Text = settingsShortcut is null
-            ? T("SettingsInTray") : string.Format(T("SettingsShortcut"), settingsShortcut);
+            ? T("SettingsInTray") : Density == OverlayDensity.Compact ? settingsShortcut.Split('+')[^1]
+            : ThemeHeader ? settingsShortcut : string.Format(T("SettingsShortcut"), settingsShortcut);
+        ShortcutFrame.ToolTip = settingsShortcut;
+        CloseShortcut.Text = settingsShortcut ?? string.Empty;
+        FooterShortcut.Text = SettingsFooterShortcut.Text = panelShortcut == null ? string.Empty
+            : $"{panelShortcut} · {T("ShowHide")}";
     }
 
     private void StartDrag(object sender, MouseButtonEventArgs e)
@@ -742,9 +697,9 @@ public partial class OverlayWindow : Window
     }
 
     private sealed record Appearance(OverlayTheme Theme, int Background, bool Compact = false, bool Turkish = false,
-        OverlayLayout Layout = OverlayLayout.Classic, OverlayDensity? Density = null, int Scale = 100)
+        OverlayLayout Layout = OverlayLayout.Obsidian, OverlayDensity? Density = null, int Scale = 100)
     {
-        internal static Appearance Default { get; } = new(OverlayTheme.LayoutDefault, 94);
+        internal static Appearance Default { get; } = new(OverlayTheme.LayoutDefault, 85);
     }
 
     private sealed record LegacySchedule(LegacyStart[]? WorldBoss, LegacyStart[]? Legion);
@@ -755,6 +710,7 @@ public partial class OverlayWindow : Window
         internal Func<CancellationToken, Task> Update { get; } = update;
         internal DateTimeOffset NextPoll { get; set; }
         internal bool Busy { get; set; }
+        internal bool Succeeded { get; set; }
         internal bool Failed { get; set; }
     }
 }

@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="AppTitle" xml:space="preserve"><value>Sanctuaried Timer</value></data>
   <data name="ResetPosition" xml:space="preserve"><value>Reset position</value></data>
-  <data name="Theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="Theme" xml:space="preserve"><value>Color theme</value></data>
   <data name="Charcoal" xml:space="preserve"><value>Charcoal</value></data>
   <data name="Ember" xml:space="preserve"><value>Ember</value></data>
   <data name="Night" xml:space="preserve"><value>Night</value></data>
@@ -15,18 +15,18 @@
   <data name="Refresh" xml:space="preserve"><value>Refresh feeds</value></data>
   <data name="Exit" xml:space="preserve"><value>Exit</value></data>
   <data name="Helltide" xml:space="preserve"><value>Helltide</value></data>
-  <data name="HelltideIn" xml:space="preserve"><value>Helltide In</value></data>
+  <data name="HelltideIn" xml:space="preserve"><value>Helltide region</value></data>
   <data name="NextPrefix" xml:space="preserve"><value>Next </value></data>
   <data name="WorldBoss" xml:space="preserve"><value>World Boss</value></data>
   <data name="Legion" xml:space="preserve"><value>Legion</value></data>
   <data name="EndsIn" xml:space="preserve"><value>Ends In</value></data>
   <data name="SpawnsIn" xml:space="preserve"><value>Spawns In</value></data>
   <data name="StartsIn" xml:space="preserve"><value>Starts In</value></data>
-  <data name="ClosesAt" xml:space="preserve"><value>Closes at {0}</value></data>
-  <data name="MoveHint" xml:space="preserve"><value>Drag to move</value></data>
+  <data name="ClosesAt" xml:space="preserve"><value>Closes {0}</value></data>
+  <data name="MoveHint" xml:space="preserve"><value>Drag</value></data>
   <data name="QueueSettings" xml:space="preserve"><value>Settings on next game focus</value></data>
   <data name="Settings" xml:space="preserve"><value>Settings</value></data>
-  <data name="Done" xml:space="preserve"><value>Done</value></data>
+  <data name="Done" xml:space="preserve"><value>Close</value></data>
   <data name="Layout" xml:space="preserve"><value>Layout</value></data>
   <data name="Density" xml:space="preserve"><value>Density</value></data>
   <data name="Scale" xml:space="preserve"><value>Scale</value></data>
@@ -43,4 +43,19 @@
   <data name="DecreaseScale" xml:space="preserve"><value>Decrease overlay scale</value></data>
   <data name="IncreaseScale" xml:space="preserve"><value>Increase overlay scale</value></data>
   <data name="AlreadyRunning" xml:space="preserve"><value>The overlay is already running. Use the in-game shortcuts or the notification area icon.</value></data>
+  <data name="AppearanceHeading" xml:space="preserve"><value>APPEARANCE AND LAYOUT</value></data>
+  <data name="WindowHeading" xml:space="preserve"><value>WINDOW AND READABILITY</value></data>
+  <data name="Obsidian" xml:space="preserve"><value>Obsidian</value></data>
+  <data name="Hellfire" xml:space="preserve"><value>Hellfire</value></data>
+  <data name="StandardDensity" xml:space="preserve"><value>Standard density</value></data>
+  <data name="ShowHide" xml:space="preserve"><value>Show or hide</value></data>
+  <data name="StandardHelp" xml:space="preserve"><value>Shows live Helltide progress, the next region, and all event times.</value></data>
+  <data name="CompactHelp" xml:space="preserve"><value>Condensed event rows fit in the corner of the screen.</value></data>
+  <data name="MinimalHelp" xml:space="preserve"><value>Shows only the event emblem, region and countdown.</value></data>
+  <data name="ThemeHelp" xml:space="preserve"><value>Panel color palette</value></data>
+  <data name="LayoutHelp" xml:space="preserve"><value>Card layout and icon style</value></data>
+  <data name="OpacityHelp" xml:space="preserve"><value>Game visibility</value></data>
+  <data name="ScaleHelp" xml:space="preserve"><value>Panel size (70% – 125%)</value></data>
+  <data name="LegionCycle" xml:space="preserve"><value>Base-game cycle · 25m</value></data>
+  <data name="LegionCycleShort" xml:space="preserve"><value>Base-game · 25m</value></data>
 </root>
