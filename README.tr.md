@@ -1,20 +1,37 @@
-# Sanctuaried Timer
+<img align="right" src="Windows/Assets/SanctuariedTimer.png" width="72" height="72" alt="Sanctuaried Timer uygulama simgesi">
 
-<img src="Windows/Assets/SanctuariedTimer.png" width="64" height="64" alt="Sanctuaried Timer uygulama simgesi">
+# Sanctuaried Timer
 
 [English](README.md) · [Türkçe](README.tr.md)
 
 Diablo IV için topluluk yapımı Windows paneli. Oyun içinde Helltide, Dünya Bosu ve Legion sayaçlarını, veri bulunduğunda da ana oyundaki mevcut ve sıradaki Helltide bölgesini gösterir.
 
-## İndirme
+<p>
+  <a href="https://github.com/ilker-binzet/Sanctuaried-Timer/releases/latest"><img src="docs/readme/badge-windows.png" height="26" alt="En güncel Windows x64 ZIP paketini indir"></a>
+  <a href="#panel-önizlemesi"><img src="docs/readme/badge-overlay-tr.png" height="26" alt="Diablo IV panelini gör"></a>
+  <a href="#geliştirme-ve-katkı"><img src="docs/readme/badge-dotnet.png" height="26" alt=".NET 10 ve WPF ile kaynak koddan derle"></a>
+</p>
 
-[GitHub Releases](https://github.com/ilker-binzet/Sanctuaried-Timer/releases) sayfasındaki **Windows x64 ZIP** dosyasını çıkarıp `SanctuaryTimers.exe` dosyasını çalıştırın. Paket .NET çalışma zamanını içerir.
+## Panel önizlemesi
 
-1. Diablo IV’ü pencereli tam ekran modunda açın. `Diablo IV.exe` ilk kez öne geldiğinde kısa bir kısayol ipucu görünür. Başka bir pencereye geçince panel gizlenir.
-2. **Ctrl + Shift + F8** ile sayaçları açıp kapatın. **Ctrl + Shift + F9** ile oyun içi ayarları açın. Paneli taşımak ve konumunu kaydetmek için ayar başlığından sürükleyin. Kısayollar kullanımda olduğunda uygulama **Ctrl + Alt + F8/F9** tuşlarını dener. Bildirim alanından **Oyun öne gelince ayarları aç** seçeneğini seçip oyuna da dönebilirsiniz.
-3. Panel ayarlarından **Klasik** veya **Patlıcan / Eggplant** düzenini ve **Standart**, **Kompakt** veya **Minimal** yoğunluğu seçin. Ölçeği **%70 ile %125** arasında ayarlayabilir, renk temasını ve arka plan saydamlığını değiştirebilirsiniz. **Düzene göre** renk teması seçili düzenin renklerini kullanır.
+![Patlıcan panelinde Kehjistan’daki Helltide, sıradaki bölge Hawezar tahmini, Dünya Bosu ve Legion sayaçları](docs/readme/overlay-tr.png)
 
-Varsayılan dil İngilizcedir. Türkçe için bildirim alanı menüsünde **Language → Türkçe** yolunu izleyin.
+*Örnek etkinlik verileriyle Patlıcan / Eggplant düzeni ve Standart yoğunluk.*
+
+## Hızlı başlangıç
+
+1. [En güncel Windows x64 ZIP paketini](https://github.com/ilker-binzet/Sanctuaried-Timer/releases/latest) indirip çıkarın ve `SanctuaryTimers.exe` dosyasını çalıştırın. Paket .NET çalışma zamanını içerir.
+2. Diablo IV’ü pencereli tam ekran modunda açın. `Diablo IV.exe` ilk kez öne geldiğinde kısa bir kısayol ipucu görünür. Başka bir pencereye geçince panel gizlenir.
+
+| İşlem | Kontrol |
+| --- | --- |
+| Sayaçları aç veya kapat | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F8</kbd> |
+| Oyun içi ayarları aç | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F9</kbd> |
+| Paneli taşı | Ayar başlığından sürükleyin. Konum otomatik kaydedilir. |
+
+Bir kısayol kullanımda olduğunda uygulama **Ctrl + Alt + F8/F9** tuşlarını dener. Bildirim alanından **Oyun öne gelince ayarları aç** seçeneğini seçip oyuna da dönebilirsiniz. Varsayılan dil İngilizcedir. Türkçe için aynı menüde **Language → Türkçe** yolunu izleyin.
+
+Panel ayarlarından **Klasik** veya **Patlıcan / Eggplant** düzenini ve **Standart**, **Kompakt** veya **Minimal** yoğunluğu seçin. Ölçeği **%70 ile %125** arasında ayarlayın. Arka plan saydamlığını ve renk temasını seçin. **Düzene göre** seçeneği, düzenin kendi renklerini kullanır.
 
 ## Veri ve doğruluk
 

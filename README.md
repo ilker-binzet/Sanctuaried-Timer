@@ -1,20 +1,37 @@
-# Sanctuaried Timer
+<img align="right" src="Windows/Assets/SanctuariedTimer.png" width="72" height="72" alt="Sanctuaried Timer app icon">
 
-<img src="Windows/Assets/SanctuariedTimer.png" width="64" height="64" alt="Sanctuaried Timer app icon">
+# Sanctuaried Timer
 
 [English](README.md) · [Türkçe](README.tr.md)
 
 A community-built Windows overlay for Diablo IV. It keeps Helltide, World Boss, and Legion countdowns visible in-game and shows the current and next base-game Helltide regions when data is available.
 
-## Download
+<p>
+  <a href="https://github.com/ilker-binzet/Sanctuaried-Timer/releases/latest"><img src="docs/readme/badge-windows.png" height="26" alt="Download the latest Windows x64 ZIP"></a>
+  <a href="#overlay-preview"><img src="docs/readme/badge-overlay-en.png" height="26" alt="View the Diablo IV overlay"></a>
+  <a href="#develop-and-contribute"><img src="docs/readme/badge-dotnet.png" height="26" alt="Build from source with .NET 10 and WPF"></a>
+</p>
 
-Download the **Windows x64 ZIP** from [GitHub Releases](https://github.com/ilker-binzet/Sanctuaried-Timer/releases), extract it, and run `SanctuaryTimers.exe`. The package includes the .NET runtime.
+## Overlay preview
 
-1. Open Diablo IV in windowed fullscreen mode. A brief shortcut hint appears when `Diablo IV.exe` first comes to the foreground. The overlay hides when you switch away from the game.
-2. Press **Ctrl + Shift + F8** to show or hide the timers. Press **Ctrl + Shift + F9** to open the in-game settings. Drag the settings header to move the overlay and save its position. If the shortcuts are reserved, the app tries **Ctrl + Alt + F8/F9**. You can also use **Settings on next game focus** in the notification area and return to the game.
-3. In the overlay settings, choose the **Classic** or **Patlıcan / Eggplant** layout and the **Standard**, **Compact**, or **Minimal** density. Set the scale from **70% to 125%**, then choose the color theme and background opacity. The **From layout** theme uses the layout’s own palette.
+![Eggplant overlay with Helltide in Kehjistan, a forecast for Hawezar, and World Boss and Legion countdowns](docs/readme/overlay-en.png)
 
-English is the default. Choose **Language → Türkçe** in the notification area menu for Turkish.
+*Patlıcan / Eggplant layout at Standard density, shown with sample event data.*
+
+## Quick start
+
+1. Get the [latest Windows x64 ZIP](https://github.com/ilker-binzet/Sanctuaried-Timer/releases/latest), extract it, and run `SanctuaryTimers.exe`. The package includes the .NET runtime.
+2. Open Diablo IV in windowed fullscreen mode. A brief shortcut hint appears when `Diablo IV.exe` first comes to the foreground. The overlay hides when you switch away from the game.
+
+| Action | Control |
+| --- | --- |
+| Show or hide the timers | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F8</kbd> |
+| Open in-game settings | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F9</kbd> |
+| Move the overlay | Drag the settings header. The position is saved automatically. |
+
+If a shortcut is taken, the app tries **Ctrl + Alt + F8/F9**. You can also choose **Settings on next game focus** from the notification area and return to Diablo IV. English is the default. Choose **Language → Türkçe** in the same menu for Turkish.
+
+In the overlay settings, choose **Classic** or **Patlıcan / Eggplant** and **Standard**, **Compact**, or **Minimal** density. Adjust scale from **70% to 125%** and set the background opacity and color theme. **From layout** selects the layout’s own palette.
 
 ## Data and accuracy
 

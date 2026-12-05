@@ -59,6 +59,11 @@ jobs:
           Copy-Item (Join-Path $publish 'SanctuaryTimers.exe') $package
           Copy-Item README.md $package
           if (Test-Path README.tr.md) { Copy-Item README.tr.md $package }
+          if (Test-Path docs/readme) {
+            $docs = Join-Path $package 'docs'
+            New-Item -ItemType Directory -Path $docs -Force | Out-Null
+            Copy-Item docs/readme -Destination $docs -Recurse
+          }
           if (Test-Path Windows/Assets/SanctuariedTimer.ico) {
             $assets = Join-Path $package 'Windows/Assets'
             New-Item -ItemType Directory -Path $assets -Force | Out-Null
