@@ -13,6 +13,7 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Threading;
 using Forms = System.Windows.Forms;
+using Media = System.Windows.Media;
 
 namespace SanctuaryTimers;
 
@@ -30,16 +31,20 @@ public partial class OverlayWindow : Window
     private nint hwnd;
     private nint lastForeground;
     private nint lastGame;
+    private nint restoreFocus;
+    private System.Drawing.Point dragOffset;
     private DateTimeOffset lastDraw;
     private DateTimeOffset refreshScheduleAt;
     private DateTimeOffset refreshRegionAt;
     private EventSchedule? schedule;
-    private Position offsets = new(21, 36);
+    private Position offsets = Position.Default;
+    private Appearance appearance = Appearance.Default;
     private bool scheduleFailed;
     private bool gettingSchedule;
     private bool gettingRegion;
     private bool editing;
     private bool dragging;
+    private bool moveWithinGame;
     private bool desktop;
     private bool editShortcut;
 
@@ -47,6 +52,12 @@ public partial class OverlayWindow : Window
     {
         InitializeComponent();
         offsets = Read<Position>("position.json") ?? offsets;
+        appearance = Read<Appearance>("appearance.json") ?? appearance;
+        if (!Enum.IsDefined(appearance.Theme))
+            appearance = appearance with { Theme = Appearance.Default.Theme };
+        if (appearance.Background is not (85 or 94 or 100))
+            appearance = appearance with { Background = Appearance.Default.Background };
+        ApplyAppearance();
         schedule = Read<EventSchedule>("schedule.json");
         if (Read<ScheduledEvent[]>("regions.json") is { } cachedRegions)
             regionObservations.AddRange(cachedRegions);
@@ -58,15 +69,30 @@ public partial class OverlayWindow : Window
             desktopItem!.Checked = desktop;
             FollowGame();
         });
-        editItem = new Forms.ToolStripMenuItem("Panelin kilidini aç", null, (_, _) => ToggleEdit());
+        editItem = new Forms.ToolStripMenuItem("Paneli taşı", null, (_, _) => SetEditing(!editing));
         menu.Items.Add(desktopItem);
         menu.Items.Add(editItem);
         menu.Items.Add("Konumu sıfırla", null, (_, _) =>
         {
-            offsets = new Position(21, 36);
+            offsets = Position.Default with { Display = offsets.Display };
             Save("position.json", offsets);
             FollowGame();
         });
+        menu.Items.Add(new Forms.ToolStripSeparator());
+        menu.Items.Add(AppearanceMenu("Tema",
+            [("Kömür", OverlayTheme.Charcoal), ("Kor", OverlayTheme.Ember), ("Gece", OverlayTheme.Night)],
+            () => appearance.Theme, theme => UpdateAppearance(appearance with { Theme = theme })));
+        menu.Items.Add(AppearanceMenu("Arka plan",
+            [("%85", 85), ("%94", 94), ("%100", 100)],
+            () => appearance.Background, alpha => UpdateAppearance(appearance with { Background = alpha })));
+        var compactItem = new Forms.ToolStripMenuItem("Kompakt görünüm")
+        {
+            CheckOnClick = true,
+            Checked = appearance.Compact
+        };
+        compactItem.CheckedChanged += (_, _) => UpdateAppearance(appearance with { Compact = compactItem.Checked });
+        menu.Items.Add(compactItem);
+        menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("Veriyi yenile", null, (_, _) =>
         {
             refreshScheduleAt = refreshRegionAt = DateTimeOffset.MinValue;
@@ -90,6 +116,57 @@ public partial class OverlayWindow : Window
 
         Loaded += OnLoaded;
         ticker.Tick += (_, _) => Tick();
+    }
+
+    private static Forms.ToolStripMenuItem AppearanceMenu<T>(string title, (string Name, T Value)[] options,
+        Func<T> current, Action<T> change)
+    {
+        var menu = new Forms.ToolStripMenuItem(title);
+        foreach (var (name, value) in options)
+        {
+            var item = new Forms.ToolStripMenuItem(name, null, (_, _) => change(value));
+            menu.DropDownOpening += (_, _) => item.Checked = EqualityComparer<T>.Default.Equals(current(), value);
+            menu.DropDownItems.Add(item);
+        }
+        return menu;
+    }
+
+    private void UpdateAppearance(Appearance value)
+    {
+        appearance = value;
+        ApplyAppearance();
+        Save("appearance.json", value);
+        FollowGame();
+    }
+
+    private void ApplyAppearance()
+    {
+        var palette = OverlayPalette.For(appearance.Theme);
+        Resources["PanelSurface"] = Brush(palette.Surface, (byte)Math.Round(255 * appearance.Background / 100.0));
+        Resources["PanelText"] = Brush(palette.Text);
+        Resources["PanelMuted"] = Brush(palette.Muted);
+        Resources["PanelEdge"] = Brush(palette.Edge);
+        Resources["PanelAccent"] = Brush(palette.Accent);
+
+        var compact = appearance.Compact;
+        Width = compact ? 322 : 340;
+        HeaderRow.Height = new GridLength(compact ? 34 : 40);
+        HelltideRow.Height = new GridLength(compact ? 63 : 72);
+        BossRow.Height = new GridLength(compact ? 42 : 49);
+        LegionRow.Height = new GridLength(compact ? 34 : 42);
+        SourceRow.Height = new GridLength(compact ? 26 : 29);
+        Height = compact ? 201 : 234;
+        var caption = compact ? Visibility.Collapsed : Visibility.Visible;
+        HelltideCaption.Visibility = BossCaption.Visibility = LegionCaption.Visibility = caption;
+    }
+
+    private static Media.SolidColorBrush Brush(string hex, byte alpha = 255)
+    {
+        var color = (Media.Color)Media.ColorConverter.ConvertFromString(hex);
+        color.A = alpha;
+        var brush = new Media.SolidColorBrush(color);
+        brush.Freeze();
+        return brush;
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
@@ -174,14 +251,11 @@ public partial class OverlayWindow : Window
         BossTime.Text = boss is null ? "—" : EventClock.Countdown(boss.Start, now);
         BossDetail.Text = boss?.Boss ?? (boss is null ? "Takvim bekleniyor" : "Sonraki etkinlik");
         LegionTime.Text = legion is null ? "—" : EventClock.Countdown(legion.Start, now);
-        LegionDetail.Text = legion is null ? "Takvim bekleniyor" : "Sonraki etkinlik";
-        Status.Text = editing ? "Taşımak için başlığı sürükleyin" :
+        Status.Text = editing ? "Bıraktığınızda panel kilitlenir" :
             schedule is null ? (scheduleFailed ? "Takvim alınamadı" : "Takvim yükleniyor") :
             !schedule.Covers(now) ? "Takvim güncellenemedi" :
             scheduleFailed ? "Son alınan takvim" : $"Helltides.com · {schedule.FetchedAt.ToLocalTime():HH:mm}";
-        LockLabel.Text = editing ? "Taşıma açık" : "Kilitli";
-        Shortcut.Text = editShortcut ? "CTRL + SHIFT + F8" : "Görev çubuğu menüsü";
-        Shortcut.ToolTip = "Paneli taşıma veya fare tıklamalarına kapatma";
+        DragHint.Visibility = editing ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void FollowGame()
@@ -210,10 +284,12 @@ public partial class OverlayWindow : Window
             Show();
             NativeWindow.ClickThrough(hwnd, !editing);
         }
-        NativeWindow.GetWindowRect(hwnd, out var window);
+        if (!NativeWindow.GetWindowRect(hwnd, out var window))
+            return;
         var width = window.Right - window.Left;
         var height = window.Bottom - window.Top;
-        var bounds = GetAnchorBounds(inGame || editing);
+        var bounds = (inGame || editing && moveWithinGame) && TryGameBounds(out var game)
+            ? game : DesktopBounds(DesktopScreen());
         var x = Clamp(bounds.Right - width - offsets.Right, bounds.Left, bounds.Right - width);
         var y = Clamp(bounds.Bottom - height - offsets.Bottom, bounds.Top, bounds.Bottom - height);
         if (window.Left != x || window.Top != y)
@@ -221,51 +297,102 @@ public partial class OverlayWindow : Window
         Opacity = 1;
     }
 
-    private NativeWindow.Rect GetAnchorBounds(bool useGame)
+    private bool TryGameBounds(out NativeWindow.Rect bounds)
     {
-        if (useGame && lastGame != 0)
-        {
-            var bounds = NativeWindow.ClientBounds(lastGame);
-            if (bounds.Right > bounds.Left && bounds.Bottom > bounds.Top && bounds.Left > -32000 && bounds.Top > -32000)
-                return bounds;
-        }
-        var screen = Forms.Screen.FromHandle(hwnd).WorkingArea;
-        return new NativeWindow.Rect(screen.Left, screen.Top, screen.Right, screen.Bottom);
+        bounds = lastGame == 0 ? default : NativeWindow.ClientBounds(lastGame);
+        return bounds.Right > bounds.Left && bounds.Bottom > bounds.Top && bounds.Left > -32000 && bounds.Top > -32000;
+    }
+
+    private Forms.Screen DesktopScreen() =>
+        Forms.Screen.AllScreens.FirstOrDefault(screen => screen.DeviceName == offsets.Display)
+        ?? Forms.Screen.FromHandle(hwnd);
+
+    private static NativeWindow.Rect DesktopBounds(Forms.Screen display)
+    {
+        var area = display.WorkingArea;
+        return new NativeWindow.Rect(area.Left, area.Top, area.Right, area.Bottom);
     }
 
     private static int Clamp(int value, int min, int max) => Math.Clamp(value, min, Math.Max(min, max));
 
-    private void ToggleEdit()
+    private void SetEditing(bool enabled)
     {
-        editing = !editing;
+        if (enabled)
+        {
+            restoreFocus = NativeWindow.GetForegroundWindow();
+            moveWithinGame = (!desktop || restoreFocus == lastGame) && TryGameBounds(out _);
+        }
+
+        editing = enabled;
+        if (!enabled && dragging)
+        {
+            dragging = false;
+            ReleaseMouseCapture();
+        }
         NativeWindow.ClickThrough(hwnd, !editing);
-        editItem.Text = editing ? "Paneli kilitle" : "Panelin kilidini aç";
+        Cursor = editing ? Cursors.SizeAll : null;
+        editItem.Text = editing ? "Taşımayı bitir" : "Paneli taşı";
+        if (!enabled && restoreFocus != 0 && NativeWindow.GetForegroundWindow() == hwnd)
+            NativeWindow.SetForegroundWindow(restoreFocus);
         Draw(DateTimeOffset.UtcNow);
         FollowGame();
     }
 
-    private void DragHeader(object sender, MouseButtonEventArgs e)
+    private void StartDrag(object sender, MouseButtonEventArgs e)
     {
-        if (!editing)
+        if (!editing || !NativeWindow.GetWindowRect(hwnd, out var window))
+            return;
+        var pointer = Forms.Cursor.Position;
+        dragOffset = new System.Drawing.Point(pointer.X - window.Left, pointer.Y - window.Top);
+        dragging = CaptureMouse();
+        e.Handled = dragging;
+    }
+
+    private void MoveDrag(object sender, MouseEventArgs e)
+    {
+        if (!dragging)
+            return;
+        var pointer = Forms.Cursor.Position;
+        NativeWindow.Place(hwnd, pointer.X - dragOffset.X, pointer.Y - dragOffset.Y);
+        e.Handled = true;
+    }
+
+    private void FinishDrag(object sender, MouseButtonEventArgs e)
+    {
+        if (!dragging)
             return;
         e.Handled = true;
-        dragging = true;
-        var bounds = GetAnchorBounds(!desktop || NativeWindow.GetForegroundWindow() == lastGame);
-        try { DragMove(); }
-        catch (InvalidOperationException) { }
-        finally { dragging = false; }
+        SaveDragPosition();
+    }
+
+    private void OnLostDragCapture(object sender, MouseEventArgs e)
+    {
+        if (dragging && Mouse.Captured != this)
+            SaveDragPosition();
+    }
+
+    private void SaveDragPosition()
+    {
+        dragging = false;
+        if (IsMouseCaptured)
+            ReleaseMouseCapture();
         if (NativeWindow.GetWindowRect(hwnd, out var window))
         {
-            offsets = new Position(Math.Max(0, bounds.Right - window.Right), Math.Max(0, bounds.Bottom - window.Bottom));
+            var display = Forms.Screen.FromPoint(Forms.Cursor.Position);
+            var useGame = TryGameBounds(out var game) && moveWithinGame;
+            var bounds = useGame ? game : DesktopBounds(display);
+            offsets = new Position(Math.Max(0, bounds.Right - window.Right),
+                Math.Max(0, bounds.Bottom - window.Bottom), useGame ? offsets.Display : display.DeviceName);
             Save("position.json", offsets);
         }
+        SetEditing(false);
     }
 
     private nint WindowMessage(nint handle, int message, nint wParam, nint lParam, ref bool handled)
     {
         if (message == NativeWindow.HotkeyMessage && wParam == 1)
         {
-            ToggleEdit();
+            SetEditing(!editing);
             handled = true;
         }
         return 0;
@@ -303,5 +430,13 @@ public partial class OverlayWindow : Window
         base.OnClosed(e);
     }
 
-    private sealed record Position(int Right, int Bottom);
+    private sealed record Position(int Right, int Bottom, string? Display = null)
+    {
+        internal static Position Default { get; } = new(21, 36);
+    }
+
+    private sealed record Appearance(OverlayTheme Theme, int Background, bool Compact)
+    {
+        internal static Appearance Default { get; } = new(OverlayTheme.Charcoal, 94, false);
+    }
 }

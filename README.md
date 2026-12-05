@@ -4,8 +4,10 @@ Diablo IV için Türkçe Windows x64 oyun üstü etkinlik paneli.
 
 1. `SanctuaryTimers.exe` dosyasını çalıştırın.
 2. Diablo IV'ü pencereli tam ekran modunda açın. Oyun öndeyken panel varsayılan olarak sağ altta görünür.
-3. Konumu değiştirmek için **Ctrl + Shift + F8** tuşlarına basın, başlığı sürükleyin ve aynı kısayolla paneli tekrar kilitleyin. Kilitliyken fare tıklamaları oyuna geçer.
+3. Konumu değiştirmek için **Ctrl + Shift + F8** tuşlarına basın veya bildirim alanında **Paneli taşı** seçeneğini kullanın. Panelin herhangi bir yerinden sürükleyin. Bıraktığınızda konum kaydedilir ve fare tıklamaları yeniden oyuna geçer.
 4. Görev çubuğunun bildirim alanındaki menüden masaüstü görünümünü açabilir, konumu sıfırlayabilir, veriyi yenileyebilir veya uygulamadan çıkabilirsiniz.
+
+Bildirim alanındaki menüden **Kömür**, **Kor** veya **Gece** temasını seçebilirsiniz. **Arka plan** ayarı yalnızca panelin zemininin saydamlığını değiştirir. **Kompakt görünüm** paneli küçültür ve Helltide bölgelerini görünür tutar. Görünüm ayarları sonraki açılışta geri yüklenir.
 
 ## Sayaçlar ve Helltide bölgesi
 

@@ -61,6 +61,8 @@ internal static class NativeWindow
     [DllImport("user32.dll")]
     internal static extern nint GetForegroundWindow();
     [DllImport("user32.dll")]
+    internal static extern bool SetForegroundWindow(nint hwnd);
+    [DllImport("user32.dll")]
     internal static extern bool GetWindowRect(nint hwnd, out Rect rect);
     [DllImport("user32.dll")]
     private static extern bool GetClientRect(nint hwnd, out Rect rect);

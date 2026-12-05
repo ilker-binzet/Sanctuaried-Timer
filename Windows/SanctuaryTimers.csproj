@@ -8,6 +8,7 @@
     <Nullable>enable</Nullable>
     <AssemblyName>SanctuaryTimers</AssemblyName>
     <RootNamespace>SanctuaryTimers</RootNamespace>
+    <Version>0.2.0</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <DebugType>none</DebugType>
   </PropertyGroup>
