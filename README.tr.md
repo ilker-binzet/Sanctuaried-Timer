@@ -14,14 +14,14 @@ Diablo IV için topluluk yapımı Windows paneli. Oyun içinde Helltide, Dünya 
 
 ## Panel önizlemesi
 
-![Patlıcan panelinde Kehjistan’daki canlı Helltide, sıradaki bölge Hawezar, Dünya Bosu ve Legion sayaçları](docs/readme/overlay-tr.png)
+![Obsidyen panelinde Kehjistan’daki canlı Helltide, sıradaki bölge Hawezar, Dünya Bosu ve Legion sayaçları](docs/readme/overlay-tr.png)
 
-*Örnek etkinlik verileriyle Patlıcan / Eggplant düzeni ve Standart yoğunluk.*
+*Örnek etkinlik verileriyle Obsidyen düzeni ve Standart yoğunluk.*
 
 ## Hızlı başlangıç
 
 1. [En güncel Windows x64 ZIP paketini](https://github.com/ilker-binzet/Sanctuaried-Timer/releases/latest) indirip çıkarın ve `SanctuaryTimers.exe` dosyasını çalıştırın. Paket .NET çalışma zamanını içerir.
-2. Diablo IV’ü pencereli tam ekran modunda açın. `Diablo IV.exe` ilk kez öne geldiğinde kısa bir kısayol ipucu görünür. Başka bir pencereye geçince panel gizlenir.
+2. Diablo IV’ü pencereli tam ekran modunda açın. `Diablo IV.exe` ilk kez öne geldiğinde kısayol ipucu görünür. Başka bir pencereye geçince panel gizlenir.
 
 | İşlem | Kontrol |
 | --- | --- |
@@ -31,11 +31,11 @@ Diablo IV için topluluk yapımı Windows paneli. Oyun içinde Helltide, Dünya 
 
 Bir kısayol kullanımda olduğunda uygulama **Ctrl + Alt + F8/F9** tuşlarını dener. Bildirim alanından **Oyun öne gelince ayarları aç** seçeneğini seçip oyuna da dönebilirsiniz. Varsayılan dil İngilizcedir. Türkçe için aynı menüde **Language → Türkçe** yolunu izleyin.
 
-Panel ayarlarından **Klasik** veya **Patlıcan / Eggplant** düzenini ve **Standart**, **Kompakt** veya **Minimal** yoğunluğu seçin. Ölçeği **%70 ile %125** arasında ayarlayın. Arka plan saydamlığını ve renk temasını seçin. **Düzene göre** seçeneği, düzenin kendi renklerini kullanır.
+Panel ayarlarından **Klasik** veya **Obsidyen** düzenini ve **Standart**, **Kompakt** veya **Minimal** yoğunluğu seçin. Ölçeği **%70 ile %125** arasında ayarlayın. Arka plan saydamlığını **%30 ile %100** arasında ayarlayabilirsiniz. **Kömür** ve **Cehennem** temalarında her etkinliğin ayrı bir rengi vardır. **Düzene göre** seçeneği, düzenin kendi renklerini kullanır.
 
 ## Veri ve doğruluk
 
-- Uygulama Helltides.com’un herkese açık [Helltide](https://helltides-7e530-r1.firebaseio.com/helltide.json), [Dünya Bosu](https://helltides-7e530-r1.firebaseio.com/world_boss.json) ve [Legion](https://helltides-7e530-r1.firebaseio.com/legion.json) JSON akışlarını ayrı ayrı okur. Sayaç paneli açıkken başarılı akışlar arka planda dakikada bir güncellenir. Bir akış kesildiğinde diğerleri çalışmaya devam eder.
+- Uygulama Helltides.com’un herkese açık [Helltide](https://helltides-7e530-r1.firebaseio.com/helltide.json), [Dünya Bosu](https://helltides-7e530-r1.firebaseio.com/world_boss.json) ve [Legion](https://helltides-7e530-r1.firebaseio.com/legion.json) JSON akışlarını ayrı ayrı okur. Panel, eksiksiz veriyi beş dakikaya kadar kullanır ve etkinlik geçişinde yeniden sorgular. Eksik bilgiyi bir dakika içinde tekrar kontrol eder. Yeniden açıldığında güncel disk kaydını kullanır. Aynı yanıt gelirse dosyayı tekrar yazmadan bellekteki süreyi uzatır. Hata veren kaynak 2, 4, 8 ve ardından 10 dakika aralıkla yeniden denenir. Gizli panel yeni veri isteği başlatmaz.
 - Sayaçlar UTC üzerinden hesaplanır. Paneldeki saatler Windows’un yerel saat dilimini kullanır. Akış ve önbellekte geleceğe ait saat yoksa uygulama Dünya Bosu ve Legion için 210 ve 25 dakikalık döngüleri kullanır. Dünya Bosu adı ve bölgesi, yayımlanan başlangıçla eşleştiğinde gösterilir. Legion akışı saat bilgisi sağlar.
 - Mevcut Helltide bölgesi, başlangıç saati eşleşen kaynak kaydından gelir. **Sıradaki** satırı eşleşen kaydı veya ana oyun bölge sırasını kullanır. Panel, akışta yayımlanan kapanış saatini gösterir. Kapanış saati yayımlanmamışsa sayaç 55 dakikalık etkinlik aralığını kullanır.
 - Helltide tahminleri ana oyun bölgelerini kapsar. Nahantu ve Skovos’un genişleme etkinlikleri ayrı bir takvim izler.

@@ -36,6 +36,8 @@
                 <Setter Property="Foreground" Value="{DynamicResource PanelMuted}"/>
             </Style>
             <Style x:Key="SettingButton" TargetType="Button">
+                <Setter Property="FontFamily" Value="./Assets/Fonts/#Plus Jakarta Sans, Segoe UI"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
                 <Setter Property="Padding" Value="9,4"/>
                 <Setter Property="MinHeight" Value="27"/>
                 <Setter Property="Foreground" Value="{DynamicResource PanelText}"/>
@@ -65,6 +67,29 @@
                     </Setter.Value>
                 </Setter>
             </Style>
+            <ControlTemplate x:Key="SliderTrackButton" TargetType="RepeatButton">
+                <Border Height="6" VerticalAlignment="Center" CornerRadius="3" Background="{TemplateBinding Background}"/>
+            </ControlTemplate>
+            <ControlTemplate x:Key="OpacityTrack" TargetType="Slider">
+                <Grid Height="18" Background="Transparent">
+                    <Border Height="6" VerticalAlignment="Center" CornerRadius="3" Background="{DynamicResource PanelRaised}"/>
+                    <Track x:Name="PART_Track">
+                        <Track.DecreaseRepeatButton>
+                            <RepeatButton Command="Slider.DecreaseLarge" Background="{DynamicResource PanelAccent}" Template="{StaticResource SliderTrackButton}"/>
+                        </Track.DecreaseRepeatButton>
+                        <Track.Thumb>
+                            <Thumb Width="14" Height="14" Cursor="Hand">
+                                <Thumb.Template><ControlTemplate TargetType="Thumb">
+                                    <Ellipse Fill="{DynamicResource PanelAccent}"/>
+                                </ControlTemplate></Thumb.Template>
+                            </Thumb>
+                        </Track.Thumb>
+                        <Track.IncreaseRepeatButton>
+                            <RepeatButton Command="Slider.IncreaseLarge" Background="Transparent" Template="{StaticResource SliderTrackButton}"/>
+                        </Track.IncreaseRepeatButton>
+                    </Track>
+                </Grid>
+            </ControlTemplate>
             <FontFamily x:Key="Headline">./Assets/Fonts/#Cinzel, Georgia</FontFamily>
             <Style x:Key="Subtitle" TargetType="TextBlock" BasedOn="{StaticResource EventDetail}">
                 <Setter Property="FontSize" Value="12"/>
@@ -173,7 +198,7 @@
                                 </Border>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <TextBlock x:Name="BossTitle" Style="{StaticResource EventTitle}"/>
-                                    <TextBlock x:Name="BossDetail" Style="{StaticResource Subtitle}"/>
+                                    <TextBlock x:Name="BossDetail" Style="{StaticResource Subtitle}" FontSize="{DynamicResource PanelDetailSize}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Right">
                                     <TextBlock x:Name="BossCountdownLabel" Style="{StaticResource EventDetail}" FontSize="12" HorizontalAlignment="Right"/>
@@ -196,7 +221,7 @@
                                 </Border>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <TextBlock x:Name="LegionTitle" Style="{StaticResource EventTitle}"/>
-                                    <TextBlock x:Name="LegionDetail" Style="{StaticResource Subtitle}"/>
+                                    <TextBlock x:Name="LegionDetail" Style="{StaticResource Subtitle}" FontSize="{DynamicResource PanelDetailSize}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Right">
                                     <TextBlock x:Name="LegionCountdownLabel" Style="{StaticResource EventDetail}" FontSize="12" HorizontalAlignment="Right"/>
@@ -323,20 +348,20 @@
                                 <Border Style="{StaticResource SettingRow}">
                                     <StackPanel>
                                         <DockPanel>
-                                            <TextBlock x:Name="OpacityValue" DockPanel.Dock="Right" Foreground="{DynamicResource PanelAccent}"/>
+                                            <TextBlock x:Name="OpacityValue" FontFamily="./Assets/Fonts/#JetBrains Mono" DockPanel.Dock="Right" Foreground="{DynamicResource PanelAccent}"/>
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="{DynamicResource Background}" Foreground="{DynamicResource PanelText}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                                 <TextBlock Text="{DynamicResource OpacityHelp}" Style="{StaticResource SettingLabel}" Margin="8,0,0,0"/>
                                             </StackPanel>
                                         </DockPanel>
-                                        <Slider x:Name="OpacitySlider" Minimum="30" Maximum="100" TickFrequency="5" SmallChange="5" LargeChange="5" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" Margin="0,4,0,0" Foreground="{DynamicResource PanelAccent}" AutomationProperties.Name="{DynamicResource Background}" ValueChanged="ChangeOpacity"/>
+                                        <Slider x:Name="OpacitySlider" Template="{StaticResource OpacityTrack}" Minimum="30" Maximum="100" TickFrequency="5" SmallChange="5" LargeChange="5" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" Margin="0,4,0,0" Foreground="{DynamicResource PanelAccent}" AutomationProperties.Name="{DynamicResource Background}" ValueChanged="ChangeOpacity"/>
                                     </StackPanel>
                                 </Border>
                                 <Border Padding="12,8">
                                     <DockPanel>
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                             <Button x:Name="DecreaseScaleButton" Style="{StaticResource SettingButton}" Content="−" Click="DecreaseScale" AutomationProperties.Name="{DynamicResource DecreaseScale}"/>
-                                            <TextBlock x:Name="ScaleValue" Width="54" VerticalAlignment="Center" TextAlignment="Center" Foreground="{DynamicResource PanelText}"/>
+                                            <TextBlock x:Name="ScaleValue" FontFamily="./Assets/Fonts/#JetBrains Mono" Width="54" VerticalAlignment="Center" TextAlignment="Center" Foreground="{DynamicResource PanelText}"/>
                                             <Button x:Name="IncreaseScaleButton" Style="{StaticResource SettingButton}" Content="+" Click="IncreaseScale" AutomationProperties.Name="{DynamicResource IncreaseScale}"/>
                                         </StackPanel>
                                         <StackPanel>

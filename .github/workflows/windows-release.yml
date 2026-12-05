@@ -48,6 +48,9 @@ jobs:
         run: |
           dotnet run --project Verification -c Release
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify the native overlay views
+        shell: pwsh
+        run: dotnet run --project .overlay-probe -c Release -- (Join-Path $env:RUNNER_TEMP 'overlay-captures')
       - name: Build and package Windows x64
         shell: pwsh
         run: |

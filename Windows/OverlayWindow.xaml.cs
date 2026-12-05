@@ -79,7 +79,6 @@ public partial class OverlayWindow : Window
         if (!appearance.Density.HasValue || !Enum.IsDefined(appearance.Density.Value))
             appearance = appearance with { Density = appearance.Compact ? OverlayDensity.Compact : OverlayDensity.Standard };
         appearance = appearance with { Scale = Math.Clamp(appearance.Scale, 70, 125) };
-        ApplyAppearance();
         worldBoss = Read<RecurringObservation>("world-boss.json");
         legion = Read<RecurringObservation>("legion.json");
         if (worldBoss is null || legion is null)
@@ -93,11 +92,22 @@ public partial class OverlayWindow : Window
 
         feeds =
         [
-            new(async token => worldBoss = await ReadAndCacheFeedAsync(
-                "world-boss.json", worldBoss, HelltidesFeed.FetchWorldBossAsync, token)),
-            new(async token => legion = await ReadAndCacheFeedAsync(
-                "legion.json", legion, HelltidesFeed.FetchLegionAsync, token)),
-            new(UpdateHelltideAsync)
+            CreatePoll("world-boss.json", worldBoss != null,
+                at => FeedFreshness.Recurring(at, worldBoss, requireBossDetails: true), async token =>
+                {
+                    var previous = worldBoss;
+                    worldBoss = await ReadAndCacheFeedAsync("world-boss.json", previous, HelltidesFeed.FetchWorldBossAsync, token);
+                    return previous != worldBoss;
+                }),
+            CreatePoll("legion.json", legion != null,
+                at => FeedFreshness.Recurring(at, legion, requireBossDetails: false), async token =>
+                {
+                    var previous = legion;
+                    legion = await ReadAndCacheFeedAsync("legion.json", previous, HelltidesFeed.FetchLegionAsync, token);
+                    return previous != legion;
+                }),
+            CreatePoll("regions.json", regionObservations.Length > 0,
+                at => FeedFreshness.Helltide(at, regionObservations), UpdateHelltideAsync)
         ];
 
         var menu = new Forms.ContextMenuStrip();
@@ -176,7 +186,6 @@ public partial class OverlayWindow : Window
             Resources[key] = T(key);
         Title = tray.Text = T("AppTitle");
         ApplyAppearance();
-        RefreshShortcutLabels();
         detailsDirty = true;
         if (ShowsCountdowns)
             Draw(DateTimeOffset.UtcNow);
@@ -291,25 +300,55 @@ public partial class OverlayWindow : Window
             wakeTimer.Stop();
     }
 
+    private FeedPoll CreatePoll(string file, bool hasData, Func<DateTimeOffset, DateTimeOffset> expires,
+        Func<CancellationToken, Task<bool>> update)
+    {
+        var feed = new FeedPoll(update, expires);
+        if (!hasData)
+            return feed;
+        // The atomic data file's write time is a conservative validation time after a restart.
+        // An unchanged server response renews the in-memory lease without touching the disk.
+        try
+        {
+            var path = Path.Combine(storage, file);
+            if (File.Exists(path))
+            {
+                DateTimeOffset written = File.GetLastWriteTimeUtc(path);
+                if (written <= DateTimeOffset.UtcNow)
+                {
+                    feed.NextPoll = expires(written);
+                    feed.Succeeded = feed.NextPoll > DateTimeOffset.UtcNow;
+                }
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        return feed;
+    }
+
     private async Task RefreshAsync(FeedPoll feed)
     {
         feed.Busy = true;
+        var wasHealthy = feed.Succeeded && !feed.Failed;
+        // Base freshness on request start so a response spanning a spawn cannot extend the old slot.
+        var started = DateTimeOffset.UtcNow;
         try
         {
-            await feed.Update(lifetime.Token);
+            var changed = await feed.Update(lifetime.Token);
             feed.Succeeded = true;
-            feed.Failed = false;
+            feed.Failures = 0;
+            feed.NextPoll = feed.Expires(started);
+            detailsDirty |= changed || !wasHealthy;
         }
         catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or IOException
             or InvalidDataException or JsonException)
         {
-            feed.Failed = true;
+            feed.Failures = Math.Min(feed.Failures + 1, 4);
+            feed.NextPoll = DateTimeOffset.UtcNow + FeedFreshness.RetryAfter(feed.Failures);
+            detailsDirty |= wasHealthy;
         }
         finally
         {
-            feed.NextPoll = DateTimeOffset.UtcNow.AddMinutes(feed.Failed ? 2 : 1);
             feed.Busy = false;
-            detailsDirty = true;
         }
     }
 
@@ -323,7 +362,7 @@ public partial class OverlayWindow : Window
         return current;
     }, cancellation);
 
-    private async Task UpdateHelltideAsync(CancellationToken cancellation)
+    private async Task<bool> UpdateHelltideAsync(CancellationToken cancellation)
     {
         var history = regionObservations;
         regionObservations = await ReadAndCacheFeedAsync("regions.json", history, async token =>
@@ -336,6 +375,7 @@ public partial class OverlayWindow : Window
             var cutoff = DateTimeOffset.UtcNow.AddHours(-8);
             return [.. history.Where(item => item.Start != observed.Start && item.Start >= cutoff), observed];
         }, cancellation);
+        return !ReferenceEquals(regionObservations, history);
     }
 
     private static RecurringObservation? MigrateSchedule(LegacyStart[]? entries, DateTimeOffset now)
@@ -705,12 +745,14 @@ public partial class OverlayWindow : Window
     private sealed record LegacySchedule(LegacyStart[]? WorldBoss, LegacyStart[]? Legion);
     private sealed record LegacyStart(DateTimeOffset Start, string? Boss);
 
-    private sealed class FeedPoll(Func<CancellationToken, Task> update)
+    private sealed class FeedPoll(Func<CancellationToken, Task<bool>> update, Func<DateTimeOffset, DateTimeOffset> expires)
     {
-        internal Func<CancellationToken, Task> Update { get; } = update;
+        internal Func<CancellationToken, Task<bool>> Update { get; } = update;
+        internal Func<DateTimeOffset, DateTimeOffset> Expires { get; } = expires;
         internal DateTimeOffset NextPoll { get; set; }
         internal bool Busy { get; set; }
         internal bool Succeeded { get; set; }
-        internal bool Failed { get; set; }
+        internal int Failures { get; set; }
+        internal bool Failed => Failures > 0;
     }
 }

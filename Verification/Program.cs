@@ -62,6 +62,24 @@ Check(EventClock.Countdown(active.NextStart, active.NextStart.AddMilliseconds(-1
     "Round remaining time up at the final fraction of a second");
 Check(EventClock.Countdown(now.AddMinutes(95), now) == "1:35:00", "Display hours and minutes");
 
+var checkedAt = DateTimeOffset.Parse("2026-12-05T13:40:00Z");
+var spawn = new RecurringObservation(checkedAt.AddHours(1), null, "Avarice", "Kehjistan");
+Check(FeedFreshness.Recurring(checkedAt, spawn, true) == checkedAt.AddMinutes(5), "Cache a complete boss record");
+Check(FeedFreshness.Recurring(checkedAt, spawn with { Region = null }, true) == checkedAt.AddMinutes(1),
+    "Retry missing boss metadata sooner");
+Check(FeedFreshness.Recurring(checkedAt, new(checkedAt.AddHours(1), null), false) == checkedAt.AddMinutes(5),
+    "The Legion schedule does not require boss metadata");
+Check(FeedFreshness.Recurring(checkedAt, spawn with { Start = checkedAt.AddSeconds(2) }, true) == checkedAt.AddSeconds(2),
+    "A fresh cached record expires at spawn even after restarting");
+Check(FeedFreshness.Recurring(checkedAt, new(checkedAt.AddHours(-1), checkedAt.AddSeconds(3)), false) == checkedAt.AddSeconds(3),
+    "Recheck the second published slot on time");
+Check(FeedFreshness.Helltide(checkedAt, [region]) == checkedAt.AddMinutes(5), "Reuse the confirmed Helltide region");
+Check(FeedFreshness.Helltide(expectedEnd.AddSeconds(-1), [region]) == expectedEnd, "Recheck at Helltide close");
+Check(FeedFreshness.Helltide(active.NextStart.AddSeconds(-2), [region]) == active.NextStart, "Recheck at the next Helltide start");
+Check(FeedFreshness.Helltide(checkedAt, []) == checkedAt.AddMinutes(1), "A missing region gets a shorter cache lifetime");
+Check(Enumerable.Range(1, 6).Select(n => FeedFreshness.RetryAfter(n).TotalMinutes).SequenceEqual([2, 4, 8, 10, 10, 10]),
+    "Offline retries use a capped independent backoff");
+
 var overlay = new OverlaySession();
 Check(overlay.Update(null, true) == OverlaySurface.Hidden, "The overlay stays hidden on the desktop");
 Check(overlay.NextWake(OverlaySurface.Hidden, now, windowFallback: false) is null,
@@ -138,7 +156,7 @@ try
     throw new Exception("A time without a timezone was accepted.");
 }
 catch (InvalidDataException) { }
-Console.WriteLine("PASS: event timing, event locations, overlay session, redraw scheduling, and edge placement.");
+Console.WriteLine("PASS: feed freshness, event timing, event locations, overlay session, redraw scheduling, and edge placement.");
 
 if (args.Contains("--live"))
 {

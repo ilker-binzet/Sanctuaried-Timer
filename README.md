@@ -14,14 +14,14 @@ A community-built Windows overlay for Diablo IV. It keeps Helltide, World Boss, 
 
 ## Overlay preview
 
-![Eggplant overlay with the live Helltide in Kehjistan, the next region Hawezar, and World Boss and Legion countdowns](docs/readme/overlay-en.png)
+![Obsidian overlay with the live Helltide in Kehjistan, the next region Hawezar, and World Boss and Legion countdowns](docs/readme/overlay-en.png)
 
-*Patlıcan / Eggplant layout at Standard density, shown with sample event data.*
+*Obsidian layout at Standard density, shown with sample event data.*
 
 ## Quick start
 
 1. Get the [latest Windows x64 ZIP](https://github.com/ilker-binzet/Sanctuaried-Timer/releases/latest), extract it, and run `SanctuaryTimers.exe`. The package includes the .NET runtime.
-2. Open Diablo IV in windowed fullscreen mode. A brief shortcut hint appears when `Diablo IV.exe` first comes to the foreground. The overlay hides when you switch away from the game.
+2. Open Diablo IV in windowed fullscreen mode. A shortcut hint appears when `Diablo IV.exe` first comes to the foreground. The overlay hides when you switch away from the game.
 
 | Action | Control |
 | --- | --- |
@@ -31,11 +31,11 @@ A community-built Windows overlay for Diablo IV. It keeps Helltide, World Boss, 
 
 If a shortcut is taken, the app tries **Ctrl + Alt + F8/F9**. You can also choose **Settings on next game focus** from the notification area and return to Diablo IV. English is the default. Choose **Language → Türkçe** in the same menu for Turkish.
 
-In the overlay settings, choose **Classic** or **Patlıcan / Eggplant** and **Standard**, **Compact**, or **Minimal** density. Adjust scale from **70% to 125%** and set the background opacity and color theme. **From layout** selects the layout’s own palette.
+In the overlay settings, choose **Classic** or **Obsidian** and **Standard**, **Compact**, or **Minimal** density. Adjust scale from **70% to 125%** and background opacity from **30% to 100%**. **Charcoal** and **Hellfire** each give the three events a distinct palette. **From layout** selects the layout’s own palette.
 
 ## Data and accuracy
 
-- The app reads the public Helltides.com JSON feeds for [Helltide](https://helltides-7e530-r1.firebaseio.com/helltide.json), [World Boss](https://helltides-7e530-r1.firebaseio.com/world_boss.json), and [Legion](https://helltides-7e530-r1.firebaseio.com/legion.json) independently. While the countdown panel is visible, successful feeds refresh every minute in the background. A feed failure leaves the other feeds available.
+- The app reads the public Helltides.com JSON feeds for [Helltide](https://helltides-7e530-r1.firebaseio.com/helltide.json), [World Boss](https://helltides-7e530-r1.firebaseio.com/world_boss.json), and [Legion](https://helltides-7e530-r1.firebaseio.com/legion.json) independently. The visible panel reuses complete observations for up to five minutes and rechecks at event boundaries. Incomplete observations refresh within a minute. Recent disk snapshots can cover a restart. Unchanged responses renew the memory cache without rewriting the file. Each failing feed retries separately after 2, 4, 8, then 10 minutes. The hidden panel starts no polling requests.
 - Countdown math uses UTC and clock times use the local Windows time zone. The app prefers published start times. If a feed and its cache have no upcoming timestamp, it calculates World Boss and Legion starts using the 210-minute and 25-minute cycles. The World Boss name and region appear for the matching published spawn. The Legion feed supplies times.
 - The current Helltide region comes from a feed record with the same start time. The **Next** line uses a matching record or the base-game rotation. The panel shows the closing time when the feed publishes it. When the end timestamp is unavailable, the countdown uses the 55-minute cycle window.
 - Helltide forecasts cover base-game regions. Nahantu and Skovos run on separate expansion timing.
