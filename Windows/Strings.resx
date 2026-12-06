@@ -58,4 +58,20 @@
   <data name="ScaleHelp" xml:space="preserve"><value>Panel size (70% – 125%)</value></data>
   <data name="LegionCycle" xml:space="preserve"><value>Base-game cycle · 25m</value></data>
   <data name="LegionCycleShort" xml:space="preserve"><value>Base-game · 25m</value></data>
+  <data name="OpenLauncher" xml:space="preserve"><value>Open launch window</value></data>
+  <data name="Home" xml:space="preserve"><value>Overview</value></data>
+  <data name="TrayGuide" xml:space="preserve"><value>Tray guide</value></data>
+  <data name="ToTray" xml:space="preserve"><value>Minimize to tray</value></data>
+  <data name="Running" xml:space="preserve"><value>Sanctuaried Timer is running</value></data>
+  <data name="StartOverlay" xml:space="preserve"><value>Open timers</value></data>
+  <data name="GameReady" xml:space="preserve"><value>Diablo IV is ready</value></data>
+  <data name="GameWaiting" xml:space="preserve"><value>Waiting for Diablo IV</value></data>
+  <data name="ReadyHint" xml:space="preserve"><value>Open the timers to return to the game.</value></data>
+  <data name="WaitHint" xml:space="preserve"><value>Open Diablo IV in windowed fullscreen to use the overlay.</value></data>
+  <data name="Shortcuts" xml:space="preserve"><value>In-game shortcuts</value></data>
+  <data name="AlternateKeys" xml:space="preserve"><value>If a shortcut is in use, the overlay tries Ctrl + Alt with the same function key.</value></data>
+  <data name="FindTrayIcon" xml:space="preserve"><value>Find the tray icon</value></data>
+  <data name="GuideExpand" xml:space="preserve"><value>Look beside the Windows clock. If the timer icon is hidden, open the up arrow to see more icons.</value></data>
+  <data name="GuideRestore" xml:space="preserve"><value>Double-click the timer to reopen this window. Try it with “Minimize to tray”.</value></data>
+  <data name="Repository" xml:space="preserve"><value>GitHub repository</value></data>
 </root>

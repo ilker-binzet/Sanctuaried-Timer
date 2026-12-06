@@ -27,8 +27,7 @@ public partial class OverlayWindow : Window
     private readonly FeedPoll[] feeds;
     private readonly Forms.NotifyIcon tray;
     private readonly Icon? trayIcon;
-    private readonly string storage = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SanctuaryTimers");
+    private readonly string storage;
     private HwndSource? source;
     private nint hwnd;
     private nint lastForeground;
@@ -59,12 +58,18 @@ public partial class OverlayWindow : Window
     private OverlayOffset offsets = OverlayOffset.Default;
     private Appearance appearance = Appearance.Default;
     private bool dragging;
+    private LauncherWindow? launcher;
+    internal Appearance Preferences => appearance;
 
     private bool ShowsCountdowns => surface is OverlaySurface.Panel or OverlaySurface.Settings;
     private bool NeedsWindowFallback => foregroundHook == 0 || (surface != OverlaySurface.Hidden && gameWindowHook == 0);
 
-    public OverlayWindow()
+    public OverlayWindow() : this(Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SanctuaryTimers")) { }
+
+    internal OverlayWindow(string storage)
     {
+        this.storage = storage;
         InitializeComponent();
         offsets = Read<OverlayOffset>("position.json") ?? offsets;
         appearance = Read<Appearance>("appearance.json") ?? appearance;
@@ -111,6 +116,7 @@ public partial class OverlayWindow : Window
         ];
 
         var menu = new Forms.ContextMenuStrip();
+        menu.Items.Add(MenuItem("OpenLauncher", (_, _) => OpenLauncher()));
         menu.Items.Add(MenuItem("QueueSettings", (_, _) =>
         {
             session.RequestSettings();
@@ -141,6 +147,7 @@ public partial class OverlayWindow : Window
             ContextMenuStrip = menu,
             Visible = true
         };
+        tray.DoubleClick += (_, _) => OpenLauncher();
         ApplyLanguage();
         Loaded += OnLoaded;
         wakeTimer.Tick += (_, _) => Wake();
@@ -150,6 +157,24 @@ public partial class OverlayWindow : Window
                 QueueFollow(DispatcherPriority.Background);
         };
         DpiChanged += (_, _) => QueueFollow(DispatcherPriority.Background);
+    }
+
+    internal void OpenLauncher()
+    {
+        if (launcher is null)
+        {
+            launcher = new LauncherWindow(this);
+            launcher.Closed += (_, _) => launcher = null;
+        }
+        if (!launcher.IsVisible) launcher.Show();
+        launcher.Activate();
+    }
+
+    internal void OpenPanelInGame(nint game)
+    {
+        session.RequestPanel();
+        NativeWindow.FocusGame(game);
+        FollowGame();
     }
 
     private string T(string key) => UiText.Get(key, appearance.Turkish);
@@ -185,16 +210,22 @@ public partial class OverlayWindow : Window
             "OpacityHelp", "LayoutHelp", "ScaleHelp", "ThemeHelp" })
             Resources[key] = T(key);
         Title = tray.Text = T("AppTitle");
+        launcher?.RefreshPreferences();
         ApplyAppearance();
         detailsDirty = true;
         if (ShowsCountdowns)
             Draw(DateTimeOffset.UtcNow);
     }
 
-    private void UpdateAppearance(Appearance value)
+    internal void UpdateAppearance(Appearance value)
     {
+        if (appearance == value) return;
+        var languageChanged = appearance.Turkish != value.Turkish;
         appearance = value;
-        ApplyAppearance();
+        if (languageChanged)
+            ApplyLanguage();
+        else
+            ApplyAppearance();
         detailsDirty = true;
         Save("appearance.json", value);
         FollowGame();
@@ -718,6 +749,7 @@ public partial class OverlayWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        launcher?.Close();
         wakeTimer.Stop();
         pendingFollow?.Abort();
         lifetime.Cancel();
@@ -736,7 +768,7 @@ public partial class OverlayWindow : Window
         base.OnClosed(e);
     }
 
-    private sealed record Appearance(OverlayTheme Theme, int Background, bool Compact = false, bool Turkish = false,
+    internal sealed record Appearance(OverlayTheme Theme, int Background, bool Compact = false, bool Turkish = false,
         OverlayLayout Layout = OverlayLayout.Obsidian, OverlayDensity? Density = null, int Scale = 100)
     {
         internal static Appearance Default { get; } = new(OverlayTheme.LayoutDefault, 85);

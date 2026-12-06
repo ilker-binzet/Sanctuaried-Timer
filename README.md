@@ -21,7 +21,8 @@
 ## Quick start
 
 1. Get the [latest Windows x64 ZIP](https://github.com/ilker-binzet/Sanctuaried-Timer/releases/latest), extract it, and run `SanctuaryTimers.exe`. The package includes the .NET runtime.
-2. Open Diablo IV in windowed fullscreen mode. A shortcut hint appears when `Diablo IV.exe` first comes to the foreground. The overlay hides when you switch away from the game.
+2. The launch window shows whether Diablo IV is ready. When the game is running, choose **Open timers** to return to the game. Use **Settings** to change language and appearance.
+3. Choose **Tray guide** to see where Windows keeps the icon, then **Minimize to tray**. Double-click the timer beside the Windows clock or launch the executable again to reopen this window. In windowed fullscreen, the overlay follows Diablo IV and hides when you switch away.
 
 | Action | Control |
 | --- | --- |

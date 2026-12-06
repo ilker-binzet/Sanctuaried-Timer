@@ -76,6 +76,32 @@ jobs:
           $zip = Join-Path $env:RUNNER_TEMP "Sanctuaried-Timer-$env:RELEASE_TAG-Windows-x64.zip"
           Compress-Archive -Path (Join-Path $package '*') -DestinationPath $zip
           "WINDOWS_ZIP=$zip" >> $env:GITHUB_ENV
+      - name: Check launch, minimize and reopen on the packaged executable
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:RUNNER_TEMP 'sanctuaried-package/SanctuaryTimers.exe'
+          $app = Start-Process $exe -PassThru
+          function Wait-Launcher([bool]$visible) {
+            $limit = [DateTime]::UtcNow.AddSeconds(30)
+            do {
+              $app.Refresh()
+              if ($app.HasExited) { throw "Tray process exited unexpectedly." }
+              $shown = $app.MainWindowHandle -ne 0 -and $app.MainWindowTitle -eq 'Sanctuaried Timer'
+              if ($shown -eq $visible) { return }
+              Start-Sleep -Milliseconds 200
+            } while ([DateTime]::UtcNow -lt $limit)
+            throw "Unexpected launch-window visibility (expected $visible)."
+          }
+          try {
+            Wait-Launcher $true
+            if (!$app.CloseMainWindow()) { throw "Could not dismiss launch window." }
+            Wait-Launcher $false
+            $again = Start-Process $exe -PassThru
+            if (!$again.WaitForExit(15000) -or $again.ExitCode -ne 0) { throw "Second launch did not hand off." }
+            Wait-Launcher $true
+          } finally {
+            if (!$app.HasExited) { $app.Kill(); $app.WaitForExit() }
+          }
       - name: Upload the native GitHub Release asset
         shell: pwsh
         env:

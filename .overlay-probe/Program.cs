@@ -17,6 +17,7 @@ internal static class OverlayProbe
     {
         _ = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         Directory.CreateDirectory(args[0]);
+        var storage = Directory.CreateTempSubdirectory("sanctuaried-probe-").FullName;
         var now = new DateTimeOffset(2026, 12, 5, 14, 20, 31, TimeSpan.Zero);
         var game = new OverlayRect(-3840, 100, 0, 2260);
         foreach (var (language, density, layout, theme) in new[] {
@@ -25,7 +26,7 @@ internal static class OverlayProbe
             ("en","Minimal","Obsidian","LayoutDefault"), ("tr","Standard","Obsidian","Hellfire"),
             ("tr","Standard","Obsidian","Charcoal") })
         {
-            var window = new OverlayWindow();
+            var window = (OverlayWindow)Activator.CreateInstance(typeof(OverlayWindow), Members, null, [storage], null)!;
             var type = window.GetType();
             object? Invoke(string method, params object[] parameters) => type.GetMethod(method, Members)!.Invoke(window, parameters);
             object? Field(string name) => type.GetField(name, Members)!.GetValue(window);
@@ -88,8 +89,44 @@ internal static class OverlayProbe
                 button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 Check(panel.Width == 320, "Density selector switches to strip");
             }
+            if (standard)
+                CheckLauncher(window, language, args[0]);
             window.Close();
         }
+        Directory.Delete(storage, recursive: true);
+    }
+
+    private static void CheckLauncher(OverlayWindow overlay, string language, string output)
+    {
+        var open = typeof(OverlayWindow).GetMethod("OpenLauncher", Members)!;
+        LauncherWindow Open()
+        {
+            open.Invoke(overlay, null);
+            return Application.Current.Windows.OfType<LauncherWindow>().Single();
+        }
+        var launcher = Open();
+        void Click(string name) => ((Button)launcher.FindName(name)).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Check(launcher.IsVisible && launcher.ShowInTaskbar && ReferenceEquals(launcher, Open()), "One visible launch window");
+        var status = (TextBlock)launcher.FindName("StatusText");
+        Check(status.Text == (language == "tr" ? "Diablo IV bekleniyor" : "Waiting for Diablo IV"), "Localized idle status");
+        launcher.UpdateLayout();
+        WriteImage((FrameworkElement)launcher.Content, Path.Combine(output, $"launch-{language}.png"));
+        typeof(LauncherWindow).GetMethod("DisplayGame", Members)!.Invoke(launcher, [true]);
+        Check(((Button)launcher.FindName("GameButton")).IsVisible, "Game-ready state offers the timer action");
+        Click("GameButton");
+        Check(launcher.IsVisible && !((Button)launcher.FindName("GameButton")).IsVisible,
+            "An exited game leaves the launcher open in waiting state");
+        Click("GuideTab");
+        Check(((FrameworkElement)launcher.FindName("GuidePage")).IsVisible, "Tray tutorial opens");
+        Click("SettingsTab");
+        var scale = (ComboBox)launcher.FindName("ScaleChoice");
+        scale.SelectedValue = 90;
+        Check(((ScaleTransform)overlay.FindName("PanelScale")).ScaleX == 0.9, "Launcher settings update the real overlay");
+        Click("TrayButton");
+        Check(!launcher.IsVisible, "Minimize dismisses only the launcher");
+        launcher = Open();
+        Check((int)((ComboBox)launcher.FindName("ScaleChoice")).SelectedValue == 90, "Reopening preserves settings");
+        launcher.Close();
     }
 
     private static void CheckTypeface(TextBlock text, string expected)

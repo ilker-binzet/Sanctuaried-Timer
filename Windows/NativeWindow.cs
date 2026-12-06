@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Diagnostics;
+using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Text;
 using Microsoft.Win32.SafeHandles;
@@ -57,6 +59,37 @@ internal static class NativeWindow
         return QueryFullProcessImageName(handle, 0, path, ref length) &&
             string.Equals(Path.GetFileName(path.ToString()), "Diablo IV.exe", StringComparison.OrdinalIgnoreCase);
     }
+
+    internal static nint FindGameWindow()
+    {
+        nint window = 0;
+        foreach (var process in Process.GetProcessesByName("Diablo IV"))
+        {
+            using (process)
+            {
+                if (window != 0) continue;
+                try
+                {
+                    var candidate = process.MainWindowHandle;
+                    if (candidate != 0 && IsDiabloExecutable(ProcessId(candidate)))
+                        window = candidate;
+                }
+                catch (InvalidOperationException) { } // The game exited during discovery.
+                catch (Win32Exception) { }
+            }
+        }
+        return window;
+    }
+
+    internal static void FocusGame(nint window)
+    {
+        if (IsIconic(window))
+            ShowWindowAsync(window, 9); // SW_RESTORE
+        SetForegroundWindow(window);
+    }
+
+    [DllImport("user32.dll")]
+    private static extern bool ShowWindowAsync(nint window, int command);
 
     internal static bool IsActiveWindow(nint hwnd, uint pid) =>
         hwnd != 0 && ProcessId(hwnd) == pid && IsWindowVisible(hwnd) && !IsIconic(hwnd);

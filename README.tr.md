@@ -21,7 +21,8 @@
 ## Hızlı başlangıç
 
 1. [En güncel Windows x64 ZIP paketini](https://github.com/ilker-binzet/Sanctuaried-Timer/releases/latest) indirip çıkarın ve `SanctuaryTimers.exe` dosyasını çalıştırın. Paket .NET çalışma zamanını içerir.
-2. Diablo IV’ü pencereli tam ekran modunda açın. `Diablo IV.exe` ilk kez öne geldiğinde kısayol ipucu görünür. Başka bir pencereye geçince panel gizlenir.
+2. Açılış ekranından Diablo IV’ün hazır olup olmadığını görebilirsiniz. Oyun çalışırken **Sayaçları aç** ile oyuna dönün. Dil ve görünümü **Ayarlar** bölümünden değiştirebilirsiniz.
+3. **Simge rehberi** bildirim simgesinin yerini gösterir. **Bildirim alanına küçült** ile deneyin. Ekranı tekrar açmak için Windows saatinin yanındaki sayaç simgesine çift tıklayın veya uygulamayı yeniden çalıştırın. Pencereli tam ekranda panel Diablo IV’ü takip eder ve başka pencereye geçince gizlenir.
 
 | İşlem | Kontrol |
 | --- | --- |

@@ -113,6 +113,13 @@ Check(overlay.Update(42, true) == OverlaySurface.Panel, "Closing settings restor
 Check(overlay.Update(99, true) == OverlaySurface.Hint, "Relaunching Diablo starts a new overlay session");
 Check(overlay.Update(99, false) == OverlaySurface.Panel, "A reserved hotkey leaves the game panel usable");
 
+var launcherSession = new OverlaySession();
+launcherSession.RequestPanel();
+Check(launcherSession.Update(null, true) == OverlaySurface.Hidden, "Launching timers waits for game focus");
+Check(launcherSession.Update(71, true) == OverlaySurface.Panel, "Launcher opens the timers on the first game focus");
+launcherSession.TogglePanel();
+Check(launcherSession.Update(71, true) == OverlaySurface.Hidden, "Launcher request is consumed once");
+
 var wideGame = new OverlayRect(-3840, 100, 0, 2260);
 var startupHint = OverlayPlacement.StartupHint(wideGame, width: 600, height: 160);
 Check(startupHint.Left == -2220 && startupHint.Top == 340 && startupHint.Right == -1620,

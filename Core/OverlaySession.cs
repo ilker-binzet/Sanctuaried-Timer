@@ -9,7 +9,7 @@ public sealed class OverlaySession
     private bool focused;
     private bool panelOpen;
     private bool settingsOpen;
-    private bool settingsRequested;
+    private OverlaySurface? requested;
     private bool hintPending;
 
     public OverlaySurface Update(uint? focusedDiabloProcess, bool canTogglePanel)
@@ -29,10 +29,10 @@ public sealed class OverlaySession
             hintPending = true;
         }
 
-        if (settingsRequested)
+        if (requested is { } target)
         {
-            settingsRequested = false;
-            settingsOpen = true;
+            requested = null;
+            settingsOpen = target == OverlaySurface.Settings;
             panelOpen = true;
             hintPending = false;
         }
@@ -64,7 +64,8 @@ public sealed class OverlaySession
         settingsOpen = !settingsOpen;
     }
 
-    public void RequestSettings() => settingsRequested = true;
+    public void RequestPanel() => requested = OverlaySurface.Panel;
+    public void RequestSettings() => requested = OverlaySurface.Settings;
     public void CloseSettings() => settingsOpen = false;
 
     public TimeSpan? NextWake(OverlaySurface surface, DateTimeOffset now, bool windowFallback)

@@ -58,4 +58,20 @@
   <data name="ScaleHelp" xml:space="preserve"><value>Panel boyutu (%70 – %125)</value></data>
   <data name="LegionCycle" xml:space="preserve"><value>Ana oyun döngüsü · 25 dk</value></data>
   <data name="LegionCycleShort" xml:space="preserve"><value>Ana oyun · 25 dk</value></data>
+  <data name="OpenLauncher" xml:space="preserve"><value>Açılış ekranını göster</value></data>
+  <data name="Home" xml:space="preserve"><value>Genel bakış</value></data>
+  <data name="TrayGuide" xml:space="preserve"><value>Simge rehberi</value></data>
+  <data name="ToTray" xml:space="preserve"><value>Bildirim alanına küçült</value></data>
+  <data name="Running" xml:space="preserve"><value>Sanctuaried Timer çalışıyor</value></data>
+  <data name="StartOverlay" xml:space="preserve"><value>Sayaçları aç</value></data>
+  <data name="GameReady" xml:space="preserve"><value>Diablo IV hazır</value></data>
+  <data name="GameWaiting" xml:space="preserve"><value>Diablo IV bekleniyor</value></data>
+  <data name="ReadyHint" xml:space="preserve"><value>Oyuna dönmek için sayaçları açın.</value></data>
+  <data name="WaitHint" xml:space="preserve"><value>Paneli kullanmak için Diablo IV’ü pencereli tam ekran modunda açın.</value></data>
+  <data name="Shortcuts" xml:space="preserve"><value>Oyun içi kısayollar</value></data>
+  <data name="AlternateKeys" xml:space="preserve"><value>Bir kısayol kullanımda ise panel aynı işlev tuşunu Ctrl + Alt ile dener.</value></data>
+  <data name="FindTrayIcon" xml:space="preserve"><value>Bildirim simgesini bul</value></data>
+  <data name="GuideExpand" xml:space="preserve"><value>Windows saatinin yanına bakın. Sayaç simgesi gizliyse diğer simgeleri görmek için yukarı oka tıklayın.</value></data>
+  <data name="GuideRestore" xml:space="preserve"><value>Bu ekranı yeniden açmak için sayaç simgesine çift tıklayın. “Bildirim alanına küçült” ile deneyebilirsiniz.</value></data>
+  <data name="Repository" xml:space="preserve"><value>GitHub deposu</value></data>
 </root>
