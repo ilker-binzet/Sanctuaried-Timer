@@ -14,7 +14,7 @@
 
 ## Overlay preview
 
-<p><img src="docs/readme/overlay-en.png" width="512" alt="Obsidian overlay with the live Helltide in Kehjistan, the next region Hawezar, and World Boss and Legion countdowns"></p>
+<p><img src=".overlay-probe/previews" width="512" alt="Obsidian overlay with the live Helltide in Kehjistan, the next region Hawezar, and World Boss and Legion countdowns"></p>
 
 *Obsidian layout at Standard density, shown with sample event data.*
 
