@@ -1,7 +1,7 @@
 <Window x:Class="SanctuaryTimers.LauncherWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Sanctuaried Timer" Width="540" Height="540" WindowStartupLocation="CenterScreen"
+        Title="Sanctuaried Timer" Width="540" Height="480" WindowStartupLocation="CenterScreen"
         WindowStyle="None" ResizeMode="NoResize" Background="#171317" Foreground="#F6EBE3"
         Icon="Assets/SanctuariedTimer.png" FontFamily="./Assets/Fonts/#Plus Jakarta Sans, Segoe UI"
         UseLayoutRounding="True" PreviewKeyDown="HandleKey" StateChanged="HandleWindowState">
@@ -43,7 +43,7 @@
             <Setter Property="TextElement.FontFamily" Value="./Assets/Fonts/#JetBrains Mono, Consolas"/>
         </Style>
     </Window.Resources>
-    <Border BorderThickness="1" BorderBrush="#554047">
+    <Border Background="#171317" BorderThickness="1" BorderBrush="#554047">
         <DockPanel>
             <Border DockPanel.Dock="Top" Height="3" Background="#D95342"/>
             <DockPanel DockPanel.Dock="Top" Margin="17,10,12,10">
