@@ -113,6 +113,21 @@ Check(overlay.Update(42, true) == OverlaySurface.Panel, "Closing settings restor
 Check(overlay.Update(99, true) == OverlaySurface.Hint, "Relaunching Diablo starts a new overlay session");
 Check(overlay.Update(99, false) == OverlaySurface.Panel, "A reserved hotkey leaves the game panel usable");
 
+var tracking = TrackedEvents.Restore([null, new((EventKind)99), new(EventKind.Legion, false, true), new(EventKind.Legion)]);
+Check(tracking.Length == 3 && tracking[0].Kind == EventKind.Legion && tracking[0].Pinned, "Restore saved order and repair invalid and duplicate entries");
+tracking = TrackedEvents.SetVisible(tracking, EventKind.WorldBoss, false);
+tracking = TrackedEvents.SetVisible(tracking, EventKind.Helltide, false);
+Check(tracking.Count(r => r.Visible) == 1 && tracking.Single(r => r.Visible).Kind == EventKind.Helltide, "Keep one visible event");
+Check(TrackedEvents.Restore(tracking.Select(r => r with { Visible = false })).Count(r => r.Visible) == 1, "Repair all-hidden saved state");
+Check(!TrackedEvents.CanMove(tracking, 1, -1), "Pinned rows stay above unpinned rows");
+Check(TrackedEvents.Move(tracking, EventKind.WorldBoss, -1)[1].Kind == EventKind.WorldBoss, "Reorder within a pin group");
+Check(EventClock.ElapsedFraction(now, now.AddMinutes(2), now.AddMinutes(1)) == 0.5 &&
+    EventClock.ElapsedFraction(now, now.AddMinutes(2), now.AddMinutes(3)) == 1 &&
+    EventClock.ElapsedFraction(now, now.AddMinutes(2), now.AddMinutes(-1)) == 0, "Elapsed bars fill forward within bounds");
+var nextLegion = now.AddMinutes(17);
+Check(EventClock.ProgressStart(RecurringActivity.Legion, new(now, nextLegion), nextLegion) == now, "Use the actual published interval");
+Check(EventClock.ProgressStart(RecurringActivity.WorldBoss, null, nextLegion) == nextLegion.AddMinutes(-210), "Use the calculated cycle when needed");
+
 var launcherSession = new OverlaySession();
 launcherSession.RequestPanel();
 Check(launcherSession.Update(null, true) == OverlaySurface.Hidden, "Launching timers waits for game focus");

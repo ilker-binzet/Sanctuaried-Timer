@@ -74,4 +74,12 @@
   <data name="GuideExpand" xml:space="preserve"><value>Look beside the Windows clock. If the timer icon is hidden, open the up arrow to see more icons.</value></data>
   <data name="GuideRestore" xml:space="preserve"><value>Double-click the timer to reopen this window. Try it with “Minimize to tray”.</value></data>
   <data name="Repository" xml:space="preserve"><value>GitHub repository</value></data>
+  <data name="TrackedEvents" xml:space="preserve"><value>Tracked events</value></data>
+  <data name="TrackedEventsHint" xml:space="preserve"><value>Show at least one event. Pinned events stay at the top.</value></data>
+  <data name="PinEvent" xml:space="preserve"><value>Pin</value></data>
+  <data name="UnpinEvent" xml:space="preserve"><value>Unpin</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>Move up</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>Move down</value></data>
+  <data name="RegionDrySteppes" xml:space="preserve"><value>Dry Steppes</value></data>
+  <data name="RegionFracturedPeaks" xml:space="preserve"><value>Fractured Peaks</value></data>
 </root>

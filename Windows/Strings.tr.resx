@@ -74,4 +74,12 @@
   <data name="GuideExpand" xml:space="preserve"><value>Windows saatinin yanına bakın. Sayaç simgesi gizliyse diğer simgeleri görmek için yukarı oka tıklayın.</value></data>
   <data name="GuideRestore" xml:space="preserve"><value>Bu ekranı yeniden açmak için sayaç simgesine çift tıklayın. “Bildirim alanına küçült” ile deneyebilirsiniz.</value></data>
   <data name="Repository" xml:space="preserve"><value>GitHub deposu</value></data>
+  <data name="TrackedEvents" xml:space="preserve"><value>İzlenen etkinlikler</value></data>
+  <data name="TrackedEventsHint" xml:space="preserve"><value>En az bir etkinlik seçin. Sabitlenen etkinlikler üstte kalır.</value></data>
+  <data name="PinEvent" xml:space="preserve"><value>Sabitle</value></data>
+  <data name="UnpinEvent" xml:space="preserve"><value>Sabiti kaldır</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>Yukarı taşı</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>Aşağı taşı</value></data>
+  <data name="RegionDrySteppes" xml:space="preserve"><value>Kurak Bozkırlar</value></data>
+  <data name="RegionFracturedPeaks" xml:space="preserve"><value>Kırık Tepeler</value></data>
 </root>

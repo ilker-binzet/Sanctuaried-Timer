@@ -1,4 +1,4 @@
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="SanctuaryTimers.OverlayWindow" Title="Sanctuaried Timer" SizeToContent="WidthAndHeight" WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False" AllowsTransparency="True" Background="Transparent" Opacity="0" Topmost="True" FontFamily="./Assets/Fonts/#Plus Jakarta Sans, Segoe UI" UseLayoutRounding="True" SnapsToDevicePixels="True" PreviewMouseLeftButtonDown="StartDrag" PreviewMouseMove="MoveDrag" PreviewMouseLeftButtonUp="FinishDrag" LostMouseCapture="OnLostDragCapture">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:local="clr-namespace:SanctuaryTimers" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="SanctuaryTimers.OverlayWindow" Title="Sanctuaried Timer" SizeToContent="WidthAndHeight" WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False" AllowsTransparency="True" Background="Transparent" Opacity="0" Topmost="True" FontFamily="./Assets/Fonts/#Plus Jakarta Sans, Segoe UI" UseLayoutRounding="True" SnapsToDevicePixels="True" PreviewMouseLeftButtonDown="StartDrag" PreviewMouseMove="MoveDrag" PreviewMouseLeftButtonUp="FinishDrag" LostMouseCapture="OnLostDragCapture">
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -23,7 +23,7 @@
                 <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
             </Style>
             <Style x:Key="Clock" TargetType="TextBlock">
-                <Setter Property="FontFamily" Value="./Assets/Fonts/#JetBrains Mono, Consolas"/>
+                <Setter Property="FontFamily" Value="./Assets/Fonts/#Inter, Segoe UI"/>
                 <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
                 <Setter Property="FontSize" Value="{DynamicResource PanelClockSize}"/>
                 <Setter Property="FontWeight" Value="SemiBold"/>
@@ -149,88 +149,89 @@
                             </StackPanel>
                         </DockPanel>
                     </Border>
-                    <Border x:Name="HelltideRow" BorderBrush="{DynamicResource PanelEdge}">
-                        <StackPanel>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <Border x:Name="HelltideIconFrame" CornerRadius="4" VerticalAlignment="Center" BorderBrush="{DynamicResource PanelEdge}">
-                                    <Control x:Name="HelltideIcon"/>
-                                </Border>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <DockPanel LastChildFill="False">
-                                        <TextBlock x:Name="HelltideTitle" Style="{StaticResource EventTitle}"/>
-                                        <Border x:Name="LiveBadge" Background="{DynamicResource LiveSurface}" CornerRadius="4" Margin="8,0,0,0" VerticalAlignment="Center">
-                                            <TextBlock Text="LIVE" Foreground="{DynamicResource LiveText}" FontSize="12" FontWeight="SemiBold"/>
-                                        </Border>
-                                    </DockPanel>
-                                    <TextBlock x:Name="HelltideRegion" Style="{StaticResource Subtitle}" Foreground="{DynamicResource PanelText}" FontSize="13"/>
-                                    <TextBlock x:Name="Forecast" Style="{StaticResource Subtitle}" TextWrapping="Wrap"/>
-                                </StackPanel>
-                                <StackPanel Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Right">
-                                    <TextBlock x:Name="HelltideCountdownLabel" Style="{StaticResource EventDetail}" FontSize="12" HorizontalAlignment="Right"/>
-                                    <TextBlock x:Name="HelltideTime" Style="{StaticResource Clock}" Foreground="{DynamicResource PanelAccent}"/>
-                                    <TextBlock x:Name="HelltideCaption" Style="{StaticResource Subtitle}" HorizontalAlignment="Right"/>
-                                </StackPanel>
-                            </Grid>
-                            <Border x:Name="ProgressTrack" Height="4" Margin="0,12,0,0" CornerRadius="2" Background="{DynamicResource PanelRaised}">
-                                <Border CornerRadius="2" Background="{DynamicResource PanelAccent}" RenderTransformOrigin="0,0.5">
-                                    <Border.RenderTransform>
-                                        <ScaleTransform x:Name="ProgressFill"/>
-                                    </Border.RenderTransform>
-                                </Border>
-                            </Border>
-                        </StackPanel>
-                    </Border>
-                    <Border x:Name="BossRow" BorderBrush="{DynamicResource PanelEdge}">
-                        <StackPanel>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <Border x:Name="BossIconFrame" CornerRadius="4" VerticalAlignment="Center" BorderBrush="{DynamicResource PanelEdge}">
-                                    <Control x:Name="BossIcon"/>
-                                </Border>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock x:Name="BossTitle" Style="{StaticResource EventTitle}"/>
-                                    <TextBlock x:Name="BossDetail" Style="{StaticResource Subtitle}" FontSize="{DynamicResource PanelDetailSize}"/>
-                                </StackPanel>
-                                <StackPanel Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Right">
-                                    <TextBlock x:Name="BossCountdownLabel" Style="{StaticResource EventDetail}" FontSize="12" HorizontalAlignment="Right"/>
-                                    <TextBlock x:Name="BossTime" Style="{StaticResource Clock}" Foreground="{DynamicResource BossColor}"/>
-                                    <TextBlock x:Name="BossCaption" Style="{StaticResource Subtitle}" HorizontalAlignment="Right"/>
-                                </StackPanel>
-                            </Grid>
-                        </StackPanel>
-                    </Border>
-                    <Border x:Name="LegionRow" BorderBrush="{DynamicResource PanelEdge}">
-                        <StackPanel>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <Border x:Name="LegionIconFrame" CornerRadius="4" VerticalAlignment="Center" BorderBrush="{DynamicResource PanelEdge}">
-                                    <Control x:Name="LegionIcon"/>
-                                </Border>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock x:Name="LegionTitle" Style="{StaticResource EventTitle}"/>
-                                    <TextBlock x:Name="LegionDetail" Style="{StaticResource Subtitle}" FontSize="{DynamicResource PanelDetailSize}"/>
-                                </StackPanel>
-                                <StackPanel Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Right">
-                                    <TextBlock x:Name="LegionCountdownLabel" Style="{StaticResource EventDetail}" FontSize="12" HorizontalAlignment="Right"/>
-                                    <TextBlock x:Name="LegionTime" Style="{StaticResource Clock}" Foreground="{DynamicResource LegionColor}"/>
-                                    <TextBlock x:Name="LegionCaption" Style="{StaticResource Subtitle}" HorizontalAlignment="Right"/>
-                                </StackPanel>
-                            </Grid>
-                        </StackPanel>
-                    </Border>
+                    <StackPanel x:Name="EventRows">
+                        <Border x:Name="HelltideRow" BorderBrush="{DynamicResource PanelEdge}">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border x:Name="HelltideIconFrame" CornerRadius="4" VerticalAlignment="Center" BorderBrush="{DynamicResource PanelEdge}">
+                                        <Control x:Name="HelltideIcon"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <DockPanel LastChildFill="False">
+                                            <TextBlock x:Name="HelltideTitle" Style="{StaticResource EventTitle}"/>
+                                            <Border x:Name="LiveBadge" Background="{DynamicResource LiveSurface}" CornerRadius="4" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="LIVE" Foreground="{DynamicResource LiveText}" FontSize="12" FontWeight="SemiBold"/>
+                                            </Border>
+                                        </DockPanel>
+                                        <TextBlock x:Name="HelltideRegion" Style="{StaticResource Subtitle}" Foreground="{DynamicResource PanelText}" FontSize="13"/>
+                                        <TextBlock x:Name="Forecast" Style="{StaticResource Subtitle}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                        <TextBlock x:Name="HelltideCountdownLabel" Style="{StaticResource EventDetail}" FontSize="12" HorizontalAlignment="Right"/>
+                                        <TextBlock x:Name="HelltideTime" Style="{StaticResource Clock}" Foreground="{DynamicResource PanelAccent}"/>
+                                        <TextBlock x:Name="HelltideCaption" Style="{StaticResource Subtitle}" HorizontalAlignment="Right"/>
+                                    </StackPanel>
+                                </Grid>
+                                <local:EventProgress x:Name="HelltideProgress" Height="3" Background="{DynamicResource PanelRaised}"
+                                                     Foreground="{DynamicResource PanelAccent}" IsHitTestVisible="False" Focusable="False"/>
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="BossRow" BorderBrush="{DynamicResource PanelEdge}">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border x:Name="BossIconFrame" CornerRadius="4" VerticalAlignment="Center" BorderBrush="{DynamicResource PanelEdge}">
+                                        <Control x:Name="BossIcon"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock x:Name="BossTitle" Style="{StaticResource EventTitle}"/>
+                                        <TextBlock x:Name="BossDetail" Style="{StaticResource Subtitle}" FontSize="{DynamicResource PanelDetailSize}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                        <TextBlock x:Name="BossCountdownLabel" Style="{StaticResource EventDetail}" FontSize="12" HorizontalAlignment="Right"/>
+                                        <TextBlock x:Name="BossTime" Style="{StaticResource Clock}" Foreground="{DynamicResource BossColor}"/>
+                                        <TextBlock x:Name="BossCaption" Style="{StaticResource Subtitle}" HorizontalAlignment="Right"/>
+                                    </StackPanel>
+                                </Grid>
+                                <local:EventProgress x:Name="BossProgress" Height="3" Background="{DynamicResource PanelRaised}"
+                                                     Foreground="{DynamicResource BossColor}" IsHitTestVisible="False" Focusable="False"/>
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="LegionRow" BorderBrush="{DynamicResource PanelEdge}">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border x:Name="LegionIconFrame" CornerRadius="4" VerticalAlignment="Center" BorderBrush="{DynamicResource PanelEdge}">
+                                        <Control x:Name="LegionIcon"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LegionTitle" Style="{StaticResource EventTitle}"/>
+                                        <TextBlock x:Name="LegionDetail" Style="{StaticResource Subtitle}" FontSize="{DynamicResource PanelDetailSize}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                        <TextBlock x:Name="LegionCountdownLabel" Style="{StaticResource EventDetail}" FontSize="12" HorizontalAlignment="Right"/>
+                                        <TextBlock x:Name="LegionTime" Style="{StaticResource Clock}" Foreground="{DynamicResource LegionColor}"/>
+                                        <TextBlock x:Name="LegionCaption" Style="{StaticResource Subtitle}" HorizontalAlignment="Right"/>
+                                    </StackPanel>
+                                </Grid>
+                                <local:EventProgress x:Name="LegionProgress" Height="3" Background="{DynamicResource PanelRaised}"
+                                                     Foreground="{DynamicResource LegionColor}" IsHitTestVisible="False" Focusable="False"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
                     <DockPanel x:Name="PanelFooter" Margin="0,16,0,0" TextElement.FontSize="12" TextElement.Foreground="{DynamicResource PanelOutline}">
                         <TextBlock DockPanel.Dock="Right" Text="{DynamicResource StandardDensity}"/>
                         <TextBlock x:Name="FooterShortcut"/>
@@ -263,6 +264,13 @@
                                     </StackPanel>
                                 </Border>
                             </DockPanel>
+                        </Border>
+                        <Border Style="{StaticResource OptionGroup}" Padding="12,8" Margin="0,10,0,2">
+                            <local:EventRowsEditor x:Name="EventEditor">
+                                <local:EventRowsEditor.Resources>
+                                    <Style TargetType="Button" BasedOn="{StaticResource SettingButton}"/>
+                                </local:EventRowsEditor.Resources>
+                            </local:EventRowsEditor>
                         </Border>
                         <TextBlock Margin="4,12,0,4" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource PanelOutline}" Text="{DynamicResource AppearanceHeading}"/>
                         <Border Style="{StaticResource OptionGroup}">

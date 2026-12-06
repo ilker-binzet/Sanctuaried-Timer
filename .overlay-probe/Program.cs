@@ -23,6 +23,7 @@ internal static class OverlayProbe
         foreach (var (language, density, layout, theme) in new[] {
             ("en","Standard","Obsidian","LayoutDefault"), ("tr","Standard","Obsidian","LayoutDefault"),
             ("tr","Standard","Classic","LayoutDefault"), ("en","Compact","Obsidian","LayoutDefault"),
+            ("tr","Compact","Obsidian","LayoutDefault"), ("tr","Minimal","Obsidian","LayoutDefault"),
             ("en","Minimal","Obsidian","LayoutDefault"), ("tr","Standard","Obsidian","Hellfire"),
             ("tr","Standard","Obsidian","Charcoal") })
         {
@@ -38,9 +39,10 @@ internal static class OverlayProbe
                 Option("OverlayTheme", theme), 100, false, language == "tr",
                 Option("OverlayLayout", layout), Option("OverlayDensity", density), 100
             }));
-            Set("regionObservations", new[] { new HelltideObservation(now.AddMinutes(-20).AddSeconds(-31),
-                "Kehjistan", now.AddMinutes(34).AddSeconds(29)) });
-            Set("worldBoss", new RecurringObservation(now.AddMinutes(9).AddSeconds(29), null, "Wandering Death", "Scosglen"));
+            var slot = new DateTimeOffset(2026, 12, 5, 14, 0, 0, TimeSpan.Zero);
+            Set("regionObservations", new[] { new HelltideObservation(slot, "Fractured Peaks", slot.AddMinutes(55)),
+                new HelltideObservation(slot.AddHours(1), "Dry Steppes") });
+            Set("worldBoss", new RecurringObservation(now.AddMinutes(9).AddSeconds(29), null, "Wandering Death", "Dry Steppes"));
             Set("legion", new RecurringObservation(now.AddMinutes(4).AddSeconds(29), null));
             Set("settingsShortcut", "Ctrl+Shift+F9");
             Set("panelShortcut", "Ctrl+Shift+F8");
@@ -64,19 +66,27 @@ internal static class OverlayProbe
             Invoke("PlaceOverlay", game);
             Arrange(root);
             Check(((TextBlock)Field("HelltideTime")!).Text == "34:29", "Helltide time");
-            Check(((TextBlock)Field("Forecast")!).Text.Contains("Hawezar"), "Next region");
             Check(((TextBlock)Field("BossTime")!).Text == "09:29", "Boss time");
             Check(((TextBlock)Field("LegionTime")!).Text == "04:29", "Legion time");
-            CheckTypeface((TextBlock)Field("HelltideTime")!, "JetBrains Mono");
+            CheckTypeface((TextBlock)Field("HelltideTime")!, "Inter");
             CheckTypeface((TextBlock)Field("BossTitle")!, "Plus Jakarta Sans");
             var standard = layout == "Obsidian" && density == "Standard" && theme == "LayoutDefault";
             if (standard)
             {
                 CheckTypeface((TextBlock)Field("BrandName")!, "Cinzel");
-                Check(((ScaleTransform)Field("ProgressFill")!).ScaleX is > 0.62 and < 0.64, "Helltide remaining fraction");
+                Check(((EventProgress)Field("HelltideProgress")!).Fraction is > 0.36 and < 0.38, "Helltide elapsed fraction");
+                Check(((EventProgress)Field("BossProgress")!).Fraction is > 0.95 and < 0.96, "World Boss elapsed fraction");
+                Check(((EventProgress)Field("LegionProgress")!).Fraction is > 0.81 and < 0.83, "Legion elapsed fraction");
             }
             string name = standard ? $"overlay-{language}" : $"{layout}-{density}-{theme}";
             WriteImage(root, Path.Combine(args[0], name + ".png"));
+            var fractured = language == "tr" ? "Kırık Tepeler" : "Fractured Peaks";
+            var steppes = language == "tr" ? "Kurak Bozkırlar" : "Dry Steppes";
+            Check(((TextBlock)Field(density == "Standard" ? "HelltideRegion" : "HelltideTitle")!).Text.Contains(fractured),
+                "Localized current region");
+            Check(((TextBlock)Field("Forecast")!).Text.Contains(steppes) &&
+                ((TextBlock)Field(density == "Minimal" ? "BossTitle" : "BossDetail")!).Text.Contains(steppes),
+                "Localized next Helltide and World Boss regions");
             if (standard && language == "tr")
             {
                 var settings = (Border)Field("SettingsPanel")!;
@@ -90,13 +100,13 @@ internal static class OverlayProbe
                 Check(panel.Width == 320, "Density selector switches to strip");
             }
             if (standard)
-                CheckLauncher(window, language, args[0]);
+                CheckLauncher(window, language, args[0], storage);
             window.Close();
         }
         Directory.Delete(storage, recursive: true);
     }
 
-    private static void CheckLauncher(OverlayWindow overlay, string language, string output)
+    private static void CheckLauncher(OverlayWindow overlay, string language, string output, string storage)
     {
         var open = typeof(OverlayWindow).GetMethod("OpenLauncher", Members)!;
         LauncherWindow Open()
@@ -119,9 +129,36 @@ internal static class OverlayProbe
         Click("GuideTab");
         Check(((FrameworkElement)launcher.FindName("GuidePage")).IsVisible, "Tray tutorial opens");
         Click("SettingsTab");
+        launcher.UpdateLayout();
+        WriteImage((FrameworkElement)launcher.Content, Path.Combine(output, $"launch-settings-{language}.png"));
         var scale = (ComboBox)launcher.FindName("ScaleChoice");
         scale.SelectedValue = 90;
         Check(((ScaleTransform)overlay.FindName("PanelScale")).ScaleX == 0.9, "Launcher settings update the real overlay");
+        launcher.UpdateLayout();
+        var editor = (EventRowsEditor)launcher.FindName("EventEditor");
+        var rows = (ItemsControl)editor.FindName("Rows");
+        void Select(int index, string control, bool? visible = null)
+        {
+            launcher.UpdateLayout();
+            var row = (ContentPresenter)rows.ItemContainerGenerator.ContainerFromIndex(index);
+            var button = (System.Windows.Controls.Primitives.ButtonBase)row.ContentTemplate.FindName(control, row);
+            if (button is CheckBox box) box.IsChecked = visible;
+            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        }
+        Select(2, "Pin");
+        var container = (StackPanel)overlay.FindName("EventRows");
+        Check(container.Children[0] == overlay.FindName("LegionRow"), "Pinned Legion moves to top");
+        Select(1, "VisibleChoice", false);
+        Select(2, "VisibleChoice", false);
+        Check(container.Children.Cast<FrameworkElement>().Count(r => r.Visibility == Visibility.Visible) == 1,
+            "Only the selected event occupies layout space");
+        var restored = (OverlayWindow)Activator.CreateInstance(typeof(OverlayWindow), Members, null, [storage], null)!;
+        var restoredRows = (StackPanel)restored.FindName("EventRows");
+        Check(restoredRows.Children[0] == restored.FindName("LegionRow") &&
+            restoredRows.Children.Cast<FrameworkElement>().Count(r => r.Visibility == Visibility.Visible) == 1,
+            "Visibility, order and pin survive restarting the overlay");
+        restored.Close();
+        typeof(OverlayWindow).GetMethod("ChangeEvents", Members)!.Invoke(overlay, [TrackedEvents.Restore(null)]);
         Click("TrayButton");
         Check(!launcher.IsVisible, "Minimize dismisses only the launcher");
         launcher = Open();

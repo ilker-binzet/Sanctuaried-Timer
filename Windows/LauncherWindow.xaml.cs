@@ -42,6 +42,8 @@ public partial class LauncherWindow : Window
 
     private string T(string key) => UiText.Get(key, overlay.Preferences.Turkish);
 
+    internal void RefreshEventEditor() => EventEditor.Display(overlay.EventChoices, overlay.Preferences.Turkish, overlay.ChangeEvents);
+
     internal void RefreshPreferences()
     {
         loadingOptions = true;
@@ -52,6 +54,7 @@ public partial class LauncherWindow : Window
                 "Layout", "Theme", "Scale", "Background" })
                 Resources[key] = T(key);
             var prefs = overlay.Preferences;
+            RefreshEventEditor();
             SetOptions(LanguageChoice, new[] { KeyValuePair.Create(false, "English"), KeyValuePair.Create(true, "Türkçe") }, prefs.Turkish);
             SetEnumOptions(DensityChoice, prefs.Density ?? OverlayDensity.Standard);
             SetEnumOptions(LayoutChoice, prefs.Layout);

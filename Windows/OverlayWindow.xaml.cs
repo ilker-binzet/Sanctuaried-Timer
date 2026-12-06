@@ -60,6 +60,7 @@ public partial class OverlayWindow : Window
     private bool dragging;
     private LauncherWindow? launcher;
     internal Appearance Preferences => appearance;
+    internal EventRowOption[] EventChoices { get; private set; }
 
     private bool ShowsCountdowns => surface is OverlaySurface.Panel or OverlaySurface.Settings;
     private bool NeedsWindowFallback => foregroundHook == 0 || (surface != OverlaySurface.Hidden && gameWindowHook == 0);
@@ -71,6 +72,7 @@ public partial class OverlayWindow : Window
     {
         this.storage = storage;
         InitializeComponent();
+        EventChoices = TrackedEvents.Restore(Read<EventRowOption[]>("events.json"));
         offsets = Read<OverlayOffset>("position.json") ?? offsets;
         appearance = Read<Appearance>("appearance.json") ?? appearance;
         if (!Enum.IsDefined(appearance.Theme))
@@ -97,21 +99,21 @@ public partial class OverlayWindow : Window
 
         feeds =
         [
-            CreatePoll("world-boss.json", worldBoss != null,
+            CreatePoll(EventKind.WorldBoss, "world-boss.json", worldBoss != null,
                 at => FeedFreshness.Recurring(at, worldBoss, requireBossDetails: true), async token =>
                 {
                     var previous = worldBoss;
                     worldBoss = await ReadAndCacheFeedAsync("world-boss.json", previous, HelltidesFeed.FetchWorldBossAsync, token);
                     return previous != worldBoss;
                 }),
-            CreatePoll("legion.json", legion != null,
+            CreatePoll(EventKind.Legion, "legion.json", legion != null,
                 at => FeedFreshness.Recurring(at, legion, requireBossDetails: false), async token =>
                 {
                     var previous = legion;
                     legion = await ReadAndCacheFeedAsync("legion.json", previous, HelltidesFeed.FetchLegionAsync, token);
                     return previous != legion;
                 }),
-            CreatePoll("regions.json", regionObservations.Length > 0,
+            CreatePoll(EventKind.Helltide, "regions.json", regionObservations.Length > 0,
                 at => FeedFreshness.Helltide(at, regionObservations), UpdateHelltideAsync)
         ];
 
@@ -313,7 +315,7 @@ public partial class OverlayWindow : Window
         if (ShowsCountdowns)
         {
             foreach (var feed in feeds)
-                if (!feed.Busy && now >= feed.NextPoll)
+                if (feed.Enabled && !feed.Busy && now >= feed.NextPoll)
                     _ = RefreshAsync(feed);
 
             if (detailsDirty || now.ToUnixTimeSeconds() != lastDraw.ToUnixTimeSeconds())
@@ -331,10 +333,10 @@ public partial class OverlayWindow : Window
             wakeTimer.Stop();
     }
 
-    private FeedPoll CreatePoll(string file, bool hasData, Func<DateTimeOffset, DateTimeOffset> expires,
+    private FeedPoll CreatePoll(EventKind kind, string file, bool hasData, Func<DateTimeOffset, DateTimeOffset> expires,
         Func<CancellationToken, Task<bool>> update)
     {
-        var feed = new FeedPoll(update, expires);
+        var feed = new FeedPoll(kind, update, expires);
         if (!hasData)
             return feed;
         // The atomic data file's write time is a conservative validation time after a restart.
@@ -422,11 +424,22 @@ public partial class OverlayWindow : Window
         if (detailsDirty || now >= nextEventChange || now < lastDraw)
             DrawEventDetails(now);
         lastDraw = now;
-        SetText(HelltideTime, EventClock.Countdown(displayedHelltide.CountdownTarget, now));
-        if (ProgressTrack.Visibility == Visibility.Visible)
-            ProgressFill.ScaleX = Math.Clamp((displayedHelltide.End - now) / (displayedHelltide.End - displayedHelltide.Start), 0, 1);
-        SetText(BossTime, EventClock.Countdown(displayedBoss.Start, now));
-        SetText(LegionTime, EventClock.Countdown(displayedLegion.Start, now));
+        if (HelltideRow.Visibility == Visibility.Visible)
+        {
+            SetText(HelltideTime, EventClock.Countdown(displayedHelltide.CountdownTarget, now));
+            HelltideProgress.Update(displayedHelltide.IsActive ? displayedHelltide.Start : displayedHelltide.End,
+                displayedHelltide.CountdownTarget, now);
+        }
+        if (BossRow.Visibility == Visibility.Visible)
+        {
+            SetText(BossTime, EventClock.Countdown(displayedBoss.Start, now));
+            BossProgress.Update(EventClock.ProgressStart(RecurringActivity.WorldBoss, worldBoss, displayedBoss.Start), displayedBoss.Start, now);
+        }
+        if (LegionRow.Visibility == Visibility.Visible)
+        {
+            SetText(LegionTime, EventClock.Countdown(displayedLegion.Start, now));
+            LegionProgress.Update(EventClock.ProgressStart(RecurringActivity.Legion, legion, displayedLegion.Start), displayedLegion.Start, now);
+        }
     }
 
     private void DrawEventDetails(DateTimeOffset now)
@@ -444,8 +457,8 @@ public partial class OverlayWindow : Window
             nextEventChange = gathering.Start;
         detailsDirty = false;
 
-        var current = EventClock.RegionAt(helltide.Start, regionObservations, allowForecast: false).Name;
-        var upcoming = EventClock.RegionAt(helltide.NextStart, regionObservations, allowForecast: true).Name;
+        var current = UiText.Region(EventClock.RegionAt(helltide.Start, regionObservations, allowForecast: false).Name, appearance.Turkish);
+        var upcoming = UiText.Region(EventClock.RegionAt(helltide.NextStart, regionObservations, allowForecast: true).Name, appearance.Turkish);
         LiveBadge.Visibility = helltide.IsActive && (helltide.EndReported || current is not null)
             ? Visibility.Visible : Visibility.Collapsed;
         var standard = Density == OverlayDensity.Standard;
@@ -464,11 +477,11 @@ public partial class OverlayWindow : Window
         SetOptionalText(HelltideCaption, minimal || (ClassicRows && standard) ? null : standard ? closes
             : helltide.EndReported && helltide.IsActive ? LocalTime(helltide.End) : null);
         SetText(HelltideCountdownLabel, T(helltide.IsActive ? "EndsIn" : "StartsIn"));
-        ProgressTrack.Visibility = VisibleIf(Featured && helltide.IsActive);
-        FeedDot.Visibility = VisibleIf(Featured && feeds.All(feed => feed.Succeeded && !feed.Failed));
-        SetText(BossTitle, minimal ? boss.Region ?? boss.Name ?? T("WorldBoss") : (standard ? T("NextPrefix") : "") + T("WorldBoss"));
-        SetOptionalText(BossDetail, minimal ? null : boss.Name != null && boss.Region != null
-            ? $"{boss.Region} · {boss.Name}" : boss.Region ?? boss.Name);
+        FeedDot.Visibility = VisibleIf(Featured && feeds.All(feed => !feed.Enabled || feed.Succeeded && !feed.Failed));
+        var bossRegion = UiText.Region(boss.Region, appearance.Turkish);
+        SetText(BossTitle, minimal ? bossRegion ?? boss.Name ?? T("WorldBoss") : (standard ? T("NextPrefix") : "") + T("WorldBoss"));
+        SetOptionalText(BossDetail, minimal ? null : boss.Name != null && bossRegion != null
+            ? $"{bossRegion} · {boss.Name}" : bossRegion ?? boss.Name);
         SetText(LegionTitle, (standard ? T("NextPrefix") : "") + T("Legion"));
         SetOptionalText(LegionDetail, minimal ? null : T(standard ? "LegionCycle" : "LegionCycleShort"));
         SetText(BossCountdownLabel, T("SpawnsIn"));
@@ -777,8 +790,10 @@ public partial class OverlayWindow : Window
     private sealed record LegacySchedule(LegacyStart[]? WorldBoss, LegacyStart[]? Legion);
     private sealed record LegacyStart(DateTimeOffset Start, string? Boss);
 
-    private sealed class FeedPoll(Func<CancellationToken, Task<bool>> update, Func<DateTimeOffset, DateTimeOffset> expires)
+    private sealed class FeedPoll(EventKind kind, Func<CancellationToken, Task<bool>> update, Func<DateTimeOffset, DateTimeOffset> expires)
     {
+        internal EventKind Kind { get; } = kind;
+        internal bool Enabled { get; set; } = true;
         internal Func<CancellationToken, Task<bool>> Update { get; } = update;
         internal Func<DateTimeOffset, DateTimeOffset> Expires { get; } = expires;
         internal DateTimeOffset NextPoll { get; set; }

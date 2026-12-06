@@ -21,6 +21,19 @@ public static class EventClock
     private static readonly string[] Regions = ["Scosglen", "Dry Steppes", "Kehjistan", "Hawezar", "Fractured Peaks"];
     private static readonly TimeSpan EstimatedBaseDuration = TimeSpan.FromMinutes(55);
 
+    public static TimeSpan Period(RecurringActivity activity) => activity switch
+    {
+        RecurringActivity.WorldBoss => TimeSpan.FromMinutes(210),
+        RecurringActivity.Legion => TimeSpan.FromMinutes(25),
+        _ => throw new ArgumentOutOfRangeException(nameof(activity))
+    };
+
+    public static DateTimeOffset ProgressStart(RecurringActivity activity, RecurringObservation? observation, DateTimeOffset next) =>
+        observation?.NextStart == next && observation.Start < next ? observation.Start : next - Period(activity);
+
+    public static double ElapsedFraction(DateTimeOffset start, DateTimeOffset end, DateTimeOffset now) =>
+        end <= start ? 0 : Math.Clamp((now - start) / (end - start), 0, 1);
+
     public static RecurringCountdown NextRecurring(RecurringActivity activity, RecurringObservation? observation,
         DateTimeOffset now)
     {
@@ -30,12 +43,8 @@ public static class EventClock
             return new RecurringCountdown(next, null, Calculated: false);
 
         // Blizzard specifies the intervals. The UTC phases were checked against the live schedules.
-        var (period, phase) = activity switch
-        {
-            RecurringActivity.WorldBoss => (12600, 10800),
-            RecurringActivity.Legion => (1500, 1200),
-            _ => throw new ArgumentOutOfRangeException(nameof(activity))
-        };
+        var period = (long)Period(activity).TotalSeconds;
+        var phase = activity == RecurringActivity.WorldBoss ? 10800 : 1200;
         long elapsed = (now.ToUnixTimeSeconds() - phase) % period;
         if (elapsed < 0)
             elapsed += period;

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -81,6 +82,22 @@ public partial class OverlayWindow
         LiveBadge.Padding = standard ? new Thickness(8,4,8,4) : new Thickness(4,0,4,0);
         HelltideCountdownLabel.Visibility = BossCountdownLabel.Visibility = LegionCountdownLabel.Visibility = VisibleIf(ClassicRows && standard);
         Forecast.Visibility = BossCaption.Visibility = LegionCaption.Visibility = VisibleIf(!minimal);
+        var last = EventChoices.Last(r => r.Visible).Kind;
+        for (var i = 0; i < EventChoices.Length; i++)
+        {
+            var choice = EventChoices[i];
+            var row = choice.Kind switch { EventKind.Helltide => HelltideRow, EventKind.WorldBoss => BossRow, _ => LegionRow };
+            if (EventRows.Children.IndexOf(row) != i)
+            {
+                EventRows.Children.Remove(row);
+                EventRows.Children.Insert(i, row);
+            }
+            row.Visibility = VisibleIf(choice.Visible);
+            var hasNext = choice.Kind != last;
+            row.Margin = new Thickness(0, 0, 0, cards && hasNext ? (compact ? 4 : 8) : 0);
+            row.BorderThickness = cards ? new Thickness(1) : new Thickness(0, 0, 0, hasNext ? 1 : 0);
+        }
+        HelltideProgress.Margin = BossProgress.Margin = LegionProgress.Margin = new Thickness(0, standard ? 8 : 3, 0, 0);
         foreach (var (row, iconFrame, icon, name) in new[] {
             (HelltideRow, HelltideIconFrame, HelltideIcon, "Helltide"),
             (BossRow, BossIconFrame, BossIcon, "Boss"), (LegionRow, LegionIconFrame, LegionIcon, "Legion") })
@@ -88,8 +105,6 @@ public partial class OverlayWindow
             var isHelltide = row == HelltideRow;
             row.Padding = minimal ? new Thickness(4,8,4,8) : compact ? new Thickness(12,8,12,8)
                 : ClassicRows ? new Thickness(16,12,16,12) : new Thickness(16);
-            row.Margin = new Thickness(0,0,0, cards && row != LegionRow ? (compact ? 4 : 8) : 0);
-            row.BorderThickness = cards ? new Thickness(1) : new Thickness(0,0,0,row == LegionRow ? 0 : 1);
             row.CornerRadius = new CornerRadius(cards ? 6 : 0);
             row.Background = isHelltide && !minimal ? ColorResource("PanelCard") : cards ? ColorResource("PanelLow") : null;
             iconFrame.Width = iconFrame.Height = standard ? (ClassicRows ? 36 : 40) : 16;
@@ -101,8 +116,27 @@ public partial class OverlayWindow
         }
     }
 
+    internal void ChangeEvents(EventRowOption[] choices)
+    {
+        EventChoices = choices;
+        Save("events.json", choices);
+        ApplyPanelLayout();
+        RefreshEventEditor();
+        launcher?.RefreshEventEditor();
+        detailsDirty = true;
+        FollowGame();
+    }
+
+    private void RefreshEventEditor()
+    {
+        foreach (var feed in feeds)
+            feed.Enabled = EventChoices.First(r => r.Kind == feed.Kind).Visible;
+        EventEditor.Display(EventChoices, appearance.Turkish, ChangeEvents);
+    }
+
     private void ApplySettings()
     {
+        RefreshEventEditor();
         MarkOptions([StandardButton, CompactButton, MinimalButton], Density.ToString());
         MarkOptions([ClassicButton, ObsidianButton], appearance.Layout.ToString());
         MarkOptions([LayoutDefaultButton, CharcoalButton, HellfireButton], appearance.Theme.ToString(), swatch: true);
