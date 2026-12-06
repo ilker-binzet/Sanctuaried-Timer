@@ -14,9 +14,15 @@
 
 ## Panel önizlemesi
 
-<p><img src="docs/readme/overlay-tr.png" width="512" alt="Obsidyen panelinde Kehjistan’daki canlı Helltide, sıradaki bölge Hawezar, Dünya Bosu ve Legion sayaçları"></p>
+[v0.6.0](https://github.com/ilker-binzet/Sanctuaried-Timer/releases/tag/v0.6.0) sürümünün Windows ekranları. Oyun içi panelde örnek etkinlik verileri gösteriliyor. Görselleri tam boyutta açmak için üzerlerine tıklayabilirsiniz.
 
-*Örnek etkinlik verileriyle Obsidyen düzeni ve Standart yoğunluk.*
+| Oyun içi panel | Açılış ekranı |
+| --- | --- |
+| <a href="docs/readme/overlay-tr.png"><img src="docs/readme/overlay-tr.png" width="360" alt="Kehjistan’daki Helltide, sıradaki bölge Hawezar, Dünya Bosu ve Legion sayaçlarını gösteren Obsidyen paneli."></a> | <a href="docs/readme/launch-tr.png"><img src="docs/readme/launch-tr.png" width="360" alt="Diablo IV’ü bekleyen açılış ekranı ve oyun içi kısayollar."></a> |
+
+| Açılış ekranındaki ayarlar | Simge rehberi |
+| --- | --- |
+| <a href="docs/readme/launch-settings-tr.png"><img src="docs/readme/launch-settings-tr.png" width="360" alt="Dil, yoğunluk, düzen, tema, ölçek ve saydamlık seçenekleri."></a> | <a href="docs/readme/tray-guide-tr.png"><img src="docs/readme/tray-guide-tr.png" width="360" alt="Windows bildirim alanı ve gizli simgeler okunun üzerinde gösterilen sayaç simgesi."></a> |
 
 ## Hızlı başlangıç
 
@@ -30,7 +36,7 @@
 | Oyun içi ayarları aç | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F9</kbd> |
 | Paneli taşı | Ayarlar açıkken sayaç panelini veya ayar başlığını sürükleyin. Ayarlar kapanınca sayaç paneli konumunu korur. |
 
-Bir kısayol kullanımda olduğunda uygulama **Ctrl + Alt + F8/F9** tuşlarını dener. Bildirim alanından **Oyun öne gelince ayarları aç** seçeneğini seçip oyuna da dönebilirsiniz. Varsayılan dil İngilizcedir. Türkçe için aynı menüde **Language → Türkçe** yolunu izleyin.
+Bir kısayol kullanımda olduğunda uygulama **Ctrl + Alt + F8/F9** tuşlarını dener. Bildirim alanından **Oyun öne gelince ayarları aç** seçeneğini seçip oyuna da dönebilirsiniz. Varsayılan dil İngilizcedir. Oyunu açmadan Türkçeye geçmek için açılış ekranında **Settings → Language → Türkçe** yolunu izleyin.
 
 Panel ayarlarından **Klasik** veya **Obsidyen** düzenini ve **Standart**, **Kompakt** veya **Minimal** yoğunluğu seçin. Ölçeği **%70 ile %125** arasında ayarlayın. Arka plan saydamlığını **%30 ile %100** arasında ayarlayabilirsiniz. **Kömür** ve **Cehennem** temalarında her etkinliğin ayrı bir rengi vardır. **Düzene göre** seçeneği, düzenin kendi renklerini kullanır.
 

@@ -14,9 +14,15 @@
 
 ## Overlay preview
 
-<p><img src=".overlay-probe/previews" width="512" alt="Obsidian overlay with the live Helltide in Kehjistan, the next region Hawezar, and World Boss and Legion countdowns"></p>
+Windows screens from [v0.6.0](https://github.com/ilker-binzet/Sanctuaried-Timer/releases/tag/v0.6.0). The in-game overlay shows sample event data. Select a screenshot to see it at full size.
 
-*Obsidian layout at Standard density, shown with sample event data.*
+| In-game overlay | Launch window |
+| --- | --- |
+| <a href="docs/readme/overlay-en.png"><img src="docs/readme/overlay-en.png" width="360" alt="Obsidian panel with the Helltide in Kehjistan, the next region Hawezar, and World Boss and Legion countdowns."></a> | <a href="docs/readme/launch-en.png"><img src="docs/readme/launch-en.png" width="360" alt="Overview waiting for Diablo IV, with the in-game keyboard shortcuts."></a> |
+
+| Launcher settings | Tray guide |
+| --- | --- |
+| <a href="docs/readme/launch-settings-en.png"><img src="docs/readme/launch-settings-en.png" width="360" alt="Language, density, layout, theme, scale and opacity controls."></a> | <a href="docs/readme/tray-guide-en.png"><img src="docs/readme/tray-guide-en.png" width="360" alt="The Windows notification area with the timer icon above the hidden-icons arrow."></a> |
 
 ## Quick start
 
@@ -30,7 +36,7 @@
 | Open in-game settings | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F9</kbd> |
 | Move the overlay | With settings open, drag the timer panel or settings header. The timer panel keeps its position when settings close. |
 
-If a shortcut is taken, the app tries **Ctrl + Alt + F8/F9**. You can also choose **Settings on next game focus** from the notification area and return to Diablo IV. English is the default. Choose **Language → Türkçe** in the same menu for Turkish.
+If a shortcut is taken, the app tries **Ctrl + Alt + F8/F9**. You can also choose **Settings on next game focus** from the notification area and return to Diablo IV. English is the default. To switch to Turkish before opening the game, choose **Settings → Language → Türkçe** in the launch window.
 
 In the overlay settings, choose **Classic** or **Obsidian** and **Standard**, **Compact**, or **Minimal** density. Adjust scale from **70% to 125%** and background opacity from **30% to 100%**. **Charcoal** and **Hellfire** each give the three events a distinct palette. **From layout** selects the layout’s own palette.
 
