@@ -14,11 +14,11 @@
 
 ## Overlay preview
 
-Windows screens from [v0.6.0](https://github.com/ilker-binzet/Sanctuaried-Timer/releases/tag/v0.6.0). The in-game overlay shows sample event data. Select a screenshot to see it at full size.
+Windows screens from [v0.7.0](https://github.com/ilker-binzet/Sanctuaried-Timer/releases/tag/v0.7.0). The in-game overlay shows sample event data. Select a screenshot to see it at full size.
 
 | In-game overlay | Launch window |
 | --- | --- |
-| <a href="docs/readme/overlay-en.png"><img src="docs/readme/overlay-en.png" width="360" alt="Obsidian panel with the Helltide in Kehjistan, the next region Hawezar, and World Boss and Legion countdowns."></a> | <a href="docs/readme/launch-en.png"><img src="docs/readme/launch-en.png" width="360" alt="Overview waiting for Diablo IV, with the in-game keyboard shortcuts."></a> |
+| <a href="docs/readme/overlay-en.png"><img src="docs/readme/overlay-en.png" width="360" alt="Obsidian panel with the Helltide in Fractured Peaks, Dry Steppes next, and elapsed-time bars for all three events."></a> | <a href="docs/readme/launch-en.png"><img src="docs/readme/launch-en.png" width="360" alt="Overview waiting for Diablo IV, with the in-game keyboard shortcuts."></a> |
 
 | Launcher settings | Tray guide |
 | --- | --- |
@@ -40,6 +40,10 @@ If a shortcut is taken, the app tries **Ctrl + Alt + F8/F9**. You can also choos
 
 In the overlay settings, choose **Classic** or **Obsidian** and **Standard**, **Compact**, or **Minimal** density. Adjust scale from **70% to 125%** and background opacity from **30% to 100%**. **Charcoal** and **Hellfire** each give the three events a distinct palette. **From layout** selects the layout’s own palette.
 
+In **Settings → Tracked events**, select the events you want to see. Keep one, two or all three. Pin an event to keep it at the top and use the arrows to reorder events within each group. The panel fits the visible rows and remembers your choices.
+
+The countdown uses Inter with fixed-width digits and a plain zero. The thin bar below each event fills from left to right as time passes. For an active Helltide it fills until closing. Between events it fills until the next start.
+
 ## Data and accuracy
 
 | Event | Region and timing |
@@ -50,7 +54,9 @@ In the overlay settings, choose **Classic** or **Obsidian** and **Standard**, **
 
 Countdowns use UTC. Clock times follow the local Windows time zone. Helltide region forecasts cover the base game. Nahantu and Skovos follow separate expansion schedules.
 
-While the panel is visible, each Helltides.com feed refreshes independently. Complete records are cached for up to five minutes and refreshed at event boundaries. Incomplete records refresh within one minute. The app reuses recent disk records after a restart and skips disk writes for unchanged responses. Failed feeds retry after 2, 4, 8, then 10 minutes. Hiding the panel stops new requests.
+Region names follow the interface language, including the current and next Helltide regions and the World Boss region. [Diablo IV map in Turkish](https://diablo4.th.gl/tr/db/waypoints_list)
+
+While the panel is visible, each selected event’s Helltides.com feed refreshes independently. Complete records are cached for up to five minutes and refreshed at event boundaries. Incomplete records refresh within one minute. The app reuses recent disk records after a restart and skips disk writes for unchanged responses. Failed feeds retry after 2, 4, 8, then 10 minutes. Hiding the panel stops new requests.
 
 [Helltides.com](https://helltides.com/) · [Community rotation research](https://github.com/RadMageIRL/d4-tracker/blob/main/data/rotations.json) · [Blizzard 3.3.0 notes](https://news.blizzard.com/en-us/article/24316980/diablo-iv-patch-notes)
 

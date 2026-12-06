@@ -14,11 +14,11 @@
 
 ## Panel önizlemesi
 
-[v0.6.0](https://github.com/ilker-binzet/Sanctuaried-Timer/releases/tag/v0.6.0) sürümünün Windows ekranları. Oyun içi panelde örnek etkinlik verileri gösteriliyor. Görselleri tam boyutta açmak için üzerlerine tıklayabilirsiniz.
+[v0.7.0](https://github.com/ilker-binzet/Sanctuaried-Timer/releases/tag/v0.7.0) sürümünün Windows ekranları. Oyun içi panelde örnek etkinlik verileri gösteriliyor. Görselleri tam boyutta açmak için üzerlerine tıklayabilirsiniz.
 
 | Oyun içi panel | Açılış ekranı |
 | --- | --- |
-| <a href="docs/readme/overlay-tr.png"><img src="docs/readme/overlay-tr.png" width="360" alt="Kehjistan’daki Helltide, sıradaki bölge Hawezar, Dünya Bosu ve Legion sayaçlarını gösteren Obsidyen paneli."></a> | <a href="docs/readme/launch-tr.png"><img src="docs/readme/launch-tr.png" width="360" alt="Diablo IV’ü bekleyen açılış ekranı ve oyun içi kısayollar."></a> |
+| <a href="docs/readme/overlay-tr.png"><img src="docs/readme/overlay-tr.png" width="360" alt="Kırık Tepeler’deki Helltide, sıradaki bölge Kurak Bozkırlar ve üç etkinliğin ilerleme çubukları."></a> | <a href="docs/readme/launch-tr.png"><img src="docs/readme/launch-tr.png" width="360" alt="Diablo IV’ü bekleyen açılış ekranı ve oyun içi kısayollar."></a> |
 
 | Açılış ekranındaki ayarlar | Simge rehberi |
 | --- | --- |
@@ -40,6 +40,10 @@ Bir kısayol kullanımda olduğunda uygulama **Ctrl + Alt + F8/F9** tuşlarını
 
 Panel ayarlarından **Klasik** veya **Obsidyen** düzenini ve **Standart**, **Kompakt** veya **Minimal** yoğunluğu seçin. Ölçeği **%70 ile %125** arasında ayarlayın. Arka plan saydamlığını **%30 ile %100** arasında ayarlayabilirsiniz. **Kömür** ve **Cehennem** temalarında her etkinliğin ayrı bir rengi vardır. **Düzene göre** seçeneği, düzenin kendi renklerini kullanır.
 
+**Ayarlar → İzlenen etkinlikler** bölümünde görmek istediğiniz bir, iki veya üç etkinliği işaretleyin. **Sabitle** düğmesi etkinliği üstte tutar. Oklarla sabitlenenleri veya diğer etkinlikleri kendi aralarında sıralayabilirsiniz. Panel seçtiğiniz satırlara göre küçülür ve tercihlerinizi sonraki açılışta hatırlar.
+
+Sayaçlarda noktasız sıfırı ve eşit genişlikte rakamları olan Inter yazı tipi kullanılır. Her etkinliğin altındaki ince çubuk zaman geçtikçe soldan sağa dolar. Etkin Helltide için kapanışa, bekleyen etkinlikler için sıradaki başlangıca kadar ilerler.
+
 ## Veri ve doğruluk
 
 | Etkinlik | Bölge ve zamanlama |
@@ -50,7 +54,9 @@ Panel ayarlarından **Klasik** veya **Obsidyen** düzenini ve **Standart**, **Ko
 
 Sayaçlar UTC üzerinden hesaplanır. Paneldeki saatler Windows’un yerel saat dilimine göre gösterilir. Helltide bölge tahmini ana oyunu kapsar. Nahantu ve Skovos ayrı genişleme takvimlerini kullanır.
 
-Panel açıkken her Helltides.com kaynağı bağımsız yenilenir. Eksiksiz kayıtlar beş dakikaya kadar saklanır ve etkinlik geçişinde yenilenir. Eksik kayıtlar bir dakika içinde tekrar sorgulanır. Uygulama açılışta güncel disk kaydını kullanır. Aynı yanıt gelirse dosyayı tekrar yazmaz. Hata veren kaynak 2, 4, 8 ve ardından 10 dakika arayla yeniden denenir. Panel gizlendiğinde yeni istekler durur.
+Mevcut ve sıradaki Helltide bölgesiyle Dünya Bosu bölgesi arayüz dilinde gösterilir. Türkçe haritada Fractured Peaks, **Kırık Tepeler** olarak, Dry Steppes ise **Kurak Bozkırlar** olarak geçer. [Diablo IV Türkçe harita verileri](https://diablo4.th.gl/tr/db/waypoints_list)
+
+Panel açıkken seçili etkinliklerin Helltides.com kaynakları bağımsız yenilenir. Eksiksiz kayıtlar beş dakikaya kadar saklanır ve etkinlik geçişinde yenilenir. Eksik kayıtlar bir dakika içinde tekrar sorgulanır. Uygulama açılışta güncel disk kaydını kullanır. Aynı yanıt gelirse dosyayı tekrar yazmaz. Hata veren kaynak 2, 4, 8 ve ardından 10 dakika arayla yeniden denenir. Panel gizlendiğinde yeni istekler durur.
 
 [Helltides.com](https://helltides.com/) · [Topluluk rotasyon araştırması](https://github.com/RadMageIRL/d4-tracker/blob/main/data/rotations.json) · [Blizzard 3.3.0 notları](https://news.blizzard.com/en-us/article/24316980/diablo-iv-patch-notes)
 
