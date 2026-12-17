@@ -121,7 +121,7 @@ public partial class NotificationEditor : UserControl
                 DockPanel.SetDock(remove, Dock.Right);
                 remove.Click += (_, _) =>
                 {
-                    owner.SetAlerts(Options with { Rules = Options.Rules.Where(r => r with { Enabled = rule.Enabled } != rule).ToArray() });
+                    owner.SetAlerts(Options with { Rules = Options.Rules.Where(r => !r.Matches(rule)).ToArray() });
                     Refresh();
                 };
                 line.Children.Add(remove);
@@ -130,7 +130,7 @@ public partial class NotificationEditor : UserControl
                 if (rule.Minutes != 0) label += "  ·  " + string.Format(T("Minutes"), Math.Abs(rule.Minutes));
                 var check = Toggle(label, rule.Enabled, enabled => owner.SetAlerts(Options with
                 {
-                    Rules = Options.Rules.Select(r => r.Kind == kind && r.Minutes == rule.Minutes && r.End == rule.End
+                    Rules = Options.Rules.Select(r => r.Matches(rule)
                         ? r with { Enabled = enabled } : r).ToArray()
                 }));
                 line.Children.Add(check);
@@ -155,7 +155,7 @@ public partial class NotificationEditor : UserControl
                 return;
             }
             var rule = new Reminder(kind, timing.SelectedIndex >= 3, value * direction);
-            if (Options.Rules.Any(r => r with { Enabled = true } == rule))
+            if (Options.Rules.Any(r => r.Matches(rule)))
             {
                 error.Text = T("RuleError");
                 return;
@@ -174,7 +174,7 @@ public partial class NotificationEditor : UserControl
             panel.Children.Add(Toggle(T("LastMinute"), Options.LastMinute, on => owner.SetAlerts(Options with { LastMinute = on })));
             panel.Children.Add(Toggle(T("ClosingFlash"), Options.ClosingFlash, on => owner.SetAlerts(Options with { ClosingFlash = on })));
         }
-        var group = new Expander { Header = T(kind.ToString()), Content = panel, Foreground = Foreground,
+        var group = new Expander { Content = panel, Foreground = Foreground,
             Padding = new Thickness(4), HorizontalContentAlignment = HorizontalAlignment.Stretch };
         var enabled = Toggle(T(kind.ToString()), Options.Active.Contains(kind), on =>
         {

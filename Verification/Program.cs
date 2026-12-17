@@ -19,6 +19,8 @@ var nextBoss = EventClock.NextRecurring(RecurringActivity.WorldBoss, boss, boss.
 Check(!nextBoss.Calculated && nextBoss.Name is null && nextBoss.Region is null && nextBoss.Start == boss.NextStart,
     "Do not carry the boss name or location to a different spawn");
 Check(legion.Region is null, "Legion can publish a start without a location");
+var reportedLegion = HelltidesFeed.ParseRecurring("""{"startTime":"2026-12-05T13:35:00Z","zone":"fractured_peaks"}""");
+Check(reportedLegion.Region == "Fractured Peaks", "Use an explicit Legion region only when present");
 var prefs = new NotificationOptions();
 Check(prefs.Route(true, true) == (false, false), "Alerts are opt-in");
 prefs = prefs with { Enabled = true };
@@ -32,6 +34,12 @@ EventNotice[] At(DateTimeOffset time) => Reminders.Due(rules, time.AddSeconds(-1
     boss, legion, [], []).ToArray();
 Check(At(boss.Start.AddMinutes(-5)).Single(n => n.Rule.Kind == EventKind.WorldBoss).Region == "Scosglen", "Pre-spawn location");
 Check(At(boss.Start.AddMinutes(2)).Single().Name == boss.Name, "Post-spawn identity");
+var bothDue = At(boss.Start.AddMinutes(-5));
+Check(bothDue.Length == 2 && bothDue.Select(n => n.Key).Distinct().Count() == 2, "Simultaneous boss and Legion alerts");
+var laterBoss = new RecurringObservation(boss.NextStart!.Value, null, "Ashava", "Hawezar");
+var afterStart = Reminders.Due(rules, boss.Start.AddSeconds(119), boss.Start.AddMinutes(2), [],
+    laterBoss, null, [boss], []).Single(n => n.Rule.Kind == EventKind.WorldBoss);
+Check(afterStart.Region == "Scosglen" && afterStart.Name == "Wandering Death", "Post-start alert survives feed rotation");
 Check(At(legion.Start).Single().Rule.Kind == EventKind.Legion, "Exact rollover");
 Check(At(region.End!.Value.AddMinutes(10)).Any(n => n.Rule.End && n.Region == region.Region), "Close reminder crosses hour");
 Check(!At(boss.Start.AddMinutes(-5).AddSeconds(1)).Any(), "No repeated wake");

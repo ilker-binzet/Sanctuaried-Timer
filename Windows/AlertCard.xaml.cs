@@ -49,6 +49,8 @@ public partial class AlertCard : UserControl
 {
     public AlertCard() => InitializeComponent();
 
+    internal void MarkPreview(string label) => Headline.Text = AlertText.Join(label, Headline.Text);
+
     internal void Display(EventNotice notice, NotificationOptions settings, OverlayWindow.Appearance appearance, bool animate)
     {
         var text = AlertText.Format(notice, appearance.Turkish);

@@ -6,6 +6,7 @@ public enum AlertStyle { Minimal, Gothic }
 public enum AlertPosition { TopLeft, TopCenter, TopRight, BottomLeft, BottomCenter, BottomRight }
 public record Reminder(EventKind Kind, bool End, int Minutes, bool Enabled = true)
 {
+    public bool Matches(Reminder other) => Kind == other.Kind && End == other.End && Minutes == other.Minutes;
     public bool Valid => Enum.IsDefined(Kind) && (!End || Kind == EventKind.Helltide) && Minutes is >= -1440 and <= 1440;
 }
 

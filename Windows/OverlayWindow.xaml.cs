@@ -344,7 +344,8 @@ public partial class OverlayWindow : Window
             (notify || Alerts.Channel != AlertChannel.Overlay))
         {
             // Hidden panels sleep to the minute boundary, with a bounded game-lifetime check.
-            var ticks = TimeSpan.TicksPerMinute - now.UtcTicks % TimeSpan.TicksPerMinute;
+            var ticks = nextEvaluation > now ? (nextEvaluation - now).Ticks
+                : TimeSpan.TicksPerMinute - now.UtcTicks % TimeSpan.TicksPerMinute;
             nextWake = TimeSpan.FromTicks(Math.Min(ticks, TimeSpan.TicksPerSecond * 15));
         }
         if (nextWake is { } delay)
@@ -395,6 +396,7 @@ public partial class OverlayWindow : Window
             feed.Succeeded = true;
             feed.Failures = 0;
             feed.NextPoll = feed.Expires(started);
+            if (changed) nextEvaluation = default;
             detailsDirty |= changed || !wasHealthy;
         }
         catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or IOException
@@ -509,7 +511,7 @@ public partial class OverlayWindow : Window
         SetOptionalText(BossDetail, minimal ? null : boss.Name != null && bossRegion != null
             ? $"{bossRegion} · {boss.Name}" : bossRegion ?? boss.Name);
         SetText(LegionTitle, (standard ? T("NextPrefix") : "") + T("Legion"));
-        SetOptionalText(LegionDetail, minimal ? null : T(standard ? "LegionCycle" : "LegionCycleShort"));
+        SetOptionalText(LegionDetail, minimal ? null : UiText.Region(gathering.Region, appearance.Turkish) ?? T(standard ? "LegionCycle" : "LegionCycleShort"));
         SetText(BossCountdownLabel, T("SpawnsIn"));
         SetText(LegionCountdownLabel, T("StartsIn"));
         SetText(BossCaption, LocalTime(boss.Start));
@@ -550,9 +552,15 @@ public partial class OverlayWindow : Window
         }
 
         var bounds = default(OverlayRect);
+        var wasFocused = gameFocused;
         gameFocused = (foreground == lastGame ||
             surface == OverlaySurface.Settings && NativeWindow.OwnsWindow(hwnd, foreground))
             && TryGameBounds(out bounds);
+        if (wasFocused != gameFocused)
+        {
+            nextGameCheck = default;
+            if (Alerts.Channel == AlertChannel.Overlay) lastCheck = DateTimeOffset.UtcNow;
+        }
         if (!gameFocused && !preview && popup != null)
         {
             CloseCard();

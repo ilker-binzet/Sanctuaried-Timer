@@ -57,7 +57,7 @@ public static class HelltidesFeed
         var start = ReadTime(root, "startTime") ?? throw new InvalidDataException("The event has no valid start time.");
         var next = ReadTime(root, "nextTime");
         var boss = ReadText(root, "boss");
-        return new RecurringObservation(start, next > start ? next : null, boss, ReadBossRegion(root, boss));
+        return new RecurringObservation(start, next > start ? next : null, boss, boss == null ? RegionName(ReadText(root, "zone")) : ReadBossRegion(root, boss));
     }
 
     private static string? ReadBossRegion(JsonElement root, string? boss)
@@ -69,7 +69,7 @@ public static class HelltidesFeed
         foreach (var zone in zones.EnumerateArray())
             if (string.Equals(ReadText(zone, "boss"), boss, StringComparison.OrdinalIgnoreCase) &&
                 ReadText(zone, "name") is { } region && !string.IsNullOrWhiteSpace(region))
-                return region;
+                return RegionName(region) ?? region;
         return null;
     }
 
@@ -79,7 +79,12 @@ public static class HelltidesFeed
         var root = document.RootElement;
         var start = ReadTime(root, "startTime") ?? throw new InvalidDataException("The Helltide has no valid start time.");
         var end = ReadTime(root, "endTime");
-        var region = ReadText(root, "zone") switch
+        var region = RegionName(ReadText(root, "zone"));
+        return new HelltideObservation(start, region, end > start ? end : null);
+    }
+
+    private static string? RegionName(string? value) =>
+        value?.Trim().Replace(' ', '_').ToLowerInvariant() switch
         {
             "fractured_peaks" => "Fractured Peaks",
             "scosglen" => "Scosglen",
@@ -90,9 +95,6 @@ public static class HelltidesFeed
             "skovos" => "Skovos",
             _ => null
         };
-
-        return new HelltideObservation(start, region, end > start ? end : null);
-    }
 
     private static JsonElement ReadProperty(JsonElement value, string name) =>
         value.ValueKind == JsonValueKind.Object && value.TryGetProperty(name, out var field) ? field : default;

@@ -20,6 +20,7 @@ public partial class OverlayWindow
     private Window? popup;
     private bool preview;
     private DateTimeOffset lastCheck = DateTimeOffset.UtcNow;
+    private DateTimeOffset nextEvaluation;
     private DateTimeOffset lastPulse;
     private DateTimeOffset lastClosure;
     private RecurringObservation[] priorBoss = [];
@@ -57,7 +58,13 @@ public partial class OverlayWindow
     {
         Alerts = value.Normalize();
         Save("notifications.json", Alerts);
+        if (!Alerts.Enabled || !Alerts.Active.Contains(EventKind.Helltide) || !Alerts.LastMinute)
+        {
+            HelltideTime.BeginAnimation(OpacityProperty, null);
+            lastPulse = default;
+        }
         lastCheck = DateTimeOffset.UtcNow;
+        nextEvaluation = default;
         nextGameCheck = default;
         pendingNotices.Clear();
         CloseCard();
@@ -81,8 +88,31 @@ public partial class OverlayWindow
     private void EvaluateReminders(DateTimeOffset now, bool available)
     {
         var since = lastCheck;
+        if (!available || now < since)
+        {
+            lastCheck = now;
+            nextEvaluation = default;
+            return;
+        }
+        if (now < nextEvaluation) return;
         lastCheck = now;
-        if (!available || now.ToUnixTimeSeconds() == since.ToUnixTimeSeconds()) return;
+        // Whole-minute offsets preserve the second of a reported start or closing time.
+        var minute = now.AddTicks(-(now.UtcTicks % TimeSpan.TicksPerMinute));
+        nextEvaluation = minute.AddMinutes(1);
+        void Include(DateTimeOffset? timestamp)
+        {
+            if (timestamp == null) return;
+            var offset = timestamp.Value.UtcTicks % TimeSpan.TicksPerMinute;
+            var at = minute.AddTicks(offset);
+            if (at > now && at < nextEvaluation) nextEvaluation = at;
+        }
+        Include(worldBoss?.Start);
+        Include(worldBoss?.NextStart);
+        Include(legion?.Start);
+        Include(legion?.NextStart);
+        foreach (var zone in regionObservations) Include(zone.End);
+        foreach (var spawn in priorBoss) Include(spawn?.Start);
+        foreach (var spawn in priorLegion) Include(spawn?.Start);
         foreach (var item in Reminders.Due(Alerts, since, now, regionObservations, worldBoss, legion, priorBoss, priorLegion))
         {
             if (History.Any(n => n.Key == item.Key) || pendingNotices.Any(n => n.Key == item.Key)) continue;
@@ -93,7 +123,10 @@ public partial class OverlayWindow
 
     private void DeliverNext()
     {
-        if (nextCard.IsEnabled || pendingNotices.Count == 0) return;
+        if (nextCard.IsEnabled) return;
+        while (pendingNotices.TryPeek(out var queued) && queued.Due < DateTimeOffset.UtcNow.AddSeconds(-65))
+            pendingNotices.Dequeue();
+        if (pendingNotices.Count == 0) return;
         var running = gameFocused || Alerts.OutsideGame || NativeWindow.FindGameWindow() != 0;
         var route = Alerts.Route(gameFocused, running);
         if (route == default)
@@ -129,7 +162,8 @@ public partial class OverlayWindow
     private void WindowsAlert(EventNotice notice)
     {
         var text = AlertText.Format(notice, appearance.Turkish);
-        tray.ShowBalloonTip(Alerts.Seconds * 1000, text.Title, AlertText.Join(text.When, text.Time, text.Where, text.Route),
+        var title = preview ? AlertText.Join(T("TestLabel"), text.Title) : text.Title;
+        tray.ShowBalloonTip(Alerts.Seconds * 1000, title, AlertText.Join(text.When, text.Time, text.Where, text.Route),
             Forms.ToolTipIcon.None);
     }
 
@@ -151,6 +185,7 @@ public partial class OverlayWindow
     {
         var card = new AlertCard();
         card.Display(notice, Alerts, appearance, true);
+        if (preview) card.MarkPreview(T("TestLabel"));
         popup = new Window
         {
             WindowStyle = WindowStyle.None, ShowActivated = false, Focusable = false, Topmost = true,
