@@ -86,15 +86,20 @@ public partial class AlertCard : UserControl
         Route.Text = text.Route;
         Route.Visibility = full && text.Route.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         if (!animate || !SystemParameters.ClientAreaAnimation) return;
-        Life.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(1, 0, TimeSpan.FromSeconds(settings.Seconds)));
+        var lifetime = new DoubleAnimation(1, 0, TimeSpan.FromSeconds(settings.Seconds));
+        Timeline.SetDesiredFrameRate(lifetime, 10);
+        Life.BeginAnimation(ScaleTransform.ScaleXProperty, lifetime);
         var shift = new TranslateTransform();
         RenderTransform = shift;
-        shift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-6, 0, TimeSpan.FromMilliseconds(160)));
+        var entrance = new DoubleAnimation(-6, 0, TimeSpan.FromMilliseconds(160));
+        Timeline.SetDesiredFrameRate(entrance, 20);
+        shift.BeginAnimation(TranslateTransform.YProperty, entrance);
         var fade = new DoubleAnimationUsingKeyFrames();
         fade.KeyFrames.Add(new LinearDoubleKeyFrame(0, TimeSpan.Zero));
         fade.KeyFrames.Add(new LinearDoubleKeyFrame(1, TimeSpan.FromMilliseconds(160)));
         fade.KeyFrames.Add(new LinearDoubleKeyFrame(1, TimeSpan.FromSeconds(settings.Seconds - .25)));
         fade.KeyFrames.Add(new LinearDoubleKeyFrame(0, TimeSpan.FromSeconds(settings.Seconds)));
+        Timeline.SetDesiredFrameRate(fade, 15);
         BeginAnimation(OpacityProperty, fade);
     }
 }

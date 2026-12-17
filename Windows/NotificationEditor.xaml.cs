@@ -11,6 +11,7 @@ public partial class NotificationEditor : UserControl
     private OverlayWindow owner = null!;
     private bool loading;
     private bool? language;
+    private NotificationOptions? displayed;
     private NotificationOptions Options => owner.Alerts;
     private string T(string key) => UiText.Get(key, owner.Preferences.Turkish);
     private static readonly string[] Actions = ["BeforeStart", "AtStart", "AfterStart", "BeforeEnd", "AtEnd", "AfterEnd"];
@@ -22,7 +23,10 @@ public partial class NotificationEditor : UserControl
             box.SelectionChanged += (_, _) => Change();
         foreach (var box in new[] { EnabledBox, OutsideBox, Sounds })
             box.Click += (_, _) => Change();
-        Volume.ValueChanged += (_, _) => Change();
+        Volume.ValueChanged += (_, _) =>
+        {
+            if (!loading && owner != null) owner.SetVolume((int)Volume.Value);
+        };
         SampleKind.SelectionChanged += (_, _) => { if (!loading) UpdateSample(); };
     }
 
@@ -35,12 +39,13 @@ public partial class NotificationEditor : UserControl
     internal void LoadOptions(OverlayWindow window)
     {
         owner = window;
-        if (language == owner.Preferences.Turkish)
+        if (language == owner.Preferences.Turkish && ReferenceEquals(displayed, Options))
         {
             UpdateSample();
             RefreshHistory();
             return;
         }
+        displayed = Options;
         language = owner.Preferences.Turkish;
         loading = true;
         foreach (var key in new[] { "EnableAlerts", "Channel", "Position", "SmartHint", "Outside", "VisualStyle",
@@ -53,7 +58,9 @@ public partial class NotificationEditor : UserControl
         Choices(SizeBox, Options.Size);
         Choices(StyleBox, Options.Style);
         Choices(PositionBox, Options.Position);
-        Choices(SampleKind, EventKind.WorldBoss);
+        var sampleIndex = SampleKind.SelectedIndex;
+        SampleKind.ItemsSource = new[] { T("HelltideStartSample"), T("HelltideEndSample"), T("WorldBoss"), T("Legion") };
+        SampleKind.SelectedIndex = sampleIndex < 0 ? 2 : sampleIndex;
         SecondsBox.ItemsSource = Enumerable.Range(3, 28).ToArray();
         SecondsBox.SelectedItem = Options.Seconds;
         ScaleBox.ItemsSource = Enumerable.Range(14, 12).Select(i => $"{i * 5}%").ToArray();
@@ -81,12 +88,18 @@ public partial class NotificationEditor : UserControl
 
     private EventNotice Example()
     {
-        var kind = (EventKind)SampleKind.SelectedIndex;
+        var kind = SampleKind.SelectedIndex switch
+        {
+            2 => EventKind.WorldBoss,
+            3 => EventKind.Legion,
+            _ => EventKind.Helltide
+        };
+        bool ending = SampleKind.SelectedIndex == 1;
         var target = DateTimeOffset.Now.AddMinutes(5);
-        return new EventNotice(new Reminder(kind, kind == EventKind.Helltide, -5),
-            kind == EventKind.Helltide ? target.AddMinutes(-55) : target, target,
+        return new EventNotice(new Reminder(kind, ending, -5),
+            ending ? target.AddMinutes(-55) : target, target,
             kind == EventKind.WorldBoss ? "Ashava" : null, kind == EventKind.Legion ? null : "Fractured Peaks",
-            kind == EventKind.Helltide ? "Dry Steppes" : null);
+            ending ? "Dry Steppes" : null);
     }
 
     private void UpdateSample()
@@ -96,7 +109,7 @@ public partial class NotificationEditor : UserControl
         Sample.Display(Example(), Options, owner.Preferences, false);
     }
 
-    private void Test(object sender, RoutedEventArgs e) => owner.TestNotification(Example());
+    private void Test(object sender, RoutedEventArgs e) => owner.TestNotification(Example(), Window.GetWindow(this));
 
     private static CheckBox Toggle(string label, bool selected, Action<bool> change)
     {

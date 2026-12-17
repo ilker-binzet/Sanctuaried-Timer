@@ -2,7 +2,6 @@ using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
 
 namespace SanctuaryTimers;
 
@@ -21,17 +20,11 @@ public sealed class EventProgress : Control
         bool continuous = interval == (start, end) && next >= target;
         // Long cycles move less than one pixel per second. Avoid scheduling imperceptible frames.
         if (continuous && next < 1 && (next - target) * ActualWidth < 0.5 && ActualWidth > 0) return;
-        var previous = Fraction;
         interval = (start, end);
         target = next;
-        ApplyAnimationClock(FractionProperty, null);
+        // A normal update advances by a fraction of a pixel. Draw it together
+        // with the seconds instead of scheduling extra frames between ticks.
         SetValue(FractionProperty, next);
-        if (continuous && IsVisible && SystemParameters.ClientAreaAnimation && next > previous &&
-            (next - previous) * ActualWidth is >= 0.5 and <= 8)
-        {
-            BeginAnimation(FractionProperty, new DoubleAnimation(previous, next, TimeSpan.FromMilliseconds(165))
-                { FillBehavior = FillBehavior.Stop });
-        }
     }
 
     protected override void OnRender(DrawingContext dc)

@@ -17,6 +17,7 @@ internal static class OverlayProbe
     {
         _ = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         Directory.CreateDirectory(args[0]);
+        CheckSounds();
         var storage = Directory.CreateTempSubdirectory("sanctuaried-probe-").FullName;
         var now = new DateTimeOffset(2026, 12, 5, 14, 20, 31, TimeSpan.Zero);
         var game = new OverlayRect(-3840, 100, 0, 2260);
@@ -87,6 +88,35 @@ internal static class OverlayProbe
             Check(((TextBlock)Field("Forecast")!).Text.Contains(steppes) &&
                 ((TextBlock)Field(density == "Minimal" ? "BossTitle" : "BossDetail")!).Text.Contains(steppes),
                 "Localized next Helltide and World Boss regions");
+            if (standard)
+            {
+                Set("surface", OverlaySurface.Settings);
+                var settings = (Border)Field("SettingsPanel")!;
+                settings.Visibility = Visibility.Visible;
+                var toggle = (Button)Field("AlertSwitch")!;
+                void Switch() => toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Switch();
+                Invoke("PlaceOverlay", game);
+                Arrange(root);
+                var host = (ContentControl)Field("AlertsHost")!;
+                var editor = (NotificationEditor)host.Content;
+                Check(host.Visibility == Visibility.Visible && editor.ActualWidth > 400, "In-game notifications page opens");
+                Check(((ComboBox)editor.FindName("SampleKind")).Items.Count == 4, "Four distinct sound previews");
+                WriteImage(settings, Path.Combine(args[0], $"in-game-alerts-{language}.png"));
+                var sounds = (CheckBox)editor.FindName("Sounds");
+                sounds.IsChecked = true;
+                sounds.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                ((Slider)editor.FindName("Volume")).Value = 35;
+                Check((int)((Slider)editor.FindName("Volume")).Value == 35, "In-game sound volume");
+                sounds.IsChecked = false;
+                sounds.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                ((Button)editor.FindName("TestButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Check(Field("popup") is Window { IsVisible: true, ShowActivated: false }, "Preview works without a launcher");
+                Invoke("CloseCard");
+                Switch();
+                Check(host.Visibility == Visibility.Collapsed && ((FrameworkElement)Field("GeneralSettings")!).Visibility == Visibility.Visible,
+                    "Return to in-game timer settings");
+            }
             if (standard && language == "tr")
             {
                 var settings = (Border)Field("SettingsPanel")!;
@@ -136,6 +166,7 @@ internal static class OverlayProbe
         launcher.UpdateLayout();
         var alerts = (NotificationEditor)launcher.FindName("AlertsPage");
         Check(alerts.IsVisible && ((CheckBox)alerts.FindName("EnabledBox")).IsChecked == false, "Alerts default off");
+        Check(((Slider)alerts.FindName("Volume")).Value == 35, "Launcher and overlay share notification settings");
         var sample = (AlertCard)alerts.FindName("Sample");
         var size = (ComboBox)alerts.FindName("SizeBox");
         var style = (ComboBox)alerts.FindName("StyleBox");
@@ -203,6 +234,24 @@ internal static class OverlayProbe
         launcher = Open();
         Check((int)((ComboBox)launcher.FindName("ScaleChoice")).SelectedValue == 90, "Reopening preserves settings");
         launcher.Close();
+    }
+
+    private static void CheckSounds()
+    {
+        var sound = typeof(OverlayWindow).Assembly.GetType("SanctuaryTimers.EventSound")!;
+        var open = sound.GetMethod("Open", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var hashes = new System.Collections.Generic.HashSet<string>();
+        foreach (var rule in new Reminder[] { new(EventKind.Helltide, false, 0), new(EventKind.Helltide, true, 0),
+            new(EventKind.WorldBoss, false, -5), new(EventKind.Legion, false, -2) })
+        {
+            using var stream = (MemoryStream)open.Invoke(null, [rule, 60])!;
+            var clip = stream.ToArray();
+            var duration = (clip.Length - 44) / (double)BitConverter.ToInt32(clip, 28);
+            Check(duration is >= 1 and <= 2, "Alert duration");
+            Check(hashes.Add(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(clip))), "Distinct clip");
+            using var silent = (MemoryStream)open.Invoke(null, [rule, 0])!;
+            Check(silent.ToArray().Skip(44).All(value => value == 0), "Muted clip");
+        }
     }
 
     private static void CheckTypeface(TextBlock text, string expected)

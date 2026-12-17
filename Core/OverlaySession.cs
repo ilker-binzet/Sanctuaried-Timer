@@ -72,7 +72,7 @@ public sealed class OverlaySession
     {
         TimeSpan? delay = surface switch
         {
-            OverlaySurface.Panel or OverlaySurface.Settings =>
+            OverlaySurface.Hint or OverlaySurface.Panel or OverlaySurface.Settings =>
                 TimeSpan.FromTicks(TimeSpan.TicksPerSecond - now.UtcTicks % TimeSpan.TicksPerSecond),
             _ => null
         };

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -14,14 +15,14 @@ public partial class OverlayWindow
 {
     internal NotificationOptions Alerts { get; private set; } = new();
     internal EventNotice[] History { get; private set; } = [];
+    private Task pendingWrites = Task.CompletedTask;
+    private readonly DispatcherTimer volumeSave = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(300) };
     private readonly Queue<EventNotice> pendingNotices = new();
     private readonly DispatcherTimer nextCard = new(DispatcherPriority.Background);
-    private readonly EventSound chime = new();
     private Window? popup;
     private bool preview;
     private DateTimeOffset lastCheck = DateTimeOffset.UtcNow;
     private DateTimeOffset nextEvaluation;
-    private DateTimeOffset lastPulse;
     private DateTimeOffset lastClosure;
     private RecurringObservation[] priorBoss = [];
     private RecurringObservation[] priorLegion = [];
@@ -30,6 +31,7 @@ public partial class OverlayWindow
 
     private void InitializeAlerts()
     {
+        volumeSave.Tick += (_, _) => SaveOptions();
         Alerts = (Read<NotificationOptions>("notifications.json") ?? new()).Normalize();
         History = (Read<EventNotice[]>("history.json") ?? [])
             .Where(n => n?.Rule is { Valid: true }).Take(20).ToArray();
@@ -51,18 +53,34 @@ public partial class OverlayWindow
         var recent = prior.Append(previous).Where(x => x != null && x.Start > cutoff).DistinctBy(x => x.Start).ToArray();
         if (boss) priorBoss = recent;
         else priorLegion = recent;
-        Save(boss ? "recent-boss.json" : "recent-legion.json", recent);
+        SaveNotificationData(boss ? "recent-boss.json" : "recent-legion.json", recent);
+    }
+
+    // Queue immutable snapshots in order so file system latency cannot stall a game-facing window.
+    private void SaveNotificationData<T>(string path, T snapshot)
+    {
+        pendingWrites = pendingWrites.ContinueWith(_ => Save(path, snapshot), TaskScheduler.Default);
+    }
+
+    private void SaveOptions()
+    {
+        volumeSave.Stop();
+        SaveNotificationData("notifications.json", Alerts);
+    }
+
+    internal void SetVolume(int volume)
+    {
+        Alerts = Alerts with { Volume = Math.Clamp(volume, 0, 100) };
+        volumeSave.Stop();
+        volumeSave.Start();
     }
 
     internal void SetAlerts(NotificationOptions value)
     {
         Alerts = value.Normalize();
-        Save("notifications.json", Alerts);
+        SaveOptions();
         if (!Alerts.Enabled || !Alerts.Active.Contains(EventKind.Helltide) || !Alerts.LastMinute)
-        {
-            HelltideTime.BeginAnimation(OpacityProperty, null);
-            lastPulse = default;
-        }
+            StopHelltideEffects();
         lastCheck = DateTimeOffset.UtcNow;
         nextEvaluation = default;
         nextGameCheck = default;
@@ -137,25 +155,30 @@ public partial class OverlayWindow
         var notice = pendingNotices.Dequeue();
         if (route.Windows) WindowsAlert(notice);
         if (route.Overlay && TryGameBounds(out var bounds)) ShowCard(notice, bounds);
-        if (Alerts.Sound) chime.Play(notice.Rule.Kind, Alerts.Volume);
+        if (Alerts.Sound) EventSound.Play(notice.Rule, Alerts.Volume);
         History = [notice, .. History.Take(19)];
-        Save("history.json", History);
+        SaveNotificationData("history.json", History);
         launcher?.UpdateHistory();
+        if (AlertsHost.IsVisible && AlertsHost.Content is NotificationEditor editor) editor.RefreshHistory();
         WaitForNext();
     }
 
-    internal void TestNotification(EventNotice notice)
+    internal void TestNotification(EventNotice notice, Window host)
     {
         CloseCard();
         preview = true;
         if (Alerts.Channel is AlertChannel.Windows or AlertChannel.Both) WindowsAlert(notice);
         if (Alerts.Channel != AlertChannel.Windows)
         {
-            var handle = new WindowInteropHelper(launcher!).Handle;
-            var area = Forms.Screen.FromHandle(handle).WorkingArea;
-            ShowCard(notice, new OverlayRect(area.Left, area.Top, area.Right, area.Bottom));
+            if (host == this && TryGameBounds(out var game))
+                ShowCard(notice, game);
+            else
+            {
+                var area = Forms.Screen.FromHandle(new WindowInteropHelper(host).Handle).WorkingArea;
+                ShowCard(notice, new OverlayRect(area.Left, area.Top, area.Right, area.Bottom));
+            }
         }
-        if (Alerts.Sound) chime.Play(notice.Rule.Kind, Alerts.Volume);
+        if (Alerts.Sound) EventSound.Play(notice.Rule, Alerts.Volume);
         WaitForNext();
     }
 
@@ -194,6 +217,7 @@ public partial class OverlayWindow
             Opacity = 0, IsHitTestVisible = false
         };
         var handle = new WindowInteropHelper(popup).EnsureHandle();
+        if (HwndSource.FromHwnd(handle)?.CompositionTarget is { } target) target.RenderMode = RenderMode.SoftwareOnly;
         NativeWindow.ClickThrough(handle, true);
         NativeWindow.Place(handle, area.Left, area.Top);
         popup.Show();
@@ -220,24 +244,30 @@ public partial class OverlayWindow
         NativeWindow.Place(new WindowInteropHelper(popup).Handle, fit.Left, fit.Top);
     }
 
+    private void StopHelltideEffects()
+    {
+        HelltideTime.Opacity = 1;
+        if (HelltideRow.HasAnimatedProperties) HelltideRow.BeginAnimation(OpacityProperty, null);
+    }
+
     private void UpdateEffects(DateTimeOffset now)
     {
-        if (!Alerts.Enabled || !Alerts.Active.Contains(EventKind.Helltide) ||
-            !SystemParameters.ClientAreaAnimation || !HelltideRow.IsVisible) return;
         var end = displayedHelltide.End;
-        if (Alerts.LastMinute && displayedHelltide.IsActive && end - now <= TimeSpan.FromMinutes(1) && lastPulse != end)
-        {
-            lastPulse = end;
-            HelltideTime.BeginAnimation(OpacityProperty, new DoubleAnimation(1, .6, TimeSpan.FromMilliseconds(850))
-            {
-                AutoReverse = true, RepeatBehavior = new RepeatBehavior(end - now), FillBehavior = FillBehavior.Stop
-            });
-        }
+        var effects = Alerts.Enabled && Alerts.Active.Contains(EventKind.Helltide) &&
+            SystemParameters.ClientAreaAnimation && HelltideRow.IsVisible;
+        // Pulse on countdown boundaries. A continuous opacity animation would redraw
+        // the layered window on every frame for the entire last minute.
+        var pulse = effects && Alerts.LastMinute && displayedHelltide.IsActive &&
+            end - now <= TimeSpan.FromMinutes(1) && now.ToUnixTimeSeconds() % 2 == 1;
+        var opacity = pulse ? .72 : 1;
+        if (HelltideTime.Opacity != opacity) HelltideTime.Opacity = opacity;
+        if (!effects) return;
         if (Alerts.ClosingFlash && !displayedHelltide.IsActive && now - end < TimeSpan.FromSeconds(2) && lastClosure != end)
         {
             lastClosure = end;
-            HelltideRow.BeginAnimation(OpacityProperty, new DoubleAnimation(.38, 1, TimeSpan.FromMilliseconds(550))
-                { FillBehavior = FillBehavior.Stop });
+            var flash = new DoubleAnimation(.38, 1, TimeSpan.FromMilliseconds(550)) { FillBehavior = FillBehavior.Stop };
+            Timeline.SetDesiredFrameRate(flash, 15);
+            HelltideRow.BeginAnimation(OpacityProperty, flash);
         }
     }
 }

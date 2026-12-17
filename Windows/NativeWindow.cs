@@ -17,11 +17,6 @@ internal static class NativeWindow
     private const long Transparent = 0x20;
     private const long NoActivate = 0x08000000;
     private const uint SystemForeground = 0x0003;
-    private const uint ObjectDestroy = 0x8001;
-    private const uint ObjectShow = 0x8002;
-    private const uint ObjectHide = 0x8003;
-    private const uint ObjectLocationChange = 0x800B;
-
     internal static void ClickThrough(nint hwnd, bool enabled)
     {
         var style = GetWindowLongPtr(hwnd, ExtendedStyle).ToInt64();
@@ -102,12 +97,6 @@ internal static class NativeWindow
 
     internal static nint WatchForeground(WindowEventCallback callback) =>
         SetWinEventHook(SystemForeground, SystemForeground, 0, callback, 0, 0, 0);
-
-    internal static nint WatchGameWindow(uint pid, WindowEventCallback callback) =>
-        SetWinEventHook(ObjectDestroy, ObjectLocationChange, 0, callback, pid, 0, 0);
-
-    internal static bool IsWindowChange(uint eventType, int objectId, int childId) =>
-        objectId == 0 && childId == 0 && eventType is ObjectDestroy or ObjectShow or ObjectHide or ObjectLocationChange;
 
     internal static void Unwatch(nint hook) => UnhookWinEvent(hook);
 

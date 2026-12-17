@@ -115,8 +115,8 @@ Check(overlay.NextWake(OverlaySurface.Hidden, now, windowFallback: true) == Time
     "Keep watching for the game when Windows notifications are unavailable");
 overlay.TogglePanel();
 Check(overlay.Update(42, true) == OverlaySurface.Hint, "A new Diablo process shows the startup shortcut");
-Check(overlay.NextWake(OverlaySurface.Hint, now, windowFallback: false) is null,
-    "The startup shortcut waits for acknowledgement without scheduling animation or timeout");
+Check(overlay.NextWake(OverlaySurface.Hint, now, windowFallback: false) == TimeSpan.FromSeconds(1),
+    "Sample hint geometry once per second without redrawing the HUD");
 Check(overlay.Update(null, true) == OverlaySurface.Hidden, "Alt-tabbing hides the unacknowledged shortcut");
 Check(overlay.Update(42, true) == OverlaySurface.Hint, "Returning to the game restores the unacknowledged shortcut");
 overlay.TogglePanel();

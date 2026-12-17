@@ -44,7 +44,9 @@
         </Border>
         <DockPanel Margin="0,9,0,4">
             <Button x:Name="TestButton" DockPanel.Dock="Right" Click="Test" Content="{DynamicResource TryAlert}" Background="#72372F"/>
-            <ComboBox x:Name="SampleKind" Margin="0,0,8,0" Width="151"/>
+            <ComboBox x:Name="SampleKind" Margin="0,0,8,0" Width="204" HorizontalAlignment="Left"/>
+        </DockPanel>
+        <DockPanel>
             <CheckBox x:Name="Sounds" Content="{DynamicResource Sound}"/>
             <TextBlock DockPanel.Dock="Right" Text="{Binding ElementName=Volume,Path=Value,StringFormat={}{0}%}" VerticalAlignment="Center" Width="42"/>
             <Slider x:Name="Volume" Margin="10,0" VerticalAlignment="Center" IsSnapToTickEnabled="True" TickFrequency="5" Maximum="100"/>

@@ -137,4 +137,6 @@
   <data name="TestLabel" xml:space="preserve"><value>Önizleme</value></data>
   <data name="Reminders" xml:space="preserve"><value>Hatırlatıcılar</value></data>
   <data name="CardHelp" xml:space="preserve"><value>Hazır süre seçin veya dakika girin. Windows kendi bildirim görünümünü ve sistem sesini yönetir.</value></data>
+  <data name="HelltideStartSample" xml:space="preserve"><value>Helltide başlangıcı</value></data>
+  <data name="HelltideEndSample" xml:space="preserve"><value>Helltide bitişi</value></data>
 </root>

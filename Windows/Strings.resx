@@ -137,4 +137,6 @@
   <data name="TestLabel" xml:space="preserve"><value>Preview</value></data>
   <data name="Reminders" xml:space="preserve"><value>Reminders</value></data>
   <data name="CardHelp" xml:space="preserve"><value>Choose a preset or type a minute value. Windows controls its own banner style and system sound.</value></data>
+  <data name="HelltideStartSample" xml:space="preserve"><value>Helltide starts</value></data>
+  <data name="HelltideEndSample" xml:space="preserve"><value>Helltide ends</value></data>
 </root>

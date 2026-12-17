@@ -1,65 +1,59 @@
 using System;
+using System.Buffers.Binary;
+using System.ComponentModel;
 using System.IO;
 using System.Media;
+using System.Threading.Tasks;
 
 namespace SanctuaryTimers;
 
-internal sealed class EventSound : IDisposable
+internal static class EventSound
 {
-    private readonly SoundPlayer player = new();
-
-    internal void Play(EventKind kind, int volume)
+    internal static void Play(Reminder reminder, int volume)
     {
         if (volume <= 0) return;
-        // Synthesize a short two-note chime only when it is requested.
-        var (first, second) = kind switch
+
+        // Keep the WAV stream alive until playback finishes, off the WPF dispatcher.
+        _ = Task.Run(() =>
         {
-            EventKind.Helltide => (440, 330),
-            EventKind.WorldBoss => (294, 440),
-            _ => (659, 784)
-        };
-        const int rate = 22050;
-        const int count = rate * 3 / 5;
-        var stream = new MemoryStream();
-        using (var wav = new BinaryWriter(stream, System.Text.Encoding.ASCII, leaveOpen: true))
-        {
-            wav.Write("RIFF"u8);
-            wav.Write(36 + count * 2);
-            wav.Write("WAVEfmt "u8);
-            wav.Write(16);
-            wav.Write((short)1);
-            wav.Write((short)1);
-            wav.Write(rate);
-            wav.Write(rate * 2);
-            wav.Write((short)2);
-            wav.Write((short)16);
-            wav.Write("data"u8);
-            wav.Write(count * 2);
-            for (var i = 0; i < count; i++)
+            try
             {
-                double time = (double)i / rate;
-                double sample = Tone(first, time) + Tone(second, time - .155);
-                wav.Write((short)(sample * 135 * volume));
+                using var stream = Open(reminder, volume);
+                using var player = new SoundPlayer(stream);
+                player.PlaySync();
             }
-        }
-        stream.Position = 0;
-        try
-        {
-            player.Stop();
-            player.Stream?.Dispose();
-            player.Stream = stream;
-            player.Play();
-        }
-        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or TimeoutException) { }
+            catch (Exception ex) when (ex is IOException or InvalidOperationException or Win32Exception or TimeoutException)
+            {
+                System.Diagnostics.Trace.WriteLine(ex.Message);
+            }
+        });
     }
 
-    private static double Tone(int hz, double time) => time < 0 ? 0 :
-        Math.Sin(Math.Tau * hz * time) * Math.Min(1, time * 100) * Math.Exp(-12 * time);
-
-    public void Dispose()
+    internal static MemoryStream Open(Reminder reminder, int volume)
     {
-        player.Stop();
-        player.Stream?.Dispose();
-        player.Dispose();
+        string clip = reminder.Kind switch
+        {
+            EventKind.Helltide => reminder.End ? "HelltideEnd" : "HelltideStart",
+            EventKind.WorldBoss => "WorldBoss",
+            EventKind.Legion => "Legion",
+            _ => throw new ArgumentOutOfRangeException(nameof(reminder))
+        };
+        using var source = typeof(EventSound).Assembly.GetManifestResourceStream($"SanctuaryTimers.Assets.Sounds.{clip}.wav")
+            ?? throw new InvalidDataException($"Missing notification sound: {clip}");
+        byte[] data = new byte[source.Length];
+        source.ReadExactly(data);
+        // All four bundled clips are mono PCM16 WAVs with a canonical 44-byte header.
+        if (!data.AsSpan(36, 4).SequenceEqual("data"u8) || BinaryPrimitives.ReadInt16LittleEndian(data.AsSpan(34)) != 16)
+            throw new InvalidDataException($"Unexpected sound format: {clip}");
+        if (volume != 100)
+        {
+            for (var i = 44; i < data.Length; i += 2)
+            {
+                var sample = data.AsSpan(i, 2);
+                var value = BinaryPrimitives.ReadInt16LittleEndian(sample);
+                BinaryPrimitives.WriteInt16LittleEndian(sample, (short)(value * volume / 100));
+            }
+        }
+        return new MemoryStream(data, writable: false);
     }
 }
