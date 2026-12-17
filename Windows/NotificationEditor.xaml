@@ -1,0 +1,58 @@
+<UserControl x:Class="SanctuaryTimers.NotificationEditor"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:SanctuaryTimers" Foreground="#F6EBE3" FontSize="13">
+    <UserControl.Resources>
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#F6EBE3"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,5"/>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Padding" Value="6,4"/>
+            <Setter Property="Margin" Value="0,3,7,7"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="Subtitle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#CFBEC0"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,3,0,8"/>
+        </Style>
+    </UserControl.Resources>
+    <StackPanel>
+        <DockPanel Margin="0,0,0,12">
+            <CheckBox DockPanel.Dock="Right" x:Name="EnabledBox" Content="{DynamicResource EnableAlerts}"/>
+            <TextBlock Text="{DynamicResource Alerts}" FontWeight="SemiBold" FontSize="21"/>
+        </DockPanel>
+        <Border Background="#211B20" CornerRadius="7" Padding="15,11" BorderBrush="#41343C" BorderThickness="1">
+            <StackPanel>
+                <UniformGrid Columns="2">
+                    <StackPanel><TextBlock Text="{DynamicResource Channel}"/><ComboBox x:Name="ChannelBox"/></StackPanel>
+                    <StackPanel><TextBlock Text="{DynamicResource Position}"/><ComboBox x:Name="PositionBox"/></StackPanel>
+                </UniformGrid>
+                <TextBlock Style="{StaticResource Subtitle}" Text="{DynamicResource SmartHint}"/>
+                <CheckBox x:Name="OutsideBox" Content="{DynamicResource Outside}"/>
+            </StackPanel>
+        </Border>
+        <UniformGrid Columns="2" Margin="0,12,0,0">
+            <StackPanel><TextBlock Text="{DynamicResource VisualStyle}"/><ComboBox x:Name="StyleBox"/></StackPanel>
+            <StackPanel><TextBlock Text="{DynamicResource Density}"/><ComboBox x:Name="SizeBox"/></StackPanel>
+            <StackPanel><TextBlock Text="{DynamicResource Scale}"/><ComboBox x:Name="ScaleBox"/></StackPanel>
+            <StackPanel><TextBlock Text="{DynamicResource Duration}"/><ComboBox x:Name="SecondsBox"/></StackPanel>
+        </UniformGrid>
+        <Border Background="#100D10" CornerRadius="7" Padding="6,12">
+            <Viewbox StretchDirection="DownOnly"><local:AlertCard x:Name="Sample"/></Viewbox>
+        </Border>
+        <DockPanel Margin="0,9,0,4">
+            <Button x:Name="TestButton" DockPanel.Dock="Right" Click="Test" Content="{DynamicResource TryAlert}" Background="#72372F"/>
+            <ComboBox x:Name="SampleKind" Margin="0,0,8,0" Width="151"/>
+            <CheckBox x:Name="Sounds" Content="{DynamicResource Sound}"/>
+            <TextBlock DockPanel.Dock="Right" Text="{Binding ElementName=Volume,Path=Value,StringFormat={}{0}%}" VerticalAlignment="Center" Width="42"/>
+            <Slider x:Name="Volume" Margin="10,0" VerticalAlignment="Center" IsSnapToTickEnabled="True" TickFrequency="5" Maximum="100"/>
+        </DockPanel>
+        <TextBlock Text="{DynamicResource Reminders}" FontSize="17" FontWeight="SemiBold" Margin="0,12,0,4"/>
+        <TextBlock Style="{StaticResource Subtitle}" Text="{DynamicResource CardHelp}"/>
+        <StackPanel x:Name="Groups"/>
+        <TextBlock Text="{DynamicResource History}" FontSize="17" FontWeight="SemiBold" Margin="0,14,0,6"/>
+        <StackPanel x:Name="Records"/>
+    </StackPanel>
+</UserControl>

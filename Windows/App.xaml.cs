@@ -22,7 +22,15 @@ public partial class App : Application
         }
 
         base.OnStartup(e);
+        ShutdownMode = ShutdownMode.OnExplicitShutdown;
         var overlay = new OverlayWindow();
+        if (!overlay.AcceptNotice())
+        {
+            overlay.Close();
+            Shutdown();
+            return;
+        }
+        ShutdownMode = ShutdownMode.OnMainWindowClose;
         MainWindow = overlay;
         overlay.Show();
         overlay.OpenLauncher();

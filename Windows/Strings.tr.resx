@@ -82,4 +82,59 @@
   <data name="MoveDown" xml:space="preserve"><value>Aşağı taşı</value></data>
   <data name="RegionDrySteppes" xml:space="preserve"><value>Kurak Bozkırlar</value></data>
   <data name="RegionFracturedPeaks" xml:space="preserve"><value>Kırık Tepeler</value></data>
+  <data name="About" xml:space="preserve"><value>Hakkında</value></data>
+  <data name="Alerts" xml:space="preserve"><value>Bildirimler</value></data>
+  <data name="Safety" xml:space="preserve"><value>Güvenlik ve sorumluluk</value></data>
+  <data name="Notice" xml:space="preserve"><value>Sanctuaried Timer bağımsız bir topluluk uygulamasıdır. Diablo IV penceresini ve çalıştırılabilir dosyanın adını kontrol eder. Paneli ayrı bir pencerede gösterir. Oyun dosyalarını değiştirmez, oyun belleğini okumaz veya belleğe yazmaz, kod enjekte etmez ve oynanışı otomatikleştirmez.&#10;&#10;Etkinlik verilerini Helltides.com üzerinden alır. Ayarları, son etkinlik verilerini ve bildirim geçmişini cihazınızda saklar.&#10;&#10;Blizzard Entertainment bu uygulamayı onaylamamıştır. Üçüncü taraf yazılım kuralları değişebilir. Hesap güvenliği ve yaptırım uygulanmayacağı konusunda garanti verilemez. Uygulamayı kullanma kararı ve kullanımından doğabilecek riskler size aittir.</value></data>
+  <data name="AcceptText" xml:space="preserve"><value>Bilgilendirmeyi okudum ve kabul ediyorum.</value></data>
+  <data name="ContinueText" xml:space="preserve"><value>Kabul et ve devam et</value></data>
+  <data name="Developer" xml:space="preserve"><value>Geliştirici</value></data>
+  <data name="Notes" xml:space="preserve"><value>Sürüm notları</value></data>
+  <data name="Report" xml:space="preserve"><value>Sorun bildir</value></data>
+  <data name="Terms" xml:space="preserve"><value>Blizzard koşulları</value></data>
+  <data name="EnableAlerts" xml:space="preserve"><value>Bildirimleri etkinleştir</value></data>
+  <data name="Outside" xml:space="preserve"><value>Diablo IV kapalıyken Windows bildirimlerine izin ver</value></data>
+  <data name="Smart" xml:space="preserve"><value>Akıllı</value></data>
+  <data name="Overlay" xml:space="preserve"><value>Oyun içi panel</value></data>
+  <data name="Windows" xml:space="preserve"><value>Windows</value></data>
+  <data name="Both" xml:space="preserve"><value>Her ikisi</value></data>
+  <data name="Channel" xml:space="preserve"><value>Bildirim kanalı</value></data>
+  <data name="SmartHint" xml:space="preserve"><value>Akıllı mod oyunda kart, başka pencereye geçtiğinizde Windows bildirimi gösterir. F8 yalnızca sayaç panelini gizler.</value></data>
+  <data name="Mini" xml:space="preserve"><value>Mini</value></data>
+  <data name="Gothic" xml:space="preserve"><value>Gotik</value></data>
+  <data name="VisualStyle" xml:space="preserve"><value>Kart tarzı</value></data>
+  <data name="Position" xml:space="preserve"><value>Konum</value></data>
+  <data name="TopLeft" xml:space="preserve"><value>Sol üst</value></data>
+  <data name="TopCenter" xml:space="preserve"><value>Üst orta</value></data>
+  <data name="TopRight" xml:space="preserve"><value>Sağ üst</value></data>
+  <data name="BottomLeft" xml:space="preserve"><value>Sol alt</value></data>
+  <data name="BottomCenter" xml:space="preserve"><value>Alt orta</value></data>
+  <data name="BottomRight" xml:space="preserve"><value>Sağ alt</value></data>
+  <data name="Duration" xml:space="preserve"><value>Ekranda kalma süresi (sn)</value></data>
+  <data name="Sound" xml:space="preserve"><value>Etkinlik sesleri</value></data>
+  <data name="LastMinute" xml:space="preserve"><value>Son dakikada sayacı vurgula</value></data>
+  <data name="ClosingFlash" xml:space="preserve"><value>Helltide bitiş efekti</value></data>
+  <data name="TryAlert" xml:space="preserve"><value>Bildirimi dene</value></data>
+  <data name="History" xml:space="preserve"><value>Son bildirimler</value></data>
+  <data name="EmptyHistory" xml:space="preserve"><value>Son 20 bildiriminiz burada görünecek.</value></data>
+  <data name="BeforeStart" xml:space="preserve"><value>Başlamadan önce</value></data>
+  <data name="AfterStart" xml:space="preserve"><value>Başladıktan sonra</value></data>
+  <data name="AtStart" xml:space="preserve"><value>Başlangıçta</value></data>
+  <data name="BeforeEnd" xml:space="preserve"><value>Bitmeden önce</value></data>
+  <data name="AfterEnd" xml:space="preserve"><value>Bittikten sonra</value></data>
+  <data name="AtEnd" xml:space="preserve"><value>Bitişte</value></data>
+  <data name="AddRule" xml:space="preserve"><value>Hatırlatıcı ekle</value></data>
+  <data name="RemoveRule" xml:space="preserve"><value>Hatırlatıcıyı kaldır</value></data>
+  <data name="RuleError" xml:space="preserve"><value>1–1440 dakika girin ve farklı bir hatırlatıcı seçin.</value></data>
+  <data name="Minutes" xml:space="preserve"><value>{0} dk</value></data>
+  <data name="StartsSoon" xml:space="preserve"><value>{0} dk sonra başlıyor</value></data>
+  <data name="StartedAgo" xml:space="preserve"><value>{0} dk önce başladı</value></data>
+  <data name="StartNow" xml:space="preserve"><value>Başlıyor</value></data>
+  <data name="EndsSoon" xml:space="preserve"><value>{0} dk sonra bitiyor</value></data>
+  <data name="EndedAgo" xml:space="preserve"><value>{0} dk önce bitti</value></data>
+  <data name="EndNow" xml:space="preserve"><value>Bitti</value></data>
+  <data name="Waypoint" xml:space="preserve"><value>Işınlanma noktası</value></data>
+  <data name="TestLabel" xml:space="preserve"><value>Önizleme</value></data>
+  <data name="Reminders" xml:space="preserve"><value>Hatırlatıcılar</value></data>
+  <data name="CardHelp" xml:space="preserve"><value>Hazır süre seçin veya dakika girin. Windows kendi bildirim görünümünü ve sistem sesini yönetir.</value></data>
 </root>

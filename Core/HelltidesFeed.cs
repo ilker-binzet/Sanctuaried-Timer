@@ -29,7 +29,7 @@ public static class HelltidesFeed
             {
                 var address = string.Format(System.Globalization.CultureInfo.InvariantCulture, Replica, replica) + node + ".json";
                 using var request = new HttpRequestMessage(HttpMethod.Get, address);
-                request.Headers.UserAgent.ParseAdd("SanctuariedTimer/0.3");
+                request.Headers.UserAgent.ParseAdd("SanctuariedTimer/0.8");
                 request.Headers.Accept.ParseAdd("application/json");
                 request.Headers.CacheControl = new CacheControlHeaderValue { MaxAge = TimeSpan.FromSeconds(15) };
                 using var response = await Client.SendAsync(request, cancellation);

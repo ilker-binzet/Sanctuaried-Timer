@@ -1,0 +1,31 @@
+<Window x:Class="SanctuaryTimers.SafetyWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Sanctuaried Timer · Welcome"
+    Width="530" Height="525" WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
+    Icon="Assets/SanctuariedTimer.png" Background="#171317" Foreground="#F6EBE3"
+    FontFamily="./Assets/Fonts/#Plus Jakarta Sans, Segoe UI" FontSize="14">
+    <Border BorderThickness="0,3,0,0" BorderBrush="#D95342" Padding="24,18">
+        <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+                <ComboBox x:Name="LanguageBox" Width="99" DockPanel.Dock="Right" VerticalAlignment="Center" Padding="6,4">
+                    <ComboBoxItem Content="English"/><ComboBoxItem Content="Türkçe"/>
+                </ComboBox>
+                <Image Source="Assets/SanctuariedTimer.png" Width="36" Margin="0,0,10,0"/>
+                <TextBlock Text="Sanctuaried Timer" VerticalAlignment="Center" FontSize="19" FontWeight="SemiBold"/>
+            </DockPanel>
+            <StackPanel DockPanel.Dock="Bottom">
+                <CheckBox x:Name="Agree" Foreground="#FFF2E8" Margin="0,16" VerticalContentAlignment="Center"/>
+                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                    <Button x:Name="Decline" IsCancel="True" Padding="15,8" Background="#332A30" Foreground="White"/>
+                    <Button x:Name="ContinueButton" IsEnabled="{Binding IsChecked, ElementName=Agree}"
+                        Click="Accept" Margin="10,0,0,0" Padding="18,8" Background="#88392F" Foreground="White"/>
+                </StackPanel>
+            </StackPanel>
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock x:Name="Heading" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,10" Foreground="#FFB9A7"/>
+                    <TextBlock x:Name="Body" LineHeight="20" TextWrapping="Wrap" Foreground="#DED3D0"/>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+    </Border>
+</Window>

@@ -128,6 +128,45 @@ internal static class OverlayProbe
             "An exited game leaves the launcher open in waiting state");
         Click("GuideTab");
         Check(((FrameworkElement)launcher.FindName("GuidePage")).IsVisible, "Tray tutorial opens");
+        Click("AboutTab");
+        launcher.UpdateLayout();
+        Check(((TextBlock)launcher.FindName("Author")).Text.Contains("Ilker Binzet"), "Author credit");
+        WriteImage((FrameworkElement)launcher.Content, Path.Combine(output, $"about-{language}.png"));
+        Click("AlertsTab");
+        launcher.UpdateLayout();
+        var alerts = (NotificationEditor)launcher.FindName("AlertsPage");
+        Check(alerts.IsVisible && ((CheckBox)alerts.FindName("EnabledBox")).IsChecked == false, "Alerts default off");
+        var sample = (AlertCard)alerts.FindName("Sample");
+        var size = (ComboBox)alerts.FindName("SizeBox");
+        var style = (ComboBox)alerts.FindName("StyleBox");
+        foreach (var design in Enum.GetValues<AlertStyle>())
+        foreach (var density in Enum.GetValues<AlertSize>())
+        {
+            size.SelectedIndex = (int)density;
+            style.SelectedIndex = (int)design;
+            launcher.UpdateLayout();
+            Check(sample.ActualWidth > 0 && sample.ActualHeight > 0, "Card visible");
+            if (density == AlertSize.Standard)
+                Check(((TextBlock)sample.FindName("Route")).Text.Contains("Yelesna"), "Arena waypoint");
+            WriteImage(sample, Path.Combine(output, $"card-{design}-{density}-{language}.png"));
+        }
+        WriteImage((FrameworkElement)launcher.Content, Path.Combine(output, $"alerts-{language}.png"));
+        ((Button)alerts.FindName("TestButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        var popup = (Window)typeof(OverlayWindow).GetField("popup", Members)!.GetValue(overlay)!;
+        Check(popup.IsVisible && !popup.ShowActivated && !popup.IsHitTestVisible, "Non-activating preview");
+        var group = (Expander)((Border)((StackPanel)alerts.FindName("Groups")).Children[0]).Child;
+        group.IsExpanded = true;
+        var panel = (StackPanel)group.Content;
+        var ruleRows = (StackPanel)panel.Children[0];
+        var count = ruleRows.Children.Count;
+        var entry = (StackPanel)panel.Children[1];
+        ((ComboBox)entry.Children[1]).Text = "17";
+        ((Button)entry.Children[2]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Check(ruleRows.Children.Count == count + 1, "Custom reminder added");
+        ((Button)entry.Children[2]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Check(ruleRows.Children.Count == count + 1, "Duplicate suppressed");
+        ((Button)((DockPanel)ruleRows.Children[count]).Children[0]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Check(ruleRows.Children.Count == count, "Custom reminder removed");
         Click("SettingsTab");
         launcher.UpdateLayout();
         WriteImage((FrameworkElement)launcher.Content, Path.Combine(output, $"launch-settings-{language}.png"));

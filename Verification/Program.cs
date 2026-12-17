@@ -19,6 +19,25 @@ var nextBoss = EventClock.NextRecurring(RecurringActivity.WorldBoss, boss, boss.
 Check(!nextBoss.Calculated && nextBoss.Name is null && nextBoss.Region is null && nextBoss.Start == boss.NextStart,
     "Do not carry the boss name or location to a different spawn");
 Check(legion.Region is null, "Legion can publish a start without a location");
+var prefs = new NotificationOptions();
+Check(prefs.Route(true, true) == (false, false), "Alerts are opt-in");
+prefs = prefs with { Enabled = true };
+Check(prefs.Route(true, true) == (true, false) && prefs.Route(false, true) == (false, true)
+    && prefs.Route(false, false) == (false, false), "Smart routing follows focus and game lifetime");
+Check((prefs with { OutsideGame = true }).Route(false, false) == (false, true), "Optional desktop alerts");
+Check((prefs with { Channel = AlertChannel.Both }).Route(true, true) == (true, true), "Dual delivery");
+var rules = prefs with { Rules = [new(EventKind.WorldBoss, false, -5), new(EventKind.WorldBoss, false, 2),
+    new(EventKind.Helltide, true, 10), new(EventKind.Legion, false, 0)] };
+EventNotice[] At(DateTimeOffset time) => Reminders.Due(rules, time.AddSeconds(-1), time, [region],
+    boss, legion, [], []).ToArray();
+Check(At(boss.Start.AddMinutes(-5)).Single(n => n.Rule.Kind == EventKind.WorldBoss).Region == "Scosglen", "Pre-spawn location");
+Check(At(boss.Start.AddMinutes(2)).Single().Name == boss.Name, "Post-spawn identity");
+Check(At(legion.Start).Single().Rule.Kind == EventKind.Legion, "Exact rollover");
+Check(At(region.End!.Value.AddMinutes(10)).Any(n => n.Rule.End && n.Region == region.Region), "Close reminder crosses hour");
+Check(!At(boss.Start.AddMinutes(-5).AddSeconds(1)).Any(), "No repeated wake");
+Check(!Reminders.Due(rules, now, now.AddHours(4), [], boss, legion, [], []).Any(), "No stale catch-up on resume");
+Check((rules with { Rules = [rules.Rules[0], rules.Rules[0], new(EventKind.Legion, true, 0)] }).Normalize().Rules.Length == 1,
+    "Reject duplicates and unsupported Legion ends");
 var offlineBoss = EventClock.NextRecurring(RecurringActivity.WorldBoss, null, now);
 Check(offlineBoss.Calculated && offlineBoss.Start == boss.Start, "World Boss UTC phase");
 var offlineLegion = EventClock.NextRecurring(RecurringActivity.Legion, null, now);

@@ -49,12 +49,16 @@ public partial class LauncherWindow : Window
         loadingOptions = true;
         try
         {
-            foreach (var key in new[] { "ToTray", "Home", "Settings", "TrayGuide", "Running", "StartOverlay", "Shortcuts",
+            foreach (var key in new[] { "Alerts", "About", "Notes", "Report", "Safety", "Notice", "Terms", "ToTray", "Home", "Settings", "TrayGuide", "Running", "StartOverlay", "Shortcuts",
                 "ShowHide", "AlternateKeys", "FindTrayIcon", "GuideExpand", "GuideRestore", "Language", "Density",
                 "Layout", "Theme", "Scale", "Background" })
                 Resources[key] = T(key);
             var prefs = overlay.Preferences;
             RefreshEventEditor();
+            var version = typeof(App).Assembly.GetName().Version?.ToString(3);
+            VersionTitle.Text = $"Sanctuaried Timer   v{version}";
+            Author.Text = $"{T("Developer")}  ·  Ilker Binzet     /     Windows x64";
+            if (AlertsPage.IsVisible) AlertsPage.LoadOptions(overlay);
             SetOptions(LanguageChoice, new[] { KeyValuePair.Create(false, "English"), KeyValuePair.Create(true, "Türkçe") }, prefs.Turkish);
             SetEnumOptions(DensityChoice, prefs.Density ?? OverlayDensity.Standard);
             SetEnumOptions(LayoutChoice, prefs.Layout);
@@ -119,6 +123,18 @@ public partial class LauncherWindow : Window
         Close();
     }
 
+    internal void UpdateHistory()
+    {
+        if (AlertsPage.IsVisible) AlertsPage.RefreshHistory();
+    }
+
+    private void OpenAbout(object sender, RoutedEventArgs e) => SelectPage(AboutPage);
+    private void OpenAlerts(object sender, RoutedEventArgs e)
+    {
+        AlertsPage.LoadOptions(overlay);
+        SelectPage(AlertsPage);
+    }
+
     private void OpenHomePage(object sender, RoutedEventArgs e) => SelectPage(HomePage);
     private void OpenSettingsPage(object sender, RoutedEventArgs e)
     {
@@ -129,7 +145,8 @@ public partial class LauncherWindow : Window
 
     private void SelectPage(FrameworkElement current)
     {
-        foreach (var (page, tab) in new[] { (HomePage, HomeTab), (SettingsPage, SettingsTab), (GuidePage, GuideTab) })
+        PageScroll.ScrollToTop();
+        foreach (var (page, tab) in new (FrameworkElement, Button)[] { (AlertsPage, AlertsTab), (AboutPage, AboutTab), (HomePage, HomeTab), (SettingsPage, SettingsTab), (GuidePage, GuideTab) })
         {
             bool selected = page == current;
             page.Visibility = selected ? Visibility.Visible : Visibility.Collapsed;
@@ -181,7 +198,14 @@ public partial class LauncherWindow : Window
 
     private void OpenRepository(object sender, RoutedEventArgs e)
     {
-        try { Process.Start(new ProcessStartInfo(Repository) { UseShellExecute = true }); }
-        catch (Win32Exception) { MessageBox.Show(this, Repository, T("Repository")); }
+        var url = (sender as Button)?.Tag switch
+        {
+            "Terms" => "https://www.blizzard.com/legal",
+            "Feeds" => "https://helltides.com/",
+            string path => Repository + path,
+            _ => Repository
+        };
+        try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
+        catch (Win32Exception) { MessageBox.Show(this, url, T("Repository")); }
     }
 }

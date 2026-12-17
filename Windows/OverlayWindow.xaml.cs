@@ -97,6 +97,7 @@ public partial class OverlayWindow : Window
         }
         regionObservations = Read<HelltideObservation[]>("regions.json") ?? [];
 
+        InitializeAlerts();
         feeds =
         [
             CreatePoll(EventKind.WorldBoss, "world-boss.json", worldBoss != null,
@@ -104,6 +105,7 @@ public partial class OverlayWindow : Window
                 {
                     var previous = worldBoss;
                     worldBoss = await ReadAndCacheFeedAsync("world-boss.json", previous, HelltidesFeed.FetchWorldBossAsync, token);
+                    RememberSpawn(EventKind.WorldBoss, previous, worldBoss);
                     return previous != worldBoss;
                 }),
             CreatePoll(EventKind.Legion, "legion.json", legion != null,
@@ -111,6 +113,7 @@ public partial class OverlayWindow : Window
                 {
                     var previous = legion;
                     legion = await ReadAndCacheFeedAsync("legion.json", previous, HelltidesFeed.FetchLegionAsync, token);
+                    RememberSpawn(EventKind.Legion, previous, legion);
                     return previous != legion;
                 }),
             CreatePoll(EventKind.Helltide, "regions.json", regionObservations.Length > 0,
@@ -147,7 +150,7 @@ public partial class OverlayWindow : Window
         {
             Icon = trayIcon ?? SystemIcons.Information,
             ContextMenuStrip = menu,
-            Visible = true
+            Visible = false
         };
         tray.DoubleClick += (_, _) => OpenLauncher();
         ApplyLanguage();
@@ -159,6 +162,16 @@ public partial class OverlayWindow : Window
                 QueueFollow(DispatcherPriority.Background);
         };
         DpiChanged += (_, _) => QueueFollow(DispatcherPriority.Background);
+    }
+
+    internal bool AcceptNotice()
+    {
+        if (Read<string>("notice.json") == SafetyWindow.Revision) return true;
+        var notice = new SafetyWindow(appearance.Turkish);
+        if (notice.ShowDialog() != true) return false;
+        UpdateAppearance(appearance with { Turkish = notice.Turkish });
+        Save("notice.json", SafetyWindow.Revision);
+        return true;
     }
 
     internal void OpenLauncher()
@@ -252,7 +265,7 @@ public partial class OverlayWindow : Window
         FollowGame();
     }
 
-    private static Media.SolidColorBrush Brush(string hex, byte alpha = 255)
+    internal static Media.SolidColorBrush Brush(string hex, byte alpha = 255)
     {
         var color = (Media.Color)Media.ColorConverter.ConvertFromString(hex);
         color.A = alpha;
@@ -264,6 +277,7 @@ public partial class OverlayWindow : Window
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         Loaded -= OnLoaded;
+        tray.Visible = true;
         hwnd = new WindowInteropHelper(this).Handle;
         source = HwndSource.FromHwnd(hwnd);
         source?.AddHook(WindowMessage);
@@ -312,17 +326,28 @@ public partial class OverlayWindow : Window
     {
         if (hwnd == 0)
             return;
-        if (ShowsCountdowns)
+        var notify = CanNotify(now);
+        if (ShowsCountdowns || notify)
         {
             foreach (var feed in feeds)
-                if (feed.Enabled && !feed.Busy && now >= feed.NextPoll)
+                if (!feed.Busy && now >= feed.NextPoll &&
+                    (ShowsCountdowns && feed.Enabled || notify && Alerts.Tracks(feed.Kind)))
                     _ = RefreshAsync(feed);
 
-            if (detailsDirty || now.ToUnixTimeSeconds() != lastDraw.ToUnixTimeSeconds())
+            if (ShowsCountdowns && (detailsDirty || now.ToUnixTimeSeconds() != lastDraw.ToUnixTimeSeconds()))
                 Draw(now);
         }
 
-        if (session.NextWake(surface, now, NeedsWindowFallback) is { } delay)
+        EvaluateReminders(now, notify);
+        var nextWake = session.NextWake(surface, now, NeedsWindowFallback);
+        if (nextWake == null && Alerts.Enabled && Alerts.Active.Any(Alerts.Tracks) &&
+            (notify || Alerts.Channel != AlertChannel.Overlay))
+        {
+            // Hidden panels sleep to the minute boundary, with a bounded game-lifetime check.
+            var ticks = TimeSpan.TicksPerMinute - now.UtcTicks % TimeSpan.TicksPerMinute;
+            nextWake = TimeSpan.FromTicks(Math.Min(ticks, TimeSpan.TicksPerSecond * 15));
+        }
+        if (nextWake is { } delay)
         {
             // Calculate the delay after updating the text so work doesn't shift the next tick.
             var elapsed = Math.Max(0, (DateTimeOffset.UtcNow - now).TotalMilliseconds);
@@ -405,7 +430,7 @@ public partial class OverlayWindow : Window
             observed = observed with { End = observed.End ?? previous?.End, Region = observed.Region ?? previous?.Region };
             if (previous == observed)
                 return history;
-            var cutoff = DateTimeOffset.UtcNow.AddHours(-8);
+            var cutoff = DateTimeOffset.UtcNow.AddHours(-26);
             return [.. history.Where(item => item.Start != observed.Start && item.Start >= cutoff), observed];
         }, cancellation);
         return !ReferenceEquals(regionObservations, history);
@@ -426,6 +451,7 @@ public partial class OverlayWindow : Window
         lastDraw = now;
         if (HelltideRow.Visibility == Visibility.Visible)
         {
+            UpdateEffects(now);
             SetText(HelltideTime, EventClock.Countdown(displayedHelltide.CountdownTarget, now));
             HelltideProgress.Update(displayedHelltide.IsActive ? displayedHelltide.Start : displayedHelltide.End,
                 displayedHelltide.CountdownTarget, now);
@@ -527,11 +553,16 @@ public partial class OverlayWindow : Window
         gameFocused = (foreground == lastGame ||
             surface == OverlaySurface.Settings && NativeWindow.OwnsWindow(hwnd, foreground))
             && TryGameBounds(out bounds);
+        if (!gameFocused && !preview && popup != null)
+        {
+            CloseCard();
+        }
+        if (gameFocused && !preview) PositionCard(bounds);
         UpdateShortcuts();
         var now = DateTimeOffset.UtcNow;
         var next = session.Update(gameFocused ? gameProcess : null, panelShortcut is not null);
         SetSurface(next, foreground, now);
-        UpdateGameWatch(next == OverlaySurface.Hidden ? 0 : gameProcess);
+        UpdateGameWatch(gameFocused && (next != OverlaySurface.Hidden || Alerts.Enabled) ? gameProcess : 0);
         if (next != OverlaySurface.Hidden)
             PlaceOverlay(bounds);
         UpdateActivity(now);
@@ -762,6 +793,8 @@ public partial class OverlayWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        CloseCard();
+        chime.Dispose();
         launcher?.Close();
         wakeTimer.Stop();
         pendingFollow?.Abort();

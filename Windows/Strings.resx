@@ -82,4 +82,59 @@
   <data name="MoveDown" xml:space="preserve"><value>Move down</value></data>
   <data name="RegionDrySteppes" xml:space="preserve"><value>Dry Steppes</value></data>
   <data name="RegionFracturedPeaks" xml:space="preserve"><value>Fractured Peaks</value></data>
+  <data name="About" xml:space="preserve"><value>About</value></data>
+  <data name="Alerts" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Safety" xml:space="preserve"><value>Safety and responsibility</value></data>
+  <data name="Notice" xml:space="preserve"><value>Sanctuaried Timer is an independent community app. It checks the Diablo IV window and executable name and displays a separate overlay. It does not modify game files, read or write gameplay memory, inject code or automate gameplay.&#10;&#10;It requests event data from Helltides.com and stores settings, recent event data and notification history locally.&#10;&#10;Blizzard Entertainment has not endorsed or approved this app. Third-party software policies can change. Account safety and freedom from sanctions cannot be guaranteed. You decide whether to use the app and accept the risks of doing so.</value></data>
+  <data name="AcceptText" xml:space="preserve"><value>I have read and accept this notice.</value></data>
+  <data name="ContinueText" xml:space="preserve"><value>Accept and continue</value></data>
+  <data name="Developer" xml:space="preserve"><value>Developer</value></data>
+  <data name="Notes" xml:space="preserve"><value>Release notes</value></data>
+  <data name="Report" xml:space="preserve"><value>Report an issue</value></data>
+  <data name="Terms" xml:space="preserve"><value>Blizzard terms</value></data>
+  <data name="EnableAlerts" xml:space="preserve"><value>Enable notifications</value></data>
+  <data name="Outside" xml:space="preserve"><value>Allow Windows alerts when Diablo IV is closed</value></data>
+  <data name="Smart" xml:space="preserve"><value>Smart</value></data>
+  <data name="Overlay" xml:space="preserve"><value>In-game overlay</value></data>
+  <data name="Windows" xml:space="preserve"><value>Windows</value></data>
+  <data name="Both" xml:space="preserve"><value>Both</value></data>
+  <data name="Channel" xml:space="preserve"><value>Delivery</value></data>
+  <data name="SmartHint" xml:space="preserve"><value>Smart shows cards in-game and uses Windows when you switch away. F8 only hides the timer panel.</value></data>
+  <data name="Mini" xml:space="preserve"><value>Mini</value></data>
+  <data name="Gothic" xml:space="preserve"><value>Gothic</value></data>
+  <data name="VisualStyle" xml:space="preserve"><value>Card style</value></data>
+  <data name="Position" xml:space="preserve"><value>Position</value></data>
+  <data name="TopLeft" xml:space="preserve"><value>Top left</value></data>
+  <data name="TopCenter" xml:space="preserve"><value>Top center</value></data>
+  <data name="TopRight" xml:space="preserve"><value>Top right</value></data>
+  <data name="BottomLeft" xml:space="preserve"><value>Bottom left</value></data>
+  <data name="BottomCenter" xml:space="preserve"><value>Bottom center</value></data>
+  <data name="BottomRight" xml:space="preserve"><value>Bottom right</value></data>
+  <data name="Duration" xml:space="preserve"><value>Seconds on screen</value></data>
+  <data name="Sound" xml:space="preserve"><value>Event sounds</value></data>
+  <data name="LastMinute" xml:space="preserve"><value>Pulse during the last minute</value></data>
+  <data name="ClosingFlash" xml:space="preserve"><value>Flash when Helltide ends</value></data>
+  <data name="TryAlert" xml:space="preserve"><value>Test notification</value></data>
+  <data name="History" xml:space="preserve"><value>Recent notifications</value></data>
+  <data name="EmptyHistory" xml:space="preserve"><value>Your last 20 notifications will appear here.</value></data>
+  <data name="BeforeStart" xml:space="preserve"><value>Before start</value></data>
+  <data name="AfterStart" xml:space="preserve"><value>After start</value></data>
+  <data name="AtStart" xml:space="preserve"><value>At start</value></data>
+  <data name="BeforeEnd" xml:space="preserve"><value>Before end</value></data>
+  <data name="AfterEnd" xml:space="preserve"><value>After end</value></data>
+  <data name="AtEnd" xml:space="preserve"><value>At end</value></data>
+  <data name="AddRule" xml:space="preserve"><value>Add reminder</value></data>
+  <data name="RemoveRule" xml:space="preserve"><value>Remove reminder</value></data>
+  <data name="RuleError" xml:space="preserve"><value>Enter 1–1440 minutes and choose a unique reminder.</value></data>
+  <data name="Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="StartsSoon" xml:space="preserve"><value>Starts in {0} min</value></data>
+  <data name="StartedAgo" xml:space="preserve"><value>Started {0} min ago</value></data>
+  <data name="StartNow" xml:space="preserve"><value>Starting now</value></data>
+  <data name="EndsSoon" xml:space="preserve"><value>Ends in {0} min</value></data>
+  <data name="EndedAgo" xml:space="preserve"><value>Ended {0} min ago</value></data>
+  <data name="EndNow" xml:space="preserve"><value>Ended</value></data>
+  <data name="Waypoint" xml:space="preserve"><value>Waypoint</value></data>
+  <data name="TestLabel" xml:space="preserve"><value>Preview</value></data>
+  <data name="Reminders" xml:space="preserve"><value>Reminders</value></data>
+  <data name="CardHelp" xml:space="preserve"><value>Choose a preset or type a minute value. Windows controls its own banner style and system sound.</value></data>
 </root>
