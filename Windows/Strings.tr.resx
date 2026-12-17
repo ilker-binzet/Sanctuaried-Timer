@@ -83,6 +83,7 @@
   <data name="RegionDrySteppes" xml:space="preserve"><value>Kurak Bozkırlar</value></data>
   <data name="RegionFracturedPeaks" xml:space="preserve"><value>Kırık Tepeler</value></data>
   <data name="About" xml:space="preserve"><value>Hakkında</value></data>
+  <data name="Back" xml:space="preserve"><value>Geri</value></data>
   <data name="Alerts" xml:space="preserve"><value>Bildirimler</value></data>
   <data name="Safety" xml:space="preserve"><value>Güvenlik ve sorumluluk</value></data>
   <data name="Notice" xml:space="preserve"><value>Sanctuaried Timer bağımsız bir topluluk uygulamasıdır. Diablo IV penceresini ve çalıştırılabilir dosyanın adını kontrol eder. Paneli ayrı bir pencerede gösterir. Oyun dosyalarını değiştirmez, oyun belleğini okumaz veya belleğe yazmaz, kod enjekte etmez ve oynanışı otomatikleştirmez.&#10;&#10;Etkinlik verilerini Helltides.com üzerinden alır. Ayarları, son etkinlik verilerini ve bildirim geçmişini cihazınızda saklar.&#10;&#10;Blizzard Entertainment bu uygulamayı onaylamamıştır. Üçüncü taraf yazılım kuralları değişebilir. Hesap güvenliği ve yaptırım uygulanmayacağı konusunda garanti verilemez. Uygulamayı kullanma kararı ve kullanımından doğabilecek riskler size aittir.</value></data>

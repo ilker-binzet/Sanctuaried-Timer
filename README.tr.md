@@ -14,7 +14,7 @@
 
 ## Panel önizlemesi
 
-[v0.8.0](https://github.com/ilker-binzet/Sanctuaried-Timer/releases/tag/v0.8.0) sürümünün Windows ekranları. Oyun içi panelde örnek etkinlik verileri gösteriliyor. Görselleri tam boyutta açmak için üzerlerine tıklayabilirsiniz.
+[v0.8.1](https://github.com/ilker-binzet/Sanctuaried-Timer/releases/tag/v0.8.1) sürümünün Windows ekranları. Oyun içi panelde örnek etkinlik verileri gösteriliyor. Görselleri tam boyutta açmak için üzerlerine tıklayabilirsiniz.
 
 | Oyun içi panel | Açılış ekranı |
 | --- | --- |
@@ -50,11 +50,19 @@ Sayaçlarda noktasız sıfırı ve eşit genişlikte rakamları olan Inter yazı
 
 ## Bildirimler
 
-Bildirimler başlangıçta **kapalıdır**. Açılış ekranındaki **Bildirimler** sekmesinden örnek kartı deneyip istediğiniz kanalı açın. Etkinliğin yanındaki oka tıklayarak birden çok hatırlatıcı ekleyin. Başlangıçtan önce veya sonra hazır süre seçebilir, 1–1440 dakika arasında değer girebilirsiniz. Helltide için bitiş hatırlatıcılarını, son dakika vurgusunu ve kapanış efektini de ayarlayabilirsiniz. Etkinliğin yanındaki onay kutusuyla hatırlatıcılarını duraklatabilirsiniz.
+Bildirimler ve etkinlik sesleri başlangıçta **kapalıdır**. Oyundayken **Ctrl + Shift + F9 → Bildirimler** yolunu izleyin veya açılış ekranından **Bildirimler** sekmesine girin. İki ekran aynı ayarları kullanır. **Bildirimleri etkinleştir** kutusunu işaretleyin ve bildirim kanalını seçin.
+
+[Oyun içi bildirim ayarlarını göster](docs/readme/in-game-alerts-tr.png)
+
+Etkinliğin yanındaki oka tıklayarak birden çok hatırlatıcı ekleyin. Başlangıçtan önce veya sonra hazır süre seçebilir, 1–1440 dakika arasında değer girebilirsiniz. Helltide için bitiş hatırlatıcılarını, son dakika vurgusunu ve kapanış efektini de ayarlayabilirsiniz. Etkinliğin yanındaki onay kutusuyla hatırlatıcılarını duraklatabilirsiniz.
 
 **Akıllı** mod oyundayken panelde, başka pencereye geçtiğinizde Windows’ta bildirim gösterir. **Oyun içi panel**, **Windows** ve **Her ikisi** seçenekleri de vardır. Oyun kapalıyken Windows bildirimi almak için ilgili seçeneği açın ve uygulamayı bildirim alanında çalışır durumda bırakın. Windows kendi bildirimlerinin görünümünü, süresini ve sistem sesini yönetir. F8 ile paneli veya bir satırı gizlediğinizde hatırlatıcılar çalışmaya devam eder.
 
-Mini, Kompakt veya Standart boyutta Minimal ya da Gotik kartı seçin. Konum, ölçek, süre ve etkinlik sesinin seviyesini ayarlayın. **Bildirimi dene** örnek verilerle masaüstünde kart gösterebilir. Geçmişte son 20 gerçek bildirim saklanır.
+Mini, Kompakt veya Standart boyutta Minimal ya da Gotik kartı seçin. Konumu, ölçeği ve süreyi ayarlayın. Geçmişte son 20 gerçek bildirim saklanır.
+
+**Etkinlik sesleri** seçeneğini açın ve ses seviyesini ayarlayın. Listeden bir örnek seçip **Bildirimi dene** düğmesine basın. Helltide başlangıcında yükselen, bitişinde alçalan bir ses duyulur. Dünya Bosu için iki notalı bir boru, Legion için iki metalik vuruş çalar. Sesler 1,35–1,82 saniye sürer ve uygulamaya dahildir.
+
+Panel, ilerleme çubuklarını ve Helltide’ın son dakika vurgusunu sayaçla birlikte günceller. Oyun penceresini taşırsanız panel bir sonraki saniyede konumunu ayarlar.
 
 Dünya Bosu kaydı eşleştiğinde Standart kartta arena ve yakın bir ışınlanma noktası gösterilir. Uygulama hangi noktaların kilidini açtığınızı bilmez. Skovos için yalnızca arena bilgisi vardır. Legion kaynağı şu anda yalnızca saat sağlıyor.
 

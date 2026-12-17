@@ -217,7 +217,7 @@ public partial class OverlayWindow : Window
     {
         foreach (var (item, key) in menuLabels)
             item.Text = T(key);
-        foreach (var key in new[] { "AppTitle", "Alerts", "MoveHint", "NextPrefix", "WorldBoss", "Legion", "SpawnsIn", "StartsIn", "ShowPanel",
+        foreach (var key in new[] { "AppTitle", "Alerts", "Back", "MoveHint", "NextPrefix", "WorldBoss", "Legion", "SpawnsIn", "StartsIn", "ShowPanel",
             "Settings", "Done", "Layout", "Density", "Theme", "Background", "Scale", "DecreaseScale",
             "IncreaseScale", "ResetPosition", "StandardDensity", "AppearanceHeading", "WindowHeading", "Standard",
             "Compact", "Minimal", "Obsidian", "Classic", "LayoutDefault", "Charcoal", "Hellfire",
@@ -275,7 +275,7 @@ public partial class OverlayWindow : Window
         }
         AlertsHost.Visibility = VisibleIf(open);
         GeneralSettings.Visibility = VisibleIf(!open);
-        AlertSwitch.SetResourceReference(ContentProperty, open ? "Settings" : "Alerts");
+        AlertSwitch.SetResourceReference(ContentProperty, open ? "Back" : "Alerts");
         SettingsScroll.ScrollToTop();
     }
 

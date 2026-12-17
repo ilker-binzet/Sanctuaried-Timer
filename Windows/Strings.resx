@@ -83,6 +83,7 @@
   <data name="RegionDrySteppes" xml:space="preserve"><value>Dry Steppes</value></data>
   <data name="RegionFracturedPeaks" xml:space="preserve"><value>Fractured Peaks</value></data>
   <data name="About" xml:space="preserve"><value>About</value></data>
+  <data name="Back" xml:space="preserve"><value>Back</value></data>
   <data name="Alerts" xml:space="preserve"><value>Notifications</value></data>
   <data name="Safety" xml:space="preserve"><value>Safety and responsibility</value></data>
   <data name="Notice" xml:space="preserve"><value>Sanctuaried Timer is an independent community app. It checks the Diablo IV window and executable name and displays a separate overlay. It does not modify game files, read or write gameplay memory, inject code or automate gameplay.&#10;&#10;It requests event data from Helltides.com and stores settings, recent event data and notification history locally.&#10;&#10;Blizzard Entertainment has not endorsed or approved this app. Third-party software policies can change. Account safety and freedom from sanctions cannot be guaranteed. You decide whether to use the app and accept the risks of doing so.</value></data>

@@ -14,7 +14,7 @@
 
 ## Overlay preview
 
-Windows screens from [v0.8.0](https://github.com/ilker-binzet/Sanctuaried-Timer/releases/tag/v0.8.0). The in-game overlay shows sample event data. Select a screenshot to see it at full size.
+Windows screens from [v0.8.1](https://github.com/ilker-binzet/Sanctuaried-Timer/releases/tag/v0.8.1). The in-game overlay shows sample event data. Select a screenshot to see it at full size.
 
 | In-game overlay | Launch window |
 | --- | --- |
@@ -50,11 +50,19 @@ The countdown uses Inter with fixed-width digits and a plain zero. The thin bar 
 
 ## Notifications
 
-Notifications start **off**. Open **Notifications** in the launcher, try a sample card and enable the channels you want. Expand an event to add multiple reminders. Choose a preset or type 1–1,440 minutes before or after its start. Helltide also supports closing reminders, a final-minute pulse and a closing effect. Use the checkbox beside an event to pause its reminders.
+Notifications and event sounds start **off**. Press **Ctrl + Shift + F9 → Notifications** in game or open **Notifications** in the launcher. Both screens share the same settings. Check **Enable notifications** and choose a delivery channel.
+
+[View the in-game notification settings](docs/readme/in-game-alerts-en.png)
+
+Expand an event to add multiple reminders. Choose a preset or type 1–1,440 minutes before or after its start. Helltide also supports closing reminders, a final-minute pulse and a closing effect. Use the checkbox beside an event to pause its reminders.
 
 **Smart** uses an overlay while Diablo IV has focus and Windows when you switch away. You can also choose **Overlay**, **Windows** or **Both**. For Windows alerts after the game closes, enable the separate desktop option and leave the app in the tray. Windows controls its own banners, duration and system sound. F8 and row visibility are independent of reminders.
 
-Choose Mini, Compact or Standard and Minimal or Gothic. Set the position, size, duration and event sound volume. **Test notification** uses sample data and can show a card on your desktop. The history lists the most recent 20 real notifications.
+Choose Mini, Compact or Standard and Minimal or Gothic. Set the position, scale and duration. The history lists the 20 most recent real notifications.
+
+Turn on **Event sounds** and adjust the volume. Select a sample and click **Test notification**. A rising tone signals a Helltide start and a falling chime signals its end. A two-note horn announces a World Boss and two metallic strikes announce Legion. All four sounds are built in and last 1.35–1.82 seconds.
+
+The overlay updates progress bars and the final-minute Helltide pulse with the countdown. When you move the game window, the panel follows on the next one-second tick.
 
 A matching World Boss report can show the arena and a nearby waypoint in Standard view. The app has no information about which waypoints you have unlocked. Skovos shows the arena only. Legion reports currently provide times only.
 

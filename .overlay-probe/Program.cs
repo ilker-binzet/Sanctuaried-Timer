@@ -95,12 +95,14 @@ internal static class OverlayProbe
                 settings.Visibility = Visibility.Visible;
                 var toggle = (Button)Field("AlertSwitch")!;
                 void Switch() => toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Check((string)toggle.Content == (language == "tr" ? "Bildirimler" : "Notifications"), "In-game notifications shortcut");
                 Switch();
                 Invoke("PlaceOverlay", game);
                 Arrange(root);
                 var host = (ContentControl)Field("AlertsHost")!;
                 var editor = (NotificationEditor)host.Content;
                 Check(host.Visibility == Visibility.Visible && editor.ActualWidth > 400, "In-game notifications page opens");
+                Check((string)toggle.Content == (language == "tr" ? "Geri" : "Back"), "Notifications back button");
                 Check(((ComboBox)editor.FindName("SampleKind")).Items.Count == 4, "Four distinct sound previews");
                 WriteImage(settings, Path.Combine(args[0], $"in-game-alerts-{language}.png"));
                 var sounds = (CheckBox)editor.FindName("Sounds");
