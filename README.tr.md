@@ -14,7 +14,7 @@
 
 ## Panel önizlemesi
 
-[v0.7.0](https://github.com/ilker-binzet/Sanctuaried-Timer/releases/tag/v0.7.0) sürümünün Windows ekranları. Oyun içi panelde örnek etkinlik verileri gösteriliyor. Görselleri tam boyutta açmak için üzerlerine tıklayabilirsiniz.
+[v0.8.0](https://github.com/ilker-binzet/Sanctuaried-Timer/releases/tag/v0.8.0) sürümünün Windows ekranları. Oyun içi panelde örnek etkinlik verileri gösteriliyor. Görselleri tam boyutta açmak için üzerlerine tıklayabilirsiniz.
 
 | Oyun içi panel | Açılış ekranı |
 | --- | --- |
@@ -23,6 +23,10 @@
 | Açılış ekranındaki ayarlar | Simge rehberi |
 | --- | --- |
 | <a href="docs/readme/launch-settings-tr.png"><img src="docs/readme/launch-settings-tr.png" width="360" alt="Dil, yoğunluk, düzen, tema, ölçek ve saydamlık seçenekleri."></a> | <a href="docs/readme/tray-guide-tr.png"><img src="docs/readme/tray-guide-tr.png" width="360" alt="Windows bildirim alanı ve gizli simgeler okunun üzerinde gösterilen sayaç simgesi."></a> |
+
+| Bildirimler | Hakkında ve güvenlik |
+| --- | --- |
+| <a href="docs/readme/alerts-tr.png"><img src="docs/readme/alerts-tr.png" width="360" alt="Bildirimler"></a> | <a href="docs/readme/about-tr.png"><img src="docs/readme/about-tr.png" width="360" alt="Hakkında ve güvenlik"></a> |
 
 ## Hızlı başlangıç
 
@@ -44,6 +48,22 @@ Panel ayarlarından **Klasik** veya **Obsidyen** düzenini ve **Standart**, **Ko
 
 Sayaçlarda noktasız sıfırı ve eşit genişlikte rakamları olan Inter yazı tipi kullanılır. Her etkinliğin altındaki ince çubuk zaman geçtikçe soldan sağa dolar. Etkin Helltide için kapanışa, bekleyen etkinlikler için sıradaki başlangıca kadar ilerler.
 
+## Bildirimler
+
+Bildirimler başlangıçta **kapalıdır**. Açılış ekranındaki **Bildirimler** sekmesinden örnek kartı deneyip istediğiniz kanalı açın. Etkinliğin yanındaki oka tıklayarak birden çok hatırlatıcı ekleyin. Başlangıçtan önce veya sonra hazır süre seçebilir, 1–1440 dakika arasında değer girebilirsiniz. Helltide için bitiş hatırlatıcılarını, son dakika vurgusunu ve kapanış efektini de ayarlayabilirsiniz. Etkinliğin yanındaki onay kutusuyla hatırlatıcılarını duraklatabilirsiniz.
+
+**Akıllı** mod oyundayken panelde, başka pencereye geçtiğinizde Windows’ta bildirim gösterir. **Oyun içi panel**, **Windows** ve **Her ikisi** seçenekleri de vardır. Oyun kapalıyken Windows bildirimi almak için ilgili seçeneği açın ve uygulamayı bildirim alanında çalışır durumda bırakın. Windows kendi bildirimlerinin görünümünü, süresini ve sistem sesini yönetir. F8 ile paneli veya bir satırı gizlediğinizde hatırlatıcılar çalışmaya devam eder.
+
+Mini, Kompakt veya Standart boyutta Minimal ya da Gotik kartı seçin. Konum, ölçek, süre ve etkinlik sesinin seviyesini ayarlayın. **Bildirimi dene** örnek verilerle masaüstünde kart gösterebilir. Geçmişte son 20 gerçek bildirim saklanır.
+
+Dünya Bosu kaydı eşleştiğinde Standart kartta arena ve yakın bir ışınlanma noktası gösterilir. Uygulama hangi noktaların kilidini açtığınızı bilmez. Skovos için yalnızca arena bilgisi vardır. Legion kaynağı şu anda yalnızca saat sağlıyor.
+
+## Güvenlik ve sorumluluk
+
+**Ilker Binzet** tarafından geliştirilen Sanctuaried Timer bağımsız bir topluluk uygulamasıdır. Windows üzerinden ön plandaki pencereyi ve çalıştırılabilir dosyanın adını kontrol eder. Paneli ayrı bir WPF penceresinde gösterir. Oyun dosyalarını değiştirmez, oyun belleğini okumaz veya belleğe yazmaz, kod enjekte etmez ve oynanışı otomatikleştirmez.
+
+Blizzard Entertainment bu uygulamayı onaylamamıştır. Üçüncü taraf yazılım kuralları değişebilir. Hesap güvenliği ve yaptırım uygulanmayacağı konusunda garanti verilemez. Uygulamayı kullanma kararı ve kullanımından doğabilecek riskler size aittir. İlk açılışta ve metin değiştiğinde bilgilendirmeyi okuyup onaylayın. Metne **Hakkında** sekmesinden dönebilirsiniz. Onay, ayarlar, etkinlik önbelleği ve bildirim geçmişi `%LOCALAPPDATA%\SanctuaryTimers` altında saklanır. [Blizzard koşulları](https://www.blizzard.com/legal) · [Pencere algılama](Windows/NativeWindow.cs) · [Etkinlik istekleri](Core/HelltidesFeed.cs)
+
 ## Veri ve doğruluk
 
 | Etkinlik | Bölge ve zamanlama |
@@ -56,9 +76,9 @@ Sayaçlar UTC üzerinden hesaplanır. Paneldeki saatler Windows’un yerel saat 
 
 Mevcut ve sıradaki Helltide bölgesiyle Dünya Bosu bölgesi arayüz dilinde gösterilir. Türkçe haritada Fractured Peaks, **Kırık Tepeler** olarak, Dry Steppes ise **Kurak Bozkırlar** olarak geçer. [Diablo IV Türkçe harita verileri](https://diablo4.th.gl/tr/db/waypoints_list)
 
-Panel açıkken seçili etkinliklerin Helltides.com kaynakları bağımsız yenilenir. Eksiksiz kayıtlar beş dakikaya kadar saklanır ve etkinlik geçişinde yenilenir. Eksik kayıtlar bir dakika içinde tekrar sorgulanır. Uygulama açılışta güncel disk kaydını kullanır. Aynı yanıt gelirse dosyayı tekrar yazmaz. Hata veren kaynak 2, 4, 8 ve ardından 10 dakika arayla yeniden denenir. Panel gizlendiğinde yeni istekler durur.
+Panel açıkken seçili etkinliklerin Helltides.com kaynakları bağımsız yenilenir. Eksiksiz kayıtlar beş dakikaya kadar saklanır ve etkinlik geçişinde yenilenir. Eksik kayıtlar bir dakika içinde tekrar sorgulanır. Uygulama açılışta güncel disk kaydını kullanır. Aynı yanıt gelirse dosyayı tekrar yazmaz. Hata veren kaynak 2, 4, 8 ve ardından 10 dakika arayla yeniden denenir. Panel gizlendiğinde yalnızca bildirim kanalı kullanılabilen ve hatırlatıcısı açık etkinliklerin verileri yenilenir.
 
-[Helltides.com](https://helltides.com/) · [Topluluk rotasyon araştırması](https://github.com/RadMageIRL/d4-tracker/blob/main/data/rotations.json) · [Blizzard 3.3.0 notları](https://news.blizzard.com/en-us/article/24316980/diablo-iv-patch-notes)
+[Arena ve ışınlanma noktaları](https://blizzardwatch.com/2023/06/21/diablo-4-world-bosses) · [Helltides.com](https://helltides.com/) · [Topluluk rotasyon araştırması](https://github.com/RadMageIRL/d4-tracker/blob/main/data/rotations.json) · [Blizzard 3.3.0 notları](https://news.blizzard.com/en-us/article/24316980/diablo-iv-patch-notes)
 
 ## Geliştirme ve katkı
 

@@ -14,7 +14,7 @@
 
 ## Overlay preview
 
-Windows screens from [v0.7.0](https://github.com/ilker-binzet/Sanctuaried-Timer/releases/tag/v0.7.0). The in-game overlay shows sample event data. Select a screenshot to see it at full size.
+Windows screens from [v0.8.0](https://github.com/ilker-binzet/Sanctuaried-Timer/releases/tag/v0.8.0). The in-game overlay shows sample event data. Select a screenshot to see it at full size.
 
 | In-game overlay | Launch window |
 | --- | --- |
@@ -23,6 +23,10 @@ Windows screens from [v0.7.0](https://github.com/ilker-binzet/Sanctuaried-Timer/
 | Launcher settings | Tray guide |
 | --- | --- |
 | <a href="docs/readme/launch-settings-en.png"><img src="docs/readme/launch-settings-en.png" width="360" alt="Language, density, layout, theme, scale and opacity controls."></a> | <a href="docs/readme/tray-guide-en.png"><img src="docs/readme/tray-guide-en.png" width="360" alt="The Windows notification area with the timer icon above the hidden-icons arrow."></a> |
+
+| Notifications | About and safety |
+| --- | --- |
+| <a href="docs/readme/alerts-en.png"><img src="docs/readme/alerts-en.png" width="360" alt="Notifications"></a> | <a href="docs/readme/about-en.png"><img src="docs/readme/about-en.png" width="360" alt="About and safety"></a> |
 
 ## Quick start
 
@@ -44,6 +48,22 @@ In **Settings → Tracked events**, select the events you want to see. Keep one,
 
 The countdown uses Inter with fixed-width digits and a plain zero. The thin bar below each event fills from left to right as time passes. For an active Helltide it fills until closing. Between events it fills until the next start.
 
+## Notifications
+
+Notifications start **off**. Open **Notifications** in the launcher, try a sample card and enable the channels you want. Expand an event to add multiple reminders. Choose a preset or type 1–1,440 minutes before or after its start. Helltide also supports closing reminders, a final-minute pulse and a closing effect. Use the checkbox beside an event to pause its reminders.
+
+**Smart** uses an overlay while Diablo IV has focus and Windows when you switch away. You can also choose **Overlay**, **Windows** or **Both**. For Windows alerts after the game closes, enable the separate desktop option and leave the app in the tray. Windows controls its own banners, duration and system sound. F8 and row visibility are independent of reminders.
+
+Choose Mini, Compact or Standard and Minimal or Gothic. Set the position, size, duration and event sound volume. **Test notification** uses sample data and can show a card on your desktop. The history lists the most recent 20 real notifications.
+
+A matching World Boss report can show the arena and a nearby waypoint in Standard view. The app has no information about which waypoints you have unlocked. Skovos shows the arena only. Legion reports currently provide times only.
+
+## Safety and responsibility
+
+Sanctuaried Timer is an independent community app by **Ilker Binzet**. It checks the foreground window and executable name using Windows APIs and draws its own WPF window. It does not modify game files, read or write gameplay memory, inject code or automate gameplay.
+
+Blizzard Entertainment has not endorsed or approved this app. Third-party software policies can change. Account safety and freedom from sanctions cannot be guaranteed. You decide whether to use the app and accept the associated risks. Review the notice on first launch or if it changes. Reopen it under **About**. The app stores your choice, settings, event cache and notification history in `%LOCALAPPDATA%\SanctuaryTimers`. [Blizzard terms](https://www.blizzard.com/legal) · [Window detection](Windows/NativeWindow.cs) · [Event requests](Core/HelltidesFeed.cs)
+
 ## Data and accuracy
 
 | Event | Region and timing |
@@ -56,9 +76,9 @@ Countdowns use UTC. Clock times follow the local Windows time zone. Helltide reg
 
 Region names follow the interface language, including the current and next Helltide regions and the World Boss region. [Diablo IV map in Turkish](https://diablo4.th.gl/tr/db/waypoints_list)
 
-While the panel is visible, each selected event’s Helltides.com feed refreshes independently. Complete records are cached for up to five minutes and refreshed at event boundaries. Incomplete records refresh within one minute. The app reuses recent disk records after a restart and skips disk writes for unchanged responses. Failed feeds retry after 2, 4, 8, then 10 minutes. Hiding the panel stops new requests.
+While the panel is visible, each selected event’s Helltides.com feed refreshes independently. Complete records are cached for up to five minutes and refreshed at event boundaries. Incomplete records refresh within one minute. The app reuses recent disk records after a restart and skips disk writes for unchanged responses. Failed feeds retry after 2, 4, 8, then 10 minutes. A hidden panel requests data only for events with active reminders when their delivery channel is available.
 
-[Helltides.com](https://helltides.com/) · [Community rotation research](https://github.com/RadMageIRL/d4-tracker/blob/main/data/rotations.json) · [Blizzard 3.3.0 notes](https://news.blizzard.com/en-us/article/24316980/diablo-iv-patch-notes)
+[Arena and waypoint guide](https://blizzardwatch.com/2023/06/21/diablo-4-world-bosses) · [Helltides.com](https://helltides.com/) · [Community rotation research](https://github.com/RadMageIRL/d4-tracker/blob/main/data/rotations.json) · [Blizzard 3.3.0 notes](https://news.blizzard.com/en-us/article/24316980/diablo-iv-patch-notes)
 
 ## Develop and contribute
 
